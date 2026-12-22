@@ -36,7 +36,7 @@ public class ExpressionTokenizer {
         KEYWORDS = Set.copyOf(keywords);
     }
 
-    /** Commas, chain arrows and comments separate tokens but are omitted from the parser input. */
+    /** Splits expressions such as {@code items->size()} into tokens, omitting separators and comments. */
     public static String[] toToken(String expression) throws ExpressionParseException {
         if (expression == null || expression.isEmpty()) {
             return null;
@@ -53,11 +53,13 @@ public class ExpressionTokenizer {
         private boolean expectingOperand = true;
         private boolean inDateArguments;
 
+        /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
         private Scanner(String expression) {
             this.expression = expression;
             this.dateMatcher = DATE.matcher(expression);
         }
 
+        /** Scans the entire expression, turning {@code a+2} into three tokens. */
         private String[] tokenize() throws ExpressionParseException {
             while (hasNext()) {
                 readNextToken();
@@ -65,6 +67,7 @@ public class ExpressionTokenizer {
             return tokens.toArray(new String[0]);
         }
 
+        /** Reads one token, such as {@code >=}, or skips whitespace, a separator or a comment. */
         private void readNextToken() throws ExpressionParseException {
             if (Character.isWhitespace(current())) {
                 advance();
@@ -99,31 +102,38 @@ public class ExpressionTokenizer {
             readIdentifier();
         }
 
+        /** Returns true while input remains, including the last character in {@code a+2}. */
         private boolean hasNext() {
             return position < expression.length();
         }
 
+        /** Returns the character under the cursor, such as {@code +} in {@code a+2}, without moving. */
         private char current() {
             return expression.charAt(position);
         }
 
+        /** Returns the current character and moves past it, for example from {@code +} to {@code 2} in {@code a+2}. */
         private char advance() {
             return expression.charAt(position++);
         }
 
+        /** Checks whether text such as {@code ->} begins at the cursor without consuming it. */
         private boolean startsWith(String text) {
             return expression.startsWith(text, position);
         }
 
+        /** Recognizes the comma in {@code [1,2]} or the chain arrow in {@code items->size()}. */
         private boolean isSeparator() {
             return current() == ',' || startsWith("->");
         }
 
+        /** Consumes a separator such as {@code ->} without adding it to the token list. */
         private void skipSeparator() {
             position += current() == ',' ? 1 : 2;
             expectingOperand = true;
         }
 
+        /** Skips a block comment beginning with {@code /*} and reports its position if it never closes. */
         private void skipComment() throws ExpressionParseException {
             int end = expression.indexOf("*/", position + 2);
             if (end < 0) {
@@ -132,11 +142,13 @@ public class ExpressionTokenizer {
             position = end + 2;
         }
 
+        /** Adds a value such as {@code 5} so a following minus sign in {@code 5-2} means subtraction. */
         private void addLiteral(String literal) {
             tokens.add(literal);
             expectingOperand = false;
         }
 
+        /** Reads {@code 'John Doe'} as one token, preserving the quotes, whitespace and escapes. */
         private String readStringLiteral() throws IllegalLiteralException {
             int start = position;
             advance(); // Opening quote
@@ -151,6 +163,7 @@ public class ExpressionTokenizer {
             throw unterminatedLiteral(start);
         }
 
+        /** Reads a pattern such as {@code {[A-Z]{2,4}}} as one token, including nested braces. */
         private String readRegexLiteral() throws IllegalLiteralException {
             int start = position;
             advance(); // Opening brace
@@ -181,15 +194,18 @@ public class ExpressionTokenizer {
             throw unterminatedLiteral(start);
         }
 
+        /** Creates a parse error at the opening delimiter of an incomplete literal such as {@code 'abc}. */
         private IllegalLiteralException unterminatedLiteral(int start) {
             return new IllegalLiteralException(expression.substring(start), "Unterminated literal at position " + start);
         }
 
+        /** Checks whether the minus sign starts a number, as in {@code 3*-2}, or subtracts, as in {@code 3-2}. */
         private boolean isNegativeNumber() {
             return expectingOperand && current() == '-' && position + 1 < expression.length()
                     && Character.isDigit(expression.charAt(position + 1));
         }
 
+        /** Reads a number such as {@code -2.5} or a complete date such as {@code 12-05-2016}. */
         private String readNumberOrDate() {
             // Match the entire date before treating its hyphens as subtraction.
             if (dateMatcher.region(position, expression.length()).lookingAt()) {
@@ -199,6 +215,7 @@ public class ExpressionTokenizer {
             return readBareToken();
         }
 
+        /** Finds the longest matching operator, such as {@code >=} before {@code >}, without moving the cursor. */
         private String peekOperator() {
             if (Character.isLetterOrDigit(current())) {
                 return null;
@@ -212,6 +229,7 @@ public class ExpressionTokenizer {
             return null;
         }
 
+        /** Consumes an operator and updates the context, for example entering date arguments at {@code date(}. */
         private void readOperator(String operator) {
             if ("(".equals(operator)) {
                 inDateArguments = followsDateFunction();
@@ -223,6 +241,7 @@ public class ExpressionTokenizer {
             expectingOperand = !")".equals(operator) && !"]".equals(operator);
         }
 
+        /** Checks whether the opening parenthesis follows {@code date} or {@code dateTime}. */
         private boolean followsDateFunction() {
             if (tokens.isEmpty()) {
                 return false;
@@ -231,12 +250,14 @@ public class ExpressionTokenizer {
             return "date".equalsIgnoreCase(name) || "dateTime".equalsIgnoreCase(name);
         }
 
+        /** Records a name such as {@code age} or a keyword such as {@code gt} in {@code age gt -2}. */
         private void readIdentifier() {
             String word = readBareToken();
             tokens.add(word);
             expectingOperand = KEYWORDS.contains(word) || ":".equals(word);
         }
 
+        /** Reads unquoted text such as {@code self.age} up to the next token boundary. */
         private String readBareToken() {
             int start = position;
             advance(); // Include the leading sign of a negative number.
@@ -246,6 +267,7 @@ public class ExpressionTokenizer {
             return expression.substring(start, position);
         }
 
+        /** Checks for a token boundary such as {@code +} after {@code age} in {@code age+1}. */
         private boolean isBoundary() {
             if (Character.isWhitespace(current()) || isSeparator() || startsWith("/*")) {
                 return true;
