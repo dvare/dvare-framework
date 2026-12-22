@@ -4,18 +4,20 @@ import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.rule.RuleBinding;
 import org.dvare.config.RuleConfiguration;
+import org.dvare.evaluator.RuleEvaluator;
 import org.dvare.expression.BaseExpressionVisitor;
+import org.dvare.expression.Expression;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BooleanParsingTest {
     private void assertResult(String rule, Object expected) throws Exception {
-        var factory = new RuleConfiguration();
-        var expression = factory.getParser().fromString(rule, new ContextsBinding());
-        var evaluator = factory.getEvaluator();
+        RuleConfiguration factory = new RuleConfiguration();
+        Expression expression = factory.getParser().fromString(rule, new ContextsBinding());
+        RuleEvaluator evaluator = factory.getEvaluator();
         assertEquals(expected, evaluator.evaluate(new RuleBinding(expression), new InstancesBinding()));
-        var copy = expression.accept(new BaseExpressionVisitor());
+        Expression copy = expression.accept(new BaseExpressionVisitor());
         assertEquals(expected, evaluator.evaluate(new RuleBinding(copy), new InstancesBinding()));
     }
 
