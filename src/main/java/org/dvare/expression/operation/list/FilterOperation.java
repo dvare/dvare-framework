@@ -5,6 +5,7 @@ import org.dvare.binding.data.InstancesBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
+import org.dvare.expression.literal.BooleanLiteral;
 import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
@@ -37,7 +38,11 @@ public class FilterOperation extends ListOperationExpression {
             List<?> includedValues = values;
             if (rightOperand.size() == 1) {
                 Expression includeParam = rightOperand.get(0);
-                if (isPairList(values) || isTripleList(values)) {
+                if (includeParam instanceof BooleanLiteral) {
+                    if (!((BooleanLiteral) includeParam).getValue()) {
+                        includedValues = new ArrayList<>();
+                    }
+                } else if (isPairList(values) || isTripleList(values)) {
                     includedValues = toupleFilter(instancesBinding, includeParam, values);
                 } else {
                     includedValues = includedFilter(includeParam, instancesBinding, values);

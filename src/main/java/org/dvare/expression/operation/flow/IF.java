@@ -49,10 +49,10 @@ public class IF extends ConditionOperationExpression {
                     throw new ExpressionParseException("Missing IF condition");
                 }
                 this.condition = stack.pop();
-                pos = operation.parse(tokens, pos, stack, contexts);
+                pos = operation.parseAt(tokens, pos, stack, contexts);
                 this.thenOperand = stack.pop();
             } else if (operation instanceof ELSE) {
-                pos = operation.parse(tokens, pos, stack, contexts);
+                pos = operation.parseAt(tokens, pos, stack, contexts);
                 this.elseOperand = stack.pop();
                 if (elseOperand instanceof ConditionOperationExpression) {
                     return pos;
@@ -60,7 +60,7 @@ public class IF extends ConditionOperationExpression {
             } else if (operation instanceof ENDIF) {
                 return pos;
             } else {
-                pos = operation.parse(tokens, pos, stack, contexts);
+                pos = operation.parseAt(tokens, pos, stack, contexts);
             }
         }
         return pos;

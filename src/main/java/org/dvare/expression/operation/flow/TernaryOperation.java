@@ -86,7 +86,7 @@ public class TernaryOperation extends ConditionOperationExpression {
                     elseOperand = localStack.pop();
                     return newPos;
                 } else if (!(op instanceof LeftPriority)) {
-                    newPos = op.parse(tokens, newPos, localStack, contexts);
+                    newPos = op.parseAt(tokens, newPos, localStack, contexts);
                 }
 
             } else {

@@ -30,6 +30,7 @@ public class FunctionBinding {
     public FunctionBinding(String methodName, Class<?> functionClass, Object functionInstance, Class<? extends DataTypeExpression> returnType, List<DataType> parameters) {
         this.methodName = methodName;
         this.functionClass = functionClass;
+        this.functionInstance = functionInstance;
         this.returnType = returnType;
         this.parameters = parameters;
     }

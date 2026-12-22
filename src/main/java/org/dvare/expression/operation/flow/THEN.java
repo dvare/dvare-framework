@@ -30,11 +30,6 @@ public class THEN extends ConditionOperationExpression {
         for (; pos < tokens.length; pos++) {
             var token = tokens[pos];
             OperationExpression op = configurationRegistry.getOperation(token);
-            /*if (op != null) {
-
-                pos = op.parse(tokens, pos, stack, contexts);
-                return pos;
-            }*/
 
             if (op instanceof ELSE || op instanceof ENDIF) {
                 checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
@@ -45,7 +40,7 @@ public class THEN extends ConditionOperationExpression {
 
                 return --pos;
             } else if (op != null) {
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
             }
         }
         return pos;

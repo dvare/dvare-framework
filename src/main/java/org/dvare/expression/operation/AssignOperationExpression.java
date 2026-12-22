@@ -119,7 +119,7 @@ public class AssignOperationExpression extends OperationExpression {
                         op instanceof EndForAll || op instanceof DefOperation) {
                     return pos - 1;
                 }
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
             } else {
                 Expression expression = buildExpression(token, contexts, pos, tokens);
                 if (stack.isEmpty() || stack.peek() instanceof AssignOperationExpression || stack.peek() instanceof ExpressionSeparator) {

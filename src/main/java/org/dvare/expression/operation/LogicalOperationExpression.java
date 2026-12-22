@@ -47,20 +47,27 @@ public abstract class LogicalOperationExpression extends OperationExpression {
 
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
-        var oldPos = pos;
+        int oldPos = pos;
         ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
         for (; pos < tokens.length; pos++) {
-            var token = tokens[pos];
+            String token = tokens[pos];
 
             OperationExpression op = configurationRegistry.getOperation(token);
+            if (op == null && pos > oldPos) {
+                throw new ExpressionParseException("Unexpected token " + token).atToken(pos);
+            }
             if (op != null) {
 
-                if (op instanceof RightPriority || op instanceof EndForAll || op instanceof THEN || op instanceof ELSE | op instanceof ENDIF/* || (op instanceof AggregationOperationExpression && !stack.isEmpty())*/) {
+                // A single literal before another binary operator completes this operand.
+                boolean nextBinary = op instanceof LogicalOperationExpression
+                        && op.getOperationType() != OperationType.NOT && pos == oldPos + 1;
+                if (nextBinary || op instanceof RightPriority || op instanceof EndForAll
+                        || op instanceof THEN || op instanceof ELSE || op instanceof ENDIF) {
                     checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
                     return pos - 1;
                 }
 
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
 
                 if (pos + 1 < tokens.length) {
                     OperationExpression testOp = configurationRegistry.getOperation(tokens[pos + 1]);

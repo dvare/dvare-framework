@@ -56,7 +56,7 @@ public class PrintOperation extends OperationExpression {
                     return newPos;
                 } else if (!(op instanceof LeftPriority)) {
 
-                    newPos = op.parse(tokens, newPos, localStack, contexts);
+                    newPos = op.parseAt(tokens, newPos, localStack, contexts);
                 }
 
             } else {

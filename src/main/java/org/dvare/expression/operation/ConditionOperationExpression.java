@@ -6,6 +6,7 @@ import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.operation.flow.ENDIF;
+import org.dvare.expression.operation.flow.IF;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +50,7 @@ public abstract class ConditionOperationExpression extends OperationExpression {
 
                 return --pos;
             } else if (op != null) {
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
                 return pos;
             }
         }
@@ -87,7 +88,7 @@ public abstract class ConditionOperationExpression extends OperationExpression {
             toStringBuilder.append(" ");
         }
 
-        if (operationType == OperationType.IF) {
+        if (operationType == OperationType.IF && !(elseOperand instanceof IF)) {
             toStringBuilder.append(OperationType.ENDIF.getTokens().get(0));
             toStringBuilder.append(" ");
         }

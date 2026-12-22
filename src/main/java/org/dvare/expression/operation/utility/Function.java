@@ -55,24 +55,7 @@ public class Function extends OperationExpression {
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
         pos = findNextExpression(tokens, pos + 1, stack, contexts);
-        FunctionExpression functionExpression = (FunctionExpression) stack.pop();
-
-
-        this.leftOperand = functionExpression;
-
-
-        if (this.leftOperand == null) {
-
-            String error;
-            if (!functionExpression.getParameters().isEmpty()) {
-                error = String.format("No Function Expression Found, %s is not  Function Expression", functionExpression.getParameters().get(functionExpression.getParameters().size() - 1).getClass().getSimpleName());
-            } else {
-                error = "No Table Expression Found";
-            }
-
-            logger.error(error);
-            throw new ExpressionParseException(error);
-        }
+        this.leftOperand = stack.pop();
         if (logger.isDebugEnabled()) {
 
             logger.debug("OperationExpression Call Expression : {}", getClass().getSimpleName());
@@ -110,14 +93,15 @@ public class Function extends OperationExpression {
                         }
                     }
 
-                    if (functionExpression != null) {
-                        functionExpression.setParameters(parameters);
-                        stack.push(functionExpression);
+                    if (functionExpression == null) {
+                        throw new ExpressionParseException("Expected a function name").atToken(pos);
                     }
+                    functionExpression.setParameters(parameters);
+                    stack.push(functionExpression);
 
                     return pos;
                 } else if (!op.getClass().equals(LeftPriority.class)) {
-                    pos = op.parse(tokens, pos, localStack, contexts);
+                    pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
             } else if (configurationRegistry.getFunction(token) != null && first) {
                 FunctionBinding functionBinding = configurationRegistry.getFunction(token);
@@ -441,33 +425,20 @@ public class Function extends OperationExpression {
         return params;
     }
 
+    /** Render calls such as {@code function(total, 1)} and {@code invoke(code#length)}. */
     @Override
     public String toString() {
-
-        if (this.leftOperand instanceof FunctionExpression) {
-            StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.append("function");
-            stringBuilder.append("(");
-
-            FunctionExpression functionExpression = (FunctionExpression) this.leftOperand;
-
-
-            stringBuilder.append(functionExpression.getName());
-            stringBuilder.append(", ");
-
-            Iterator<Expression> expressionIterator = functionExpression.getParameters().iterator();
-            while (expressionIterator.hasNext()) {
-                Expression expression = expressionIterator.next();
-                stringBuilder.append(expression);
-                if (expressionIterator.hasNext()) {
-                    stringBuilder.append(", ");
-                }
-            }
-
-            stringBuilder.append(")");
-            return stringBuilder.toString();
+        if (!(leftOperand instanceof FunctionExpression)) {
+            return super.toString();
         }
-        return super.toString();
+        FunctionExpression function = (FunctionExpression) leftOperand;
+        StringJoiner arguments = new StringJoiner(", ", getSymbols().get(0) + "(", ")");
+        String receiver = operationType == OperationType.INVOKE ? rightOperand + "#" : "";
+        arguments.add(receiver + function.getName());
+        for (Expression parameter : function.getParameters()) {
+            arguments.add(parameter.toString());
+        }
+        return arguments.toString();
     }
 
     private static class ParamValue {

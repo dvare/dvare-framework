@@ -39,7 +39,10 @@ public abstract class LiteralExpression<T> extends Expression {
             return "null";
         }
 
-        if (type.equals(StringType.class) || type.equals(RegexType.class)) {
+        if (type == RegexType.class) {
+            return "{" + value + "}";
+        }
+        if (type == StringType.class) {
             return "'" + TrimString.trim(value.toString()) + "'";
         } else {
             return value.toString();

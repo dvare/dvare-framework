@@ -104,6 +104,25 @@ public abstract class OperationExpression extends Expression {
         return tokenType;
     }
 
+    /** Preserve the nearest operator position when nested parsing fails. */
+    public final int parseAt(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
+            throws ExpressionParseException {
+        try {
+            if (pos >= tokens.length) {
+                throw new ExpressionParseException("Expected operand").atToken(tokens.length);
+            }
+            Integer end = parse(tokens, pos, stack, contexts);
+            if (end == null) {
+                throw new ExpressionParseException("Incomplete operation " + tokens[pos]).atToken(tokens.length);
+            }
+            return end;
+        } catch (ExpressionParseException error) {
+            throw error.atToken(pos);
+        } catch (java.util.EmptyStackException | IndexOutOfBoundsException | IllegalArgumentException error) {
+            throw new ExpressionParseException("Invalid operands for " + tokens[pos], error).atToken(pos);
+        }
+    }
+
     public abstract Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException;
 
     public abstract Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException;
@@ -118,13 +137,18 @@ public abstract class OperationExpression extends Expression {
 
 
         } else {
-            return LiteralType.getLiteralExpression(token, pos, tokens);
+            try {
+                return LiteralType.getLiteralExpression(token, pos, tokens);
+            } catch (IllegalValueException error) {
+                error.atToken(pos);
+                throw error;
+            }
         }
     }
 
     protected void checkSingleNonOperationExpression(String[] tokens, int oldPos, int currentPos, Stack<Expression> stack, ContextsBinding contexts) throws IllegalPropertyException, IllegalValueException {
         if (oldPos == currentPos - 1) {
-            var e = buildExpression(tokens[oldPos], contexts, oldPos, tokens);
+            Expression e = buildExpression(tokens[oldPos], contexts, oldPos, tokens);
             if (e != null) {
                 stack.push(e);
             }
