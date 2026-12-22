@@ -11,6 +11,7 @@ import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.literal.BooleanLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.operation.ConditionOperationExpression;
+import org.dvare.expression.operation.LogicalOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
 
@@ -34,50 +35,36 @@ public class IF extends ConditionOperationExpression {
 
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
-
+        int start = pos;
         for (; pos < tokens.length; pos++) {
-            String token = tokens[pos];
-            OperationExpression operation = configurationRegistry.getOperation(token);
-            if (operation != null) {
-
-
-                if (operation instanceof IF || operation instanceof ELSE || operation instanceof THEN || operation instanceof ENDIF) {
-
-
-                    if (operation instanceof THEN) {
-                        pos = operation.parse(tokens, pos, stack, contexts);
-                        this.thenOperand = stack.pop();
-                    } else if (operation instanceof ELSE) {
-                        pos = operation.parse(tokens, pos, stack, contexts);
-                        this.elseOperand = stack.pop();
-
-                        if (elseOperand instanceof ConditionOperationExpression) {
-                            return pos;
-                        }
-                    } else if (operation instanceof ENDIF) {
-                        return pos;
-                    }
-
-                } else {
-                    for (; pos < tokens.length; pos++) {
-                        token = tokens[pos];
-                        operation = configurationRegistry.getOperation(token);
-
-                        if (operation instanceof THEN) {
-                            this.condition = stack.pop();
-                            pos--;
-                            break;
-                        } else if (operation != null) {
-                            pos = operation.parse(tokens, pos, stack, contexts);
-                        }
-                    }
+            OperationExpression operation = ConfigurationRegistry.INSTANCE.getOperation(tokens[pos]);
+            if (operation == null) {
+                continue;
+            }
+            if (operation instanceof THEN || operation instanceof LogicalOperationExpression) {
+                checkSingleNonOperationExpression(tokens, start, pos, stack, contexts);
+            }
+            if (operation instanceof THEN) {
+                if (stack.isEmpty()) {
+                    throw new ExpressionParseException("Missing IF condition");
                 }
+                this.condition = stack.pop();
+                pos = operation.parse(tokens, pos, stack, contexts);
+                this.thenOperand = stack.pop();
+            } else if (operation instanceof ELSE) {
+                pos = operation.parse(tokens, pos, stack, contexts);
+                this.elseOperand = stack.pop();
+                if (elseOperand instanceof ConditionOperationExpression) {
+                    return pos;
+                }
+            } else if (operation instanceof ENDIF) {
+                return pos;
+            } else {
+                pos = operation.parse(tokens, pos, stack, contexts);
             }
         }
         return pos;
     }
-
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
