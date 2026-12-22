@@ -1,354 +1,286 @@
 package org.dvare.parser;
 
-
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.exceptions.parser.IllegalLiteralException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.dvare.expression.literal.LiteralType;
+import org.dvare.expression.operation.OperationType;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ExpressionTokenizer {
-    private static final Logger logger = LoggerFactory.getLogger(ExpressionParser.class);
-    private static final String[] operators = new String[]{"<>", "\\|\\|", "&&", "=>", "!=", "<=", ">=", ":="};
-    private static final String[] singleOperators = new String[]{"\\(", "\\)", "\\[", "\\]", "=", ">", "<", "!", ";", "\\+", /*"\\-", "\\*", "\\/", "\\^",*/};
-    private static final String[] splits = {"\\s", "\\,", "\\->"};
-    private static final Pattern operatorsPattern = Pattern.compile(buildRegex(operators));
-    private static final Pattern singleOperatorsPattern = Pattern.compile(buildRegex(singleOperators));
-    private static final char stringLiteralNeedle = '\'';
-    private static final String stringLiteral = "'";
-    private static final String spaceLiteral = " ";
+    private static final List<String> SYMBOLS;
+    private static final Set<String> KEYWORDS;
+    private static final Pattern DATE = Pattern.compile(
+            "(?:" + LiteralType.dateTime + "|" + LiteralType.date + "|" + LiteralType.date2 + ")(?![0-9])");
 
-    public static String[] toToken(String expr) throws ExpressionParseException {
-        return toToken(expr, splits);
-    }
-
-    private static String[] toToken(String expr, String[] splits) throws ExpressionParseException {
-        String regex = buildRegex(splits);
-        if (logger.isDebugEnabled()) {
-            logger.debug("Token Pattern: {}", regex);
-        }
-        if (expr != null && !expr.isEmpty()) {
-
-            String expression = expr.replaceAll(" {2}", " ");
-            expression = expression.trim();
-
-            if (logger.isDebugEnabled()) {
-                logger.debug("Parsing the expression : {}", expression);
-            }
-
-            List<String> parts = Arrays.asList(expression.split(regex));
-            if (logger.isDebugEnabled()) {
-                logger.debug("Expression parts : {}", parts);
-            }
-            List<Token> tokens = toToken(parts);
-
-            List<String> tokenArray = new ArrayList<>();
-            for (Token token : tokens) {
-                if (!token.getType().equals(Token.TokenType.COMMENT)) {
-                    tokenArray.add(token.getValue());
-                }
-            }
-
-
-            if (logger.isDebugEnabled()) {
-                logger.debug("tokens: {}", tokenArray);
-            }
-            return tokenArray.toArray(new String[0]);
-        }
-
-        return null;
-    }
-
-    private static List<Token> toToken(List<String> parts) throws IllegalLiteralException {
-        List<Token> tokenList = new LinkedList<>();
-        PeekingIterator<String> iterator = new PeekingIterator<>(new ArrayList<>(parts).listIterator());
-
-        while (iterator.hasNext()) {
-            String token = iterator.next();
-            if (token.isEmpty()) {
-                iterator.previous();
-                iterator.remove();
-                continue;
-            }
-
-            if (token.equals("/*") || token.startsWith("/*")) {
-                tokenList.addAll(comments(iterator));
-            } else if ((countOccurrences(token, stringLiteralNeedle) == 1) && ((token.startsWith(stringLiteral) && !token.endsWith(stringLiteral)) || token.equals(stringLiteral))) {
-
-                if (iterator.hasNext()) {
-                    List<Token> allTokens = completeStringLiteral(iterator);
-                    if (!allTokens.isEmpty()) {
-                        tokenList.addAll(allTokens);
-                    } else {
-                        String message = "\"" + token + "\" is not an String";
-                        throw new IllegalLiteralException(token, message);
-                    }
+    static {
+        Set<String> keywords = new HashSet<>();
+        List<String> symbols = new ArrayList<>();
+        for (OperationType type : OperationType.values()) {
+            for (String token : type.getTokens()) {
+                if (!Character.isLetterOrDigit(token.charAt(0))) {
+                    symbols.add(token);
                 } else {
-                    tokenList.add(new Token(token, Token.TokenType.LITERAL));
+                    keywords.add(token);
                 }
+            }
+        }
+        symbols.sort(Comparator.comparingInt(String::length).reversed());
+        SYMBOLS = List.copyOf(symbols);
+        KEYWORDS = Set.copyOf(keywords);
+    }
 
+    /** Splits expressions such as {@code items->size()} into tokens, omitting separators and comments. */
+    public static String[] toToken(String expression) throws ExpressionParseException {
+        if (expression == null || expression.isEmpty()) {
+            return null;
+        }
+        return new Scanner(expression).tokenize();
+    }
 
-            } else if ((countOccurrences(token, stringLiteralNeedle) == 1) && (!token.startsWith(stringLiteral) && !token.endsWith(stringLiteral))) {
-                if (iterator.hasNext()) {
-                    List<Token> allTokens = midStartCompeleteStringLiteral(iterator);
-                    if (!allTokens.isEmpty()) {
-                        tokenList.addAll(allTokens);
-                    } else {
-                        String message = "\"" + token + "\" is not an String";
-                        throw new IllegalLiteralException(token, message);
+    /** Each scan owns its cursor and parsing context. */
+    private static final class Scanner {
+        private final String expression;
+        private final Matcher dateMatcher;
+        private final List<String> tokens = new ArrayList<>();
+        private int position;
+        private boolean expectingOperand = true;
+        private boolean inDateArguments;
+
+        /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
+        private Scanner(String expression) {
+            this.expression = expression;
+            this.dateMatcher = DATE.matcher(expression);
+        }
+
+        /** Scans the entire expression, turning {@code a+2} into three tokens. */
+        private String[] tokenize() throws ExpressionParseException {
+            while (hasNext()) {
+                readNextToken();
+            }
+            return tokens.toArray(new String[0]);
+        }
+
+        /** Reads one token, such as {@code >=}, or skips whitespace, a separator or a comment. */
+        private void readNextToken() throws ExpressionParseException {
+            if (Character.isWhitespace(current())) {
+                advance();
+                return;
+            }
+            if (startsWith("/*")) {
+                skipComment();
+                return;
+            }
+            if (isSeparator()) {
+                skipSeparator();
+                return;
+            }
+            if (current() == '\'') {
+                addLiteral(readStringLiteral());
+                return;
+            }
+            if (current() == '{') {
+                addLiteral(readRegexLiteral());
+                return;
+            }
+            if (Character.isDigit(current()) || isNegativeNumber()) {
+                addLiteral(readNumberOrDate());
+                return;
+            }
+
+            String operator = peekOperator();
+            if (operator != null) {
+                readOperator(operator);
+                return;
+            }
+            readIdentifier();
+        }
+
+        /** Returns true while input remains, including the last character in {@code a+2}. */
+        private boolean hasNext() {
+            return position < expression.length();
+        }
+
+        /** Returns the character under the cursor, such as {@code +} in {@code a+2}, without moving. */
+        private char current() {
+            return expression.charAt(position);
+        }
+
+        /** Returns the current character and moves past it, for example from {@code +} to {@code 2} in {@code a+2}. */
+        private char advance() {
+            return expression.charAt(position++);
+        }
+
+        /** Checks whether text such as {@code ->} begins at the cursor without consuming it. */
+        private boolean startsWith(String text) {
+            return expression.startsWith(text, position);
+        }
+
+        /** Recognizes the comma in {@code [1,2]} or the chain arrow in {@code items->size()}. */
+        private boolean isSeparator() {
+            return current() == ',' || startsWith("->");
+        }
+
+        /** Consumes a separator such as {@code ->} without adding it to the token list. */
+        private void skipSeparator() {
+            position += current() == ',' ? 1 : 2;
+            expectingOperand = true;
+        }
+
+        /** Skips a block comment beginning with {@code /*} and reports its position if it never closes. */
+        private void skipComment() throws ExpressionParseException {
+            int end = expression.indexOf("*/", position + 2);
+            if (end < 0) {
+                throw new ExpressionParseException("Unterminated comment at position " + position);
+            }
+            position = end + 2;
+        }
+
+        /** Adds a value such as {@code 5} so a following minus sign in {@code 5-2} means subtraction. */
+        private void addLiteral(String literal) {
+            tokens.add(literal);
+            expectingOperand = false;
+        }
+
+        /** Reads {@code 'John Doe'} as one token, preserving the quotes, whitespace and escapes. */
+        private String readStringLiteral() throws IllegalLiteralException {
+            int start = position;
+            advance(); // Opening quote
+            while (hasNext()) {
+                char c = advance();
+                if (c == '\\' && hasNext()) {
+                    advance();
+                } else if (c == '\'') {
+                    return expression.substring(start, position);
+                }
+            }
+            throw unterminatedLiteral(start);
+        }
+
+        /** Reads a pattern such as {@code {[A-Z]{2,4}}} as one token, including nested braces. */
+        private String readRegexLiteral() throws IllegalLiteralException {
+            int start = position;
+            advance(); // Opening brace
+            int braceDepth = 1;
+            boolean inCharacterClass = false;
+            while (hasNext()) {
+                char c = advance();
+                if (c == '\\' && hasNext()) {
+                    advance();
+                    continue;
+                }
+                if (inCharacterClass) {
+                    inCharacterClass = c != ']';
+                    continue;
+                }
+                // Braces in quantifiers such as {2,4} belong to the pattern.
+                if (c == '[') {
+                    inCharacterClass = true;
+                } else if (c == '{') {
+                    braceDepth++;
+                } else if (c == '}') {
+                    braceDepth--;
+                    if (braceDepth == 0) {
+                        return expression.substring(start, position);
                     }
-                } else {
-                    tokenList.add(new Token(token, Token.TokenType.LITERAL));
                 }
-
-            } else if ((countOccurrences(token, stringLiteralNeedle) == 2) && !token.startsWith(stringLiteral) && !token.endsWith(stringLiteral)) {
-
-                addTokensToIteratorOrTokenList(iterator, tokenList, midParseLiteral(iterator));
-
-
-            } else if ((countOccurrences(token, stringLiteralNeedle) == 2) && !token.startsWith(stringLiteral)) {
-
-                addTokensToIteratorOrTokenList(iterator, tokenList, midStartParseStringLiteral(iterator));
-
-            } else if ((countOccurrences(token, stringLiteralNeedle) == 2) && !token.endsWith(stringLiteral)) {
-                addTokensToIteratorOrTokenList(iterator, tokenList, midEndParseStringLiteral(iterator));
-            } else {
-                addTokensToIteratorOrTokenList(iterator, tokenList, parseToken(token));
             }
-
+            throw unterminatedLiteral(start);
         }
-        return tokenList;
-    }
 
-    private static void addTokensToIteratorOrTokenList(PeekingIterator<String> iterator, List<Token> tokenList, List<Token> parsedTokens) {
-        if (parsedTokens.size() == 1 && (
-                countOccurrences(parsedTokens.get(0).getValue(), stringLiteralNeedle) == 0 ||
-                        countOccurrences(parsedTokens.get(0).getValue(), stringLiteralNeedle) == 2)) {
-            tokenList.add(parsedTokens.get(0));
-        } else {
-            iterator.previous();
-            iterator.remove();
-            Collections.reverse(parsedTokens);
-            for (Token parsedToken : parsedTokens) {
-                iterator.add(parsedToken.getValue());
-                iterator.previous();
+        /** Creates a parse error at the opening delimiter of an incomplete literal such as {@code 'abc}. */
+        private IllegalLiteralException unterminatedLiteral(int start) {
+            return new IllegalLiteralException(expression.substring(start), "Unterminated literal at position " + start);
+        }
+
+        /** Checks whether the minus sign starts a number, as in {@code 3*-2}, or subtracts, as in {@code 3-2}. */
+        private boolean isNegativeNumber() {
+            return expectingOperand && current() == '-' && position + 1 < expression.length()
+                    && Character.isDigit(expression.charAt(position + 1));
+        }
+
+        /** Reads a number such as {@code -2.5} or a complete date such as {@code 12-05-2016}. */
+        private String readNumberOrDate() {
+            // Match the entire date before treating its hyphens as subtraction.
+            if (dateMatcher.region(position, expression.length()).lookingAt()) {
+                position = dateMatcher.end();
+                return dateMatcher.group().trim();
             }
+            return readBareToken();
         }
 
-    }
-
-    private static String buildRegex(String[] splits) {
-        StringBuilder regexBuilder = new StringBuilder();
-        Iterator<String> iterator = Arrays.asList(splits).iterator();
-        while (iterator.hasNext()) {
-            String split = iterator.next();
-            regexBuilder.append(split);
-            if (iterator.hasNext()) {
-                regexBuilder.append("|");
+        /** Finds the longest matching operator, such as {@code >=} before {@code >}, without moving the cursor. */
+        private String peekOperator() {
+            if (Character.isLetterOrDigit(current())) {
+                return null;
             }
-        }
-        return regexBuilder.toString();
-    }
-
-    private static List<Token> comments(PeekingIterator<String> iterator) {
-        List<Token> tokens = new LinkedList<>();
-
-        while (iterator.hasNext()) {
-            iterator.next();
-            String token = iterator.peek();
-            tokens.add(new Token(token, Token.TokenType.COMMENT));
-            if (token.equals("*/") || token.endsWith("*/")) {
-                break;
+            // SYMBOLS is sorted longest first so >= wins over >.
+            for (String symbol : SYMBOLS) {
+                if (startsWith(symbol)) {
+                    return symbol;
+                }
             }
+            return null;
         }
-        return tokens;
-    }
 
-
-    private static List<Token> completeStringLiteral(PeekingIterator<String> iterator) {
-        List<Token> tokens = new LinkedList<>();
-        String token = iterator.peek();
-        StringBuilder literal = new StringBuilder(token);
-        while (iterator.hasNext()) {
-            token = iterator.next();
-            literal.append(" ").append(token);
-            if (!token.startsWith(stringLiteral) && (token.endsWith(stringLiteral)) || token.equals(stringLiteral)) {
-                tokens.add(new Token(literal.toString(), Token.TokenType.LITERAL));
-                break;
-            } else if (countOccurrences(literal.toString(), stringLiteralNeedle) == 2) {
-                tokens.addAll(midParseLiteral(literal.toString()));
-                break;
+        /** Consumes an operator and updates the context, for example entering date arguments at {@code date(}. */
+        private void readOperator(String operator) {
+            if ("(".equals(operator)) {
+                inDateArguments = followsDateFunction();
+            } else if (")".equals(operator)) {
+                inDateArguments = false;
             }
+            tokens.add(operator);
+            position += operator.length();
+            expectingOperand = !")".equals(operator) && !"]".equals(operator);
         }
-        return tokens;
-    }
 
-
-    private static List<Token> midStartCompeleteStringLiteral(PeekingIterator<String> iterator) {
-        String token = iterator.peek();
-        String left = token.substring(0, token.indexOf(stringLiteral));
-        left = left.trim();
-        List<Token> tokens = new LinkedList<>(parseToken(left));
-
-        token = token.substring(token.indexOf(stringLiteral));
-        String tempToken = token.trim();
-
-
-        while (iterator.hasNext()) {
-            token = iterator.next();
-
-
-            if (!token.startsWith(stringLiteral) && token.endsWith(stringLiteral)) { // case value'
-                tempToken += spaceLiteral + token;
-                tokens.add(new Token(tempToken, Token.TokenType.LITERAL));
-            } else if (!token.startsWith(stringLiteral) && token.contains(stringLiteral)) { //case value'(
-                left = token.substring(0, token.indexOf(stringLiteral) + 1);
-                left = left.trim();
-                tempToken += spaceLiteral + left;
-                tokens.add(new Token(tempToken, Token.TokenType.LITERAL));
-                String right = token.substring(token.indexOf(stringLiteral) + 1);
-                tokens.addAll(parseToken(right));
-            } else if (token.startsWith(stringLiteral)) { //case ')
-                left = token.substring(0, 1);
-                left = left.trim();
-                tempToken += spaceLiteral + left;
-                tokens.add(new Token(tempToken, Token.TokenType.LITERAL));
-                String right = token.substring(1);
-                tokens.addAll(parseToken(right));
-            } else {
-                tempToken += spaceLiteral + token;
+        /** Checks whether the opening parenthesis follows {@code date} or {@code dateTime}. */
+        private boolean followsDateFunction() {
+            if (tokens.isEmpty()) {
+                return false;
             }
-
+            String name = tokens.get(tokens.size() - 1);
+            return "date".equalsIgnoreCase(name) || "dateTime".equalsIgnoreCase(name);
         }
 
-        return tokens;
-    }
+        /** Records a name such as {@code age} or a keyword such as {@code gt} in {@code age gt -2}. */
+        private void readIdentifier() {
+            String word = readBareToken();
+            tokens.add(word);
+            expectingOperand = KEYWORDS.contains(word) || ":".equals(word);
+        }
 
-
-    private static List<Token> midStartParseStringLiteral(PeekingIterator<String> iterator) {
-        String token = iterator.peek();
-        String left = token.substring(0, token.indexOf(stringLiteral));
-        List<Token> tokens = new LinkedList<>(parseToken(left));
-        String right = token.substring(token.indexOf(stringLiteral));
-        tokens.addAll(parseToken(right));
-        return tokens;
-    }
-
-
-    private static List<Token> midEndParseStringLiteral(PeekingIterator<String> iterator) {
-        String token = iterator.peek();
-
-
-        int literalStartPos = token.indexOf(stringLiteral);
-        int literalEndPos = token.indexOf(stringLiteral, literalStartPos + 1) + 1;
-
-
-        String left = token.substring(0, literalEndPos);
-        List<Token> tokens = new LinkedList<>(parseToken(left));
-
-
-        String right = token.substring(literalEndPos);
-        tokens.addAll(parseToken(right));
-
-
-        return tokens;
-    }
-
-
-    private static List<Token> midParseLiteral(PeekingIterator<String> iterator) {
-        String token = iterator.peek();
-        return midParseLiteral(token);
-    }
-
-    private static List<Token> midParseLiteral(String token) {
-        int literalStartPos = token.indexOf(stringLiteral);
-        int literalEndPos = token.indexOf(stringLiteral, literalStartPos + 1) + 1;
-
-
-        String left = token.substring(0, literalStartPos);
-        List<Token> tokens = new LinkedList<>(parseToken(left));
-
-
-        String literal = token.substring(literalStartPos, literalEndPos);
-        tokens.addAll(parseToken(literal));
-
-        String right = token.substring(literalEndPos);
-
-        tokens.addAll(parseToken(right));
-
-
-        return tokens;
-    }
-
-
-    private static int countOccurrences(String haystack, char needle) {
-        int count = 0;
-        for (int i = 0; i < haystack.length(); i++) {
-            if (haystack.charAt(i) == needle) {
-                count++;
+        /** Reads unquoted text such as {@code self.age} up to the next token boundary. */
+        private String readBareToken() {
+            int start = position;
+            advance(); // Include the leading sign of a negative number.
+            while (hasNext() && !isBoundary()) {
+                advance();
             }
-        }
-        return count;
-    }
-
-
-    private static List<Token> parseToken(String token) {
-        List<Token> tokens = new ArrayList<>();
-
-        if (token.isEmpty()) {
-            return tokens;
+            return expression.substring(start, position);
         }
 
-
-        if (!token.startsWith(stringLiteral) || !token.endsWith(stringLiteral)) {
-
-            Matcher matcher = operatorsPattern.matcher(token);
-            Matcher matcher2 = singleOperatorsPattern.matcher(token);
-            if (matcher.find()) {
-                tokens.addAll(parse(token, matcher.group()));
-            } else if (matcher2.find()) {
-                tokens.addAll(parse(token, matcher2.group()));
-            } else {
-                tokens.add(new Token(token, Token.TokenType.LITERAL));
+        /** Checks for a token boundary such as {@code +} after {@code age} in {@code age+1}. */
+        private boolean isBoundary() {
+            if (Character.isWhitespace(current()) || isSeparator() || startsWith("/*")) {
+                return true;
             }
-
-        } else {
-            tokens.add(new Token(token, Token.TokenType.LITERAL));
+            if (current() == '\'' || current() == '{') {
+                return true;
+            }
+            // Both date values and format strings can contain '-' or '/'.
+            if (inDateArguments && (current() == '-' || current() == '/')) {
+                return false;
+            }
+            return peekOperator() != null;
         }
-
-
-        return tokens;
-    }
-
-    private static List<Token> parse(String token, String operator) {
-
-
-        int opLength = operator.length();
-        int tokenLength = token.length();
-        int operatorPos = token.indexOf(operator);
-
-        List<Token> tokens = new ArrayList<>();
-
-
-        if (token.equals(operator)) {
-            tokens.add(new Token(operator, Token.TokenType.OPERATOR));
-        } else if (token.indexOf(operator) == 0) {
-            tokens.add(new Token(operator, Token.TokenType.OPERATOR));
-            String right = token.substring(opLength, tokenLength);
-            tokens.addAll(parseToken(right));
-        } else {
-            String left = token.substring(0, operatorPos);
-            tokens.addAll(parseToken(left));
-            tokens.add(new Token(operator, Token.TokenType.OPERATOR));
-            String right = token.substring(operatorPos + opLength, tokenLength);
-            tokens.addAll(parseToken(right));
-        }
-
-
-        return tokens;
     }
 
     public static String toString(String[] tokens, int pos) {
