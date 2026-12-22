@@ -4,6 +4,7 @@ package org.dvare.binding.function;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,7 +37,8 @@ public class FunctionBinding {
     }
 
     public FunctionBinding copy() {
-        return new FunctionBinding(methodName, functionClass, functionInstance, returnType, parameters);
+        return new FunctionBinding(methodName, functionClass, functionInstance, returnType,
+                parameters == null ? null : new ArrayList<>(parameters));
     }
 
     public String getMethodName() {

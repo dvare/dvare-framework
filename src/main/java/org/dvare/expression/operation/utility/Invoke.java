@@ -4,18 +4,16 @@ import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.function.FunctionBinding;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.FunctionExpression;
 import org.dvare.expression.datatype.DataType;
-import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
-import org.dvare.expression.veriable.VariableExpression;
+import org.dvare.expression.literal.NullLiteral;
 import org.dvare.util.ClassUtils;
 import org.dvare.util.DataTypeMapping;
 import org.slf4j.Logger;
@@ -59,7 +57,6 @@ public class Invoke extends Function {
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
 
         Stack<Expression> localStack = new Stack<>();
 
@@ -114,85 +111,53 @@ public class Invoke extends Function {
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
-        Object value = null;
-        if (rightOperand instanceof VariableExpression) {
-
-            VariableExpression<?> variableExpression = (VariableExpression<?>) rightOperand;
-            LiteralExpression<?> literalExpression = variableExpression.interpret(instancesBinding);
-            value = literalExpression.getValue();
-
-        } else if (rightOperand instanceof LiteralExpression<?>) {
-            value = ((LiteralExpression<?>) rightOperand).getValue();
+        Object value = rightOperand.interpret(instancesBinding).getValue();
+        if (value == null) {
+            return new NullLiteral<>();
         }
 
-        if (value != null) {
+        FunctionExpression call = (FunctionExpression) leftOperand;
+        FunctionBinding binding = call.getBinding().copy();
+        binding.setFunctionClass(value.getClass());
+        binding.setFunctionInstance(value);
 
-            Class<?> functionClass = value.getClass();
-
-            FunctionExpression functionExpression = (FunctionExpression) this.leftOperand;
-            FunctionBinding functionBinding = functionExpression.getBinding();
-
-            functionBinding.setFunctionClass(functionClass);
-            functionBinding.setFunctionInstance(value);
-
-
-            Method method = ClassUtils.getAccessibleMethod(functionClass, functionBinding.getMethodName());
-
-            if (method == null) {
-                List<Class<?>> parameters = new ArrayList<>();
-                for (Expression expression : functionExpression.getParameters()) {
-                    LiteralExpression<?> literalExpression = expression.interpret(instancesBinding);
-                    Object value1 = literalExpression.getValue();
-                    parameters.add(value1.getClass());
-                }
-
-                Class<?>[] params = parameters.toArray(new Class[0]);
-
-                method = ClassUtils.getAccessibleMethod(functionClass, functionBinding.getMethodName(), params);
-
-                if (method == null) {
-                    for (int i = 0; i < params.length; i++) {
-
-                        if (!params[i].isPrimitive()) {
-                            try {
-                                Class<?> aClass = (Class<?>) ClassUtils.readStaticField(params[i], "TYPE", true);
-                                params[i] = aClass;
-                            } catch (IllegalAccessException ignored) {
-                            }
-                        }
-                    }
-                    method = ClassUtils.getAccessibleMethod(functionClass, functionBinding.getMethodName(), params);
-                }
+        List<Expression> arguments = call.getParameters();
+        Class<?>[] types = new Class<?>[arguments.size()];
+        Object[] values = new Object[arguments.size()];
+        for (int i = 0; i < arguments.size(); i++) {
+            Object argument = arguments.get(i).interpret(instancesBinding).getValue();
+            if (argument == null) {
+                throw new InterpretException("Cannot infer the type of a null argument to " + binding.getMethodName());
             }
-
-            if (method != null) {
-                List<DataType> parameters = new ArrayList<>();
-                for (Class<?> type : method.getParameterTypes()) {
-                    DataType dataType = DataTypeMapping.getTypeMapping(type);
-                    parameters.add(dataType);
-                }
-                functionBinding.setParameters(parameters);
-                Class<?> returnClass = method.getReturnType();
-                if (!returnClass.equals(Void.class)) {
-
-                    DataType returnType = DataTypeMapping.getTypeMapping(returnClass);
-
-                    Class<? extends DataTypeExpression> dataTypeExpressionClass = DataTypeMapping.getDataTypeClass(returnType);
-                    if (dataTypeExpressionClass != null) {
-
-                        functionBinding.setReturnType(dataTypeExpressionClass);
-
-                    }
-
-                }
-            } else {
-                throw new InterpretException("Method Param not match");
-            }
-
-
+            types[i] = argument.getClass();
+            values[i] = argument;
         }
-        return interpretFunction(instancesBinding);
 
+        Method method = resolveMethod(value.getClass(), binding.getMethodName(), types);
+        DataType returnType = DataTypeMapping.getTypeMapping(method.getReturnType());
+        if (returnType == null && method.getReturnType() != void.class) {
+            throw new InterpretException("Unsupported return type for " + method.getName());
+        }
+        if (returnType != null) {
+            binding.setReturnType(DataTypeMapping.getDataTypeClass(returnType));
+        }
+        return invokeFunction(binding, types, values);
+    }
+
+    /** Match boxed arguments first, then try primitive types as in String.substring(int, int). */
+    private Method resolveMethod(Class<?> receiver, String name, Class<?>[] types) throws InterpretException {
+        Method method = ClassUtils.getAccessibleMethod(receiver, name, types);
+        if (method == null) {
+            try {
+                method = ClassUtils.getAccessibleMethod(receiver, name, castParams(types));
+            } catch (IllegalAccessException error) {
+                throw new InterpretException("Cannot resolve " + name, error);
+            }
+        }
+        if (method == null) {
+            throw new InterpretException("No matching method " + name + " on " + receiver.getName());
+        }
+        return method;
     }
 
     @Override

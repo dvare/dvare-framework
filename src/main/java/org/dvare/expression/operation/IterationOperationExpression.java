@@ -2,7 +2,6 @@ package org.dvare.expression.operation;
 
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
@@ -23,6 +22,16 @@ public class IterationOperationExpression extends OperationExpression {
     protected Expression referenceContext;
     protected NamedExpression derivedContext;
     private DataType elementType;
+
+    /** Return the declared type, e.g. StringType in tmp.value:StringType. */
+    public DataType getElementType() {
+        return elementType;
+    }
+
+    /** Preserve the declared type when copying a typed loop. */
+    public void setElementType(DataType elementType) {
+        this.elementType = elementType;
+    }
 
     public IterationOperationExpression(OperationType operationType) {
         super(operationType);
@@ -130,7 +139,6 @@ public class IterationOperationExpression extends OperationExpression {
             , ContextsBinding contexts) throws ExpressionParseException {
 
         Stack<Expression> localStack = new Stack<>();
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
 
         for (; pos < tokens.length; pos++) {
             String token = tokens[pos];

@@ -3,7 +3,6 @@ package org.dvare.expression.operation.utility;
 import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
@@ -41,7 +40,7 @@ public class LeftPriority extends OperationExpression {
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
         int start = pos;
         for (; pos < tokens.length; pos++) {
-            OperationExpression op = ConfigurationRegistry.INSTANCE.getOperation(tokens[pos]);
+            OperationExpression op = configurationRegistry.getOperation(tokens[pos]);
             if (op == null && pos > start) {
                 throw new ExpressionParseException("Unexpected token " + tokens[pos]).atToken(pos);
             }

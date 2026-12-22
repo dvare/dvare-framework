@@ -2,6 +2,7 @@ package org.dvare.expression.operation;
 
 
 import org.dvare.annotations.Type;
+import org.dvare.config.ConfigurationRegistry;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
@@ -33,10 +34,20 @@ import java.util.Stack;
 public abstract class OperationExpression extends Expression {
     protected static Logger logger = LoggerFactory.getLogger(OperationExpression.class);
     protected OperationType operationType;
+    protected ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
     protected Expression leftOperand = null;
     protected Expression rightOperand = null;
     protected Class<? extends DataTypeExpression> dataTypeExpression;
 
+    /** Use the same registry for nested calls, e.g. a function inside an IF. */
+    public void setConfigurationRegistry(ConfigurationRegistry registry) {
+        configurationRegistry = registry;
+    }
+
+    /** Keep dynamic function lookup local when a visitor copies a rule. */
+    public ConfigurationRegistry getConfigurationRegistry() {
+        return configurationRegistry;
+    }
 
     public OperationExpression(OperationType operationType) {
         this.operationType = operationType;

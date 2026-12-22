@@ -2,7 +2,6 @@ package org.dvare.expression.operation.flow;
 
 import org.dvare.annotations.Operation;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
@@ -26,7 +25,6 @@ public class THEN extends ConditionOperationExpression {
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
         var oldPos = pos;
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
         for (; pos < tokens.length; pos++) {
             var token = tokens[pos];
             OperationExpression op = configurationRegistry.getOperation(token);

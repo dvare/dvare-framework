@@ -106,6 +106,11 @@ public interface ExpressionVisitor<T> {
     // list
     T visit(CombinationExists ce);
     T visit(DistinctOperation d);
+
+    /** Handle a join such as codes -> join(', ') without breaking existing visitors. */
+    default T visit(JoinOperation join) {
+        throw new UnsupportedOperationException("This visitor does not support join");
+    }
     T visit(FilterOperation f);
     T visit(First f);
     T visit(GetItem gi);

@@ -4,7 +4,6 @@ import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.function.FunctionBinding;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.FunctionCallException;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
@@ -69,7 +68,6 @@ public class Function extends OperationExpression {
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
 
         Stack<Expression> localStack = new Stack<>();
         boolean first = true;
@@ -103,13 +101,13 @@ public class Function extends OperationExpression {
                 } else if (!op.getClass().equals(LeftPriority.class)) {
                     pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
-            } else if (configurationRegistry.getFunction(token) != null && first) {
-                FunctionBinding functionBinding = configurationRegistry.getFunction(token);
-                FunctionExpression functionExpression = new FunctionExpression(token, functionBinding);
-                localStack.add(functionExpression);
-                first = false;
             } else {
-
+                FunctionBinding binding = first ? configurationRegistry.getFunction(token) : null;
+                if (binding != null) {
+                    localStack.add(new FunctionExpression(token, binding));
+                    first = false;
+                    continue;
+                }
                 Expression expression = buildExpression(token, contexts, pos, tokens);
                 if (first && expression instanceof VariableExpression) {
                     FunctionExpression functionExpression = new FunctionExpression(expression, null);
@@ -147,15 +145,15 @@ public class Function extends OperationExpression {
 
         if (functionBinding == null) {
             LiteralExpression<?> literalExpression = functionExpression.getName().interpret(instancesBinding);
-            ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
+            if (literalExpression.getValue() == null) {
+                return new NullLiteral<>();
+            }
             functionBinding = configurationRegistry.getFunction(literalExpression.getValue().toString());
         }
-
 
         if (functionBinding == null) {
             return new NullLiteral<>();
         }
-
         List<Expression> functionParameters = functionExpression.getParameters();
 
         int parmsSize = functionParameters.size();
@@ -164,6 +162,11 @@ public class Function extends OperationExpression {
 
 
         List<DataType> parameters = functionBinding.getParameters();
+        int expected = parameters == null ? 0 : parameters.size();
+        if (parmsSize != expected) {
+            throw new InterpretException(functionBinding.getMethodName() + " expects " + expected
+                    + " arguments but received " + parmsSize);
+        }
 
 
         int counter = 0;
@@ -342,7 +345,7 @@ public class Function extends OperationExpression {
         return paramsValue;
     }
 
-    private LiteralExpression<?> invokeFunction(FunctionBinding functionBinding, Class<?>[] params, Object[] values) throws InterpretException {
+    protected LiteralExpression<?> invokeFunction(FunctionBinding functionBinding, Class<?>[] params, Object[] values) throws InterpretException {
 
         try {
 
@@ -409,7 +412,7 @@ public class Function extends OperationExpression {
 
     }
 
-    private Class<?>[] castParams(Class<?>[] params) throws Exception {
+    protected Class<?>[] castParams(Class<?>[] params) throws IllegalAccessException {
         for (int i = 0; i < params.length; i++) {
 
             Class<?> param = params[i];

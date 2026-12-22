@@ -3,7 +3,6 @@ package org.dvare.expression.operation.flow;
 import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
@@ -37,7 +36,7 @@ public class IF extends ConditionOperationExpression {
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
         int start = pos;
         for (; pos < tokens.length; pos++) {
-            OperationExpression operation = ConfigurationRegistry.INSTANCE.getOperation(tokens[pos]);
+            OperationExpression operation = configurationRegistry.getOperation(tokens[pos]);
             if (operation == null) {
                 continue;
             }

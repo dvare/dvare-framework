@@ -460,6 +460,14 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
         return n;
     }
 
+    /** Copy both the source list and the separator in codes -> join(', '). */
+    @Override
+    public Expression visit(JoinOperation join) {
+        JoinOperation copy = new JoinOperation();
+        setAggregationOperation(join, copy);
+        return copy;
+    }
+
     @Override
     public Expression visit(FilterOperation f) {
         var n = new FilterOperation();
@@ -945,7 +953,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(Function f) {
-        var n = new Function();
+        Function n = new Function();
+        n.setConfigurationRegistry(f.getConfigurationRegistry());
         setLeftRightOperandNotNull(f, n);
         return n;
     }
@@ -1064,6 +1073,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     protected void setIterationOperation(IterationOperationExpression o, IterationOperationExpression n) {
+        n.setElementType(o.getElementType());
         if (o.getReferenceContext() != null) {
             var rc = o.getReferenceContext().accept(this);
             n.setReferenceContext(rc);

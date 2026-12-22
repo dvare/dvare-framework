@@ -25,7 +25,17 @@ import java.util.Stack;
 
 public class ExpressionParser {
 
-    private final ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
+    private final ConfigurationRegistry configurationRegistry;
+
+    /** Use the default registry when constructing a standalone parser. */
+    public ExpressionParser() {
+        this(ConfigurationRegistry.INSTANCE);
+    }
+
+    /** Resolve calls such as function(total) using the supplied registry. */
+    public ExpressionParser(ConfigurationRegistry registry) {
+        this.configurationRegistry = registry;
+    }
 
     public static TypeBinding translate(String types) {
         TypeBinding typeBinding = new TypeBinding();
