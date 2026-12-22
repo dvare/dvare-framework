@@ -36,116 +36,229 @@ public class ExpressionTokenizer {
         KEYWORDS = Set.copyOf(keywords);
     }
 
-    private static String operatorAt(String input, int position) {
-        if (Character.isLetterOrDigit(input.charAt(position))) {
-            return null;
-        }
-        for (String symbol : SYMBOLS) {
-            if (input.startsWith(symbol, position)) {
-                return symbol;
-            }
-        }
-        return null;
-    }
-
     /** Commas, chain arrows and comments separate tokens but are omitted from the parser input. */
-    public static String[] toToken(String expr) throws ExpressionParseException {
-        if (expr == null || expr.isEmpty()) {
+    public static String[] toToken(String expression) throws ExpressionParseException {
+        if (expression == null || expression.isEmpty()) {
+            return null;
+        }
+        return new Scanner(expression).tokenize();
+    }
+
+    /** Each scan owns its cursor and parsing context. */
+    private static final class Scanner {
+        private final String expression;
+        private final Matcher dateMatcher;
+        private final List<String> tokens = new ArrayList<>();
+        private int position;
+        private boolean expectingOperand = true;
+        private boolean inDateArguments;
+
+        private Scanner(String expression) {
+            this.expression = expression;
+            this.dateMatcher = DATE.matcher(expression);
+        }
+
+        private String[] tokenize() throws ExpressionParseException {
+            while (hasNext()) {
+                readNextToken();
+            }
+            return tokens.toArray(new String[0]);
+        }
+
+        private void readNextToken() throws ExpressionParseException {
+            if (Character.isWhitespace(current())) {
+                advance();
+                return;
+            }
+            if (startsWith("/*")) {
+                skipComment();
+                return;
+            }
+            if (isSeparator()) {
+                skipSeparator();
+                return;
+            }
+            if (current() == '\'') {
+                addLiteral(readStringLiteral());
+                return;
+            }
+            if (current() == '{') {
+                addLiteral(readRegexLiteral());
+                return;
+            }
+            if (Character.isDigit(current()) || isNegativeNumber()) {
+                addLiteral(readNumberOrDate());
+                return;
+            }
+
+            String operator = peekOperator();
+            if (operator != null) {
+                readOperator(operator);
+                return;
+            }
+            readIdentifier();
+        }
+
+        private boolean hasNext() {
+            return position < expression.length();
+        }
+
+        private char current() {
+            return expression.charAt(position);
+        }
+
+        private char advance() {
+            return expression.charAt(position++);
+        }
+
+        private boolean startsWith(String text) {
+            return expression.startsWith(text, position);
+        }
+
+        private boolean isSeparator() {
+            return current() == ',' || startsWith("->");
+        }
+
+        private void skipSeparator() {
+            position += current() == ',' ? 1 : 2;
+            expectingOperand = true;
+        }
+
+        private void skipComment() throws ExpressionParseException {
+            int end = expression.indexOf("*/", position + 2);
+            if (end < 0) {
+                throw new ExpressionParseException("Unterminated comment at position " + position);
+            }
+            position = end + 2;
+        }
+
+        private void addLiteral(String literal) {
+            tokens.add(literal);
+            expectingOperand = false;
+        }
+
+        private String readStringLiteral() throws IllegalLiteralException {
+            int start = position;
+            advance(); // Opening quote
+            while (hasNext()) {
+                char c = advance();
+                if (c == '\\' && hasNext()) {
+                    advance();
+                } else if (c == '\'') {
+                    return expression.substring(start, position);
+                }
+            }
+            throw unterminatedLiteral(start);
+        }
+
+        private String readRegexLiteral() throws IllegalLiteralException {
+            int start = position;
+            advance(); // Opening brace
+            int braceDepth = 1;
+            boolean inCharacterClass = false;
+            while (hasNext()) {
+                char c = advance();
+                if (c == '\\' && hasNext()) {
+                    advance();
+                    continue;
+                }
+                if (inCharacterClass) {
+                    inCharacterClass = c != ']';
+                    continue;
+                }
+                // Braces in quantifiers such as {2,4} belong to the pattern.
+                if (c == '[') {
+                    inCharacterClass = true;
+                } else if (c == '{') {
+                    braceDepth++;
+                } else if (c == '}') {
+                    braceDepth--;
+                    if (braceDepth == 0) {
+                        return expression.substring(start, position);
+                    }
+                }
+            }
+            throw unterminatedLiteral(start);
+        }
+
+        private IllegalLiteralException unterminatedLiteral(int start) {
+            return new IllegalLiteralException(expression.substring(start), "Unterminated literal at position " + start);
+        }
+
+        private boolean isNegativeNumber() {
+            return expectingOperand && current() == '-' && position + 1 < expression.length()
+                    && Character.isDigit(expression.charAt(position + 1));
+        }
+
+        private String readNumberOrDate() {
+            // Match the entire date before treating its hyphens as subtraction.
+            if (dateMatcher.region(position, expression.length()).lookingAt()) {
+                position = dateMatcher.end();
+                return dateMatcher.group().trim();
+            }
+            return readBareToken();
+        }
+
+        private String peekOperator() {
+            if (Character.isLetterOrDigit(current())) {
+                return null;
+            }
+            // SYMBOLS is sorted longest first so >= wins over >.
+            for (String symbol : SYMBOLS) {
+                if (startsWith(symbol)) {
+                    return symbol;
+                }
+            }
             return null;
         }
 
-        List<String> tokens = new ArrayList<>();
-        Matcher date = DATE.matcher(expr);
-        boolean dateArguments = false;
-        boolean expectOperand = true;
-        int pos = 0;
-        while (pos < expr.length()) {
-            char current = expr.charAt(pos);
-            if (Character.isWhitespace(current)) {
-                pos++;
-            } else if (current == ',' || expr.startsWith("->", pos)) {
-                pos += current == ',' ? 1 : 2;
-                expectOperand = true;
-            } else if (expr.startsWith("/*", pos)) {
-                int end = expr.indexOf("*/", pos + 2);
-                if (end < 0) {
-                    throw new ExpressionParseException("Unterminated comment at position " + pos);
-                }
-                pos = end + 2;
-            } else if (current == '\'' || current == '{') {
-                int end = literalEnd(expr, pos);
-                tokens.add(expr.substring(pos, end));
-                pos = end;
-                expectOperand = false;
-            } else if (Character.isDigit(current) && date.region(pos, expr.length()).lookingAt()) {
-                tokens.add(date.group().trim());
-                pos = date.end();
-                expectOperand = false;
-            } else {
-                boolean negative = expectOperand && current == '-' && pos + 1 < expr.length()
-                        && Character.isDigit(expr.charAt(pos + 1));
-                String operator = negative ? null : operatorAt(expr, pos);
-                if (operator != null) {
-                    if ("(".equals(operator) && !tokens.isEmpty()) {
-                        String name = tokens.get(tokens.size() - 1);
-                        dateArguments = "date".equalsIgnoreCase(name) || "dateTime".equalsIgnoreCase(name);
-                    } else if (")".equals(operator)) {
-                        dateArguments = false;
-                    }
-                    tokens.add(operator);
-                    pos += operator.length();
-                    expectOperand = !")".equals(operator) && !"]".equals(operator);
-                } else {
-                    int start = pos++;
-                    while (pos < expr.length() && !isBoundary(expr, pos, dateArguments)) {
-                        pos++;
-                    }
-                    String word = expr.substring(start, pos);
-                    tokens.add(word);
-                    expectOperand = KEYWORDS.contains(word) || ":".equals(word);
-                }
+        private void readOperator(String operator) {
+            if ("(".equals(operator)) {
+                inDateArguments = followsDateFunction();
+            } else if (")".equals(operator)) {
+                inDateArguments = false;
             }
+            tokens.add(operator);
+            position += operator.length();
+            expectingOperand = !")".equals(operator) && !"]".equals(operator);
         }
-        return tokens.toArray(new String[0]);
-    }
 
-    private static boolean isBoundary(String input, int pos, boolean dateArguments) {
-        char c = input.charAt(pos);
-        if (Character.isWhitespace(c) || c == ',' || c == '\'' || c == '{'
-                || input.startsWith("->", pos) || input.startsWith("/*", pos)) {
-            return true;
-        }
-        // Date values and format strings may both contain arithmetic symbols.
-        if (dateArguments && (c == '-' || c == '/')) {
-            return false;
-        }
-        return operatorAt(input, pos) != null;
-    }
-
-    private static int literalEnd(String input, int start) throws IllegalLiteralException {
-        boolean regex = input.charAt(start) == '{';
-        int depth = 1;
-        boolean characterClass = false;
-        for (int pos = start + 1; pos < input.length(); pos++) {
-            char c = input.charAt(pos);
-            if (c == '\\') {
-                pos++;
-            } else if (!regex && c == '\'') {
-                return pos + 1;
-            } else if (regex && c == '[') {
-                characterClass = true;
-            } else if (regex && c == ']') {
-                characterClass = false;
-            } else if (regex && !characterClass && c == '{') {
-                depth++;
-            } else if (regex && !characterClass && c == '}') {
-                depth--;
-                if (depth == 0) {
-                    return pos + 1;
-                }
+        private boolean followsDateFunction() {
+            if (tokens.isEmpty()) {
+                return false;
             }
+            String name = tokens.get(tokens.size() - 1);
+            return "date".equalsIgnoreCase(name) || "dateTime".equalsIgnoreCase(name);
         }
-        throw new IllegalLiteralException(input.substring(start), "Unterminated literal at position " + start);
+
+        private void readIdentifier() {
+            String word = readBareToken();
+            tokens.add(word);
+            expectingOperand = KEYWORDS.contains(word) || ":".equals(word);
+        }
+
+        private String readBareToken() {
+            int start = position;
+            advance(); // Include the leading sign of a negative number.
+            while (hasNext() && !isBoundary()) {
+                advance();
+            }
+            return expression.substring(start, position);
+        }
+
+        private boolean isBoundary() {
+            if (Character.isWhitespace(current()) || isSeparator() || startsWith("/*")) {
+                return true;
+            }
+            if (current() == '\'' || current() == '{') {
+                return true;
+            }
+            // Both date values and format strings can contain '-' or '/'.
+            if (inDateArguments && (current() == '-' || current() == '/')) {
+                return false;
+            }
+            return peekOperator() != null;
+        }
     }
 
     public static String toString(String[] tokens, int pos) {
