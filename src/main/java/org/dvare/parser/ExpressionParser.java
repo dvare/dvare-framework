@@ -7,27 +7,23 @@ import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.BooleanExpression;
 import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.DataType;
-import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.LiteralType;
 import org.dvare.expression.operation.CompositeOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
-import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.expression.veriable.VariableType;
 import org.dvare.util.ClassUtils;
 import org.dvare.util.DataTypeMapping;
 import org.dvare.util.TypeFinder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
 public class ExpressionParser {
-    private static final Logger logger = LoggerFactory.getLogger(ExpressionParser.class);
 
     private final ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
 
@@ -137,66 +133,68 @@ public class ExpressionParser {
     }
 
 
+    /** Parse a complete rule. Error offsets refer to the original, untrimmed input. */
     public Expression fromString(String expr, ContextsBinding contexts) throws ExpressionParseException {
-
-        if (expr != null && !expr.isEmpty()) {
-            Stack<Expression> stack = new Stack<>();
-
-            String[] tokens = ExpressionTokenizer.toToken(expr);
-
-            if (tokens.length == 1) {
-                if (tokens[0].equalsIgnoreCase("true")) {
-                    return new BooleanExpression("true", true);
-                } else if (tokens[0].equalsIgnoreCase("false")) {
-                    return new BooleanExpression("false", false);
-                }
-
-            }
-            for (int pos = 0; pos < tokens.length - 1; pos++) {
-                String token = tokens[pos];
-                OperationExpression op = configurationRegistry.getOperation(token);
-                if (op != null) {
-                    pos = op.parse(tokens, pos, stack, contexts);
-                } else {
-
-
-                    OperationExpression.TokenType tokenType = OperationExpression.findDataObject(token, contexts);
-                    if (tokenType.type != null && contexts.getContext(tokenType.type) != null && TypeFinder.findType(tokenType.token, contexts.getContext(tokenType.type)) != null) {
-                        TypeBinding typeBinding = contexts.getContext(tokenType.type);
-                        DataType variableType = TypeFinder.findType(tokenType.token, typeBinding);
-                        VariableExpression<?> variableExpression = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type);
-                        stack.add(variableExpression);
-                    } else {
-                        LiteralExpression<?> literalExpression = LiteralType.getLiteralExpression(token);
-                        stack.push(literalExpression);
-                    }
-
-
-                }
-            }
-            if (stack.empty()) {
-                throw new ExpressionParseException("Unable to Parse Expression");
-            }
-
-            Expression expression;
-
-            if (stack.size() > 1) {
-
-                expression = new CompositeOperationExpression(stack);
-
-            } else {
-                expression = stack.pop();
-            }
-
-
-            return expression;
-
-        } else {
-            String message = "Expression is null or Empty";
-            logger.error(message);
-            throw new ExpressionParseException(message);
+        if (expr == null || expr.isEmpty()) {
+            throw new ExpressionParseException("Empty expression").atPosition(0);
         }
-
+        List<Integer> offsets = new ArrayList<>();
+        String[] tokens = ExpressionTokenizer.tokenize(expr, offsets);
+        offsets.add(expr.length());
+        try {
+            RuleSyntax.validate(tokens);
+            return parse(tokens, localContexts(contexts));
+        } catch (ExpressionParseException error) {
+            int index = Math.min(error.tokenIndexOr(0), tokens.length);
+            throw error.atPosition(offsets.get(index));
+        }
     }
 
+    /** Keep declarations such as def tmp.x local so the same rule can be parsed again. */
+    private ContextsBinding localContexts(ContextsBinding source) {
+        ContextsBinding copy = new ContextsBinding();
+        source.getContexts().forEach((name, types) -> copy.addContext(name, new TypeBinding(types)));
+        return copy;
+    }
+
+    /** Consume the full rule, including a final operator such as a dangling AND. */
+    private Expression parse(String[] tokens, ContextsBinding contexts) throws ExpressionParseException {
+        if (tokens.length == 1 && ("true".equalsIgnoreCase(tokens[0]) || "false".equalsIgnoreCase(tokens[0]))) {
+            return new BooleanExpression(tokens[0].toLowerCase(java.util.Locale.ROOT), Boolean.parseBoolean(tokens[0]));
+        }
+        Stack<Expression> stack = new Stack<>();
+        boolean previousOperand = false;
+        for (int pos = 0; pos < tokens.length; pos++) {
+            String token = tokens[pos];
+            OperationExpression operation = configurationRegistry.getOperation(token);
+            if (operation != null) {
+                previousOperand = false;
+                pos = operation.parseAt(tokens, pos, stack, contexts);
+                continue;
+            }
+            if (previousOperand || (pos == tokens.length - 1 && !stack.isEmpty())) {
+                throw new ExpressionParseException("Unexpected token " + token).atToken(pos);
+            }
+            try {
+                stack.push(operand(token, contexts));
+                previousOperand = true;
+            } catch (ExpressionParseException error) {
+                throw error.atToken(pos);
+            }
+        }
+        if (stack.empty()) {
+            throw new ExpressionParseException("Expected an expression").atToken(tokens.length);
+        }
+        return stack.size() == 1 ? stack.pop() : new CompositeOperationExpression(stack);
+    }
+
+    /** Resolve a variable such as self.price or a literal such as 42. */
+    private Expression operand(String token, ContextsBinding contexts) throws ExpressionParseException {
+        OperationExpression.TokenType name = OperationExpression.findDataObject(token, contexts);
+        if (name.type == null) {
+            return LiteralType.getLiteralExpression(token);
+        }
+        DataType type = TypeFinder.findType(name.token, contexts.getContext(name.type));
+        return VariableType.getVariableExpression(name.token, type, name.type);
+    }
 }

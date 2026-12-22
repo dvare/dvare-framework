@@ -89,7 +89,7 @@ public abstract class ChainOperationExpression extends OperationExpression {
                     this.rightOperand = new ArrayList<>(localStack);
                     return newPos;
                 } else if (!(op instanceof LeftPriority)) {
-                    newPos = op.parse(tokens, newPos, localStack, contexts);
+                    newPos = op.parseAt(tokens, newPos, localStack, contexts);
                 }
 
             } else {

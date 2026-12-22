@@ -64,4 +64,10 @@ public class Today extends OperationExpression {
     public <T> T accept(ExpressionVisitor<T> v) {
         return v.visit(this);
     }
+
+    /** Render a rule token such as {@code today()}. */
+    @Override
+    public String toString() {
+        return "today()";
+    }
 }

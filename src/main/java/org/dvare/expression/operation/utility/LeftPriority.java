@@ -42,18 +42,21 @@ public class LeftPriority extends OperationExpression {
         int start = pos;
         for (; pos < tokens.length; pos++) {
             OperationExpression op = ConfigurationRegistry.INSTANCE.getOperation(tokens[pos]);
+            if (op == null && pos > start) {
+                throw new ExpressionParseException("Unexpected token " + tokens[pos]).atToken(pos);
+            }
             if (op instanceof RightPriority || op instanceof LogicalOperationExpression) {
                 checkSingleNonOperationExpression(tokens, start, pos, stack, contexts);
             }
             if (op instanceof RightPriority) {
                 if (stack.isEmpty()) {
-                    throw new ExpressionParseException("Empty parentheses");
+                    throw new ExpressionParseException("Empty parentheses").atToken(pos);
                 }
                 stack.push(op);
                 return pos;
             }
             if (op != null) {
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
             }
         }
         throw new ExpressionParseException("Missing closing parenthesis");

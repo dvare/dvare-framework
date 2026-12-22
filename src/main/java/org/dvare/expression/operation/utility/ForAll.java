@@ -125,35 +125,6 @@ public class ForAll extends IterationOperationExpression {
 
 
     @Override
-    public String toString() {
-
-        StringBuilder toStringBuilder = new StringBuilder();
-
-        toStringBuilder.append(this.getSymbols().get(0));
-
-
-        toStringBuilder.append(" ");
-        toStringBuilder.append(referenceContext.toString());
-
-        toStringBuilder.append(" ");
-        toStringBuilder.append(derivedContext.toString());
-
-
-        toStringBuilder.append(" ");
-        toStringBuilder.append("|");
-        toStringBuilder.append(" ");
-
-        if (leftOperand != null) {
-            toStringBuilder.append(leftOperand.toString());
-            toStringBuilder.append(" ");
-        }
-
-        return toStringBuilder.toString();
-
-
-    }
-
-    @Override
     public <T> T accept(ExpressionVisitor<T> v) {
         return v.visit(this);
     }

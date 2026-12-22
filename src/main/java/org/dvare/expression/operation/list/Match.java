@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
+import java.util.StringJoiner;
 
 /**
  * @author Muhammad Hammad
@@ -84,7 +85,7 @@ public class Match extends OperationExpression {
                     this.leftOperand = new ArrayList<>(localStack);
                     return pos;
                 } else if (!(op instanceof LeftPriority)) {
-                    pos = op.parse(tokens, pos, localStack, contexts);
+                    pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
             } else {
 
@@ -380,19 +381,11 @@ public class Match extends OperationExpression {
 
     @Override
     public String toString() {
-        StringBuilder toStringBuilder = new StringBuilder();
-
-        toStringBuilder.append(operationType.getTokens().get(0));
-        toStringBuilder.append("( ");
-        if (leftOperand != null && !leftOperand.isEmpty()) {
-            for (Expression expression : leftOperand) {
-                toStringBuilder.append(expression.toString());
-                toStringBuilder.append(" , ");
-            }
+        StringJoiner arguments = new StringJoiner(", ", getSymbols().get(0) + "(", ")");
+        for (Expression argument : leftOperand) {
+            arguments.add(argument.toString());
         }
-
-        toStringBuilder.append(" )");
-        return toStringBuilder.toString();
+        return arguments.toString();
     }
 
     public List<Expression> getLeftListOperand() {

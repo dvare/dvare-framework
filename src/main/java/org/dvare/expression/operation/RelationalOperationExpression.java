@@ -57,7 +57,7 @@ public abstract class RelationalOperationExpression extends OperationExpression 
     OperationExpression op = ConfigurationRegistry.INSTANCE.getOperation(tokenType.token);
     if (op != null) {
 
-      pos = op.parse(tokens, pos + 1, stack, contexts);
+      pos = op.parseAt(tokens, pos + 1, stack, contexts);
 
       expression = stack.pop();
 
@@ -68,7 +68,11 @@ public abstract class RelationalOperationExpression extends OperationExpression 
       expression = VariableType
               .getVariableExpression(tokenType.token, variableType, tokenType.type);
     } else {
-      expression = LiteralType.getLiteralExpression(tokenType.token);
+      try {
+        expression = LiteralType.getLiteralExpression(tokenType.token);
+      } catch (ExpressionParseException error) {
+        throw error.atToken(side == Side.Left ? pos - 1 : pos);
+      }
     }
 
         if (side.equals(Side.Right)) {
@@ -78,7 +82,7 @@ public abstract class RelationalOperationExpression extends OperationExpression 
               if (nextOpp instanceof ChainOperationExpression
                       || nextOpp instanceof AggregationOperationExpression) {
                 stack.push(expression);
-                pos = nextOpp.parse(tokens, pos + 1, stack, contexts);
+                pos = nextOpp.parseAt(tokens, pos + 1, stack, contexts);
                 expression = stack.pop();
               } else {
                 break;
@@ -228,7 +232,7 @@ public abstract class RelationalOperationExpression extends OperationExpression 
     for (; pos < tokens.length; pos++) {
       OperationExpression op = configurationRegistry.getOperation(tokens[pos]);
       if (op != null) {
-        pos = op.parse(tokens, pos, stack, contexts);
+        pos = op.parseAt(tokens, pos, stack, contexts);
         return pos;
 
       }

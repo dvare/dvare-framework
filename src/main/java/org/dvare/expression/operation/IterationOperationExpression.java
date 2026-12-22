@@ -22,6 +22,7 @@ public class IterationOperationExpression extends OperationExpression {
 
     protected Expression referenceContext;
     protected NamedExpression derivedContext;
+    private DataType elementType;
 
     public IterationOperationExpression(OperationType operationType) {
         super(operationType);
@@ -69,6 +70,7 @@ public class IterationOperationExpression extends OperationExpression {
 
 
                 DataType dataType = DataType.valueOf(type);
+                elementType = dataType;
 
                 final String selfPatten = ".{1,}\\..{1,}";
                 if (!name.matches(selfPatten)) {
@@ -140,7 +142,7 @@ public class IterationOperationExpression extends OperationExpression {
                     //stack.push(localStack.pop());
                     return pos;
                 } else if (!op.getClass().equals(LeftPriority.class)) {
-                    pos = op.parse(tokens, pos, localStack, contexts);
+                    pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
             } else {
 
@@ -172,5 +174,14 @@ public class IterationOperationExpression extends OperationExpression {
 
     public void setDerivedContext(NamedExpression derivedContext) {
         this.derivedContext = derivedContext;
+    }
+
+    /** Preserve the loop header and terminator, e.g. {@code forAll self row | true endForAll}. */
+    @Override
+    public String toString() {
+        String type = elementType == null ? "" : ":" + elementType;
+        OperationType end = operationType == OperationType.FORALL ? OperationType.END_FORALL : OperationType.END_FOREACH;
+        return getSymbols().get(0) + " " + referenceContext + " " + derivedContext + type
+                + " | " + leftOperand + " " + end.getTokens().get(0);
     }
 }

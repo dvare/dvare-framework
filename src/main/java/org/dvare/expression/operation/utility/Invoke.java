@@ -92,14 +92,13 @@ public class Invoke extends Function {
                         FunctionExpression functionExpression = (FunctionExpression) leftOperand;
                         List<Expression> parameters = new ArrayList<>(expressions);
                         functionExpression.setParameters(parameters);
-                        stack.push(functionExpression);
                     } else {
                         throw new ExpressionParseException("Function Name not Found");
                     }
 
                     return pos;
                 } else if (!op.getClass().equals(LeftPriority.class)) {
-                    pos = op.parse(tokens, pos, localStack, contexts);
+                    pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
             } else {
 

@@ -56,5 +56,9 @@ public class BooleanExpression extends Expression {
         this.value = value;
     }
 
-
+    /** Render a rule token such as {@code true}. */
+    @Override
+    public String toString() {
+        return Boolean.toString(value);
+    }
 }

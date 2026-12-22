@@ -41,7 +41,12 @@ public class ExpressionTokenizer {
         if (expression == null || expression.isEmpty()) {
             return null;
         }
-        return new Scanner(expression).tokenize();
+        return tokenize(expression, null);
+    }
+
+    /** Record offsets during scanning so repeated tokens and skipped comments stay unambiguous. */
+    static String[] tokenize(String expression, List<Integer> offsets) throws ExpressionParseException {
+        return new Scanner(expression).tokenize(offsets);
     }
 
     /** Each scan owns its cursor and parsing context. */
@@ -52,6 +57,7 @@ public class ExpressionTokenizer {
         private int position;
         private boolean expectingOperand = true;
         private boolean inDateArguments;
+        private boolean pendingArrow;
 
         /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
         private Scanner(String expression) {
@@ -60,9 +66,18 @@ public class ExpressionTokenizer {
         }
 
         /** Scans the entire expression, turning {@code a+2} into three tokens. */
-        private String[] tokenize() throws ExpressionParseException {
+        private String[] tokenize(List<Integer> offsets) throws ExpressionParseException {
             while (hasNext()) {
+                int start = position;
+                int count = tokens.size();
                 readNextToken();
+                if (offsets != null && count != tokens.size()) {
+                    offsets.add(start);
+                    pendingArrow = false;
+                }
+            }
+            if (offsets != null && pendingArrow) {
+                throw new ExpressionParseException("Expected operation after ->").atPosition(position);
             }
             return tokens.toArray(new String[0]);
         }
@@ -129,6 +144,7 @@ public class ExpressionTokenizer {
 
         /** Consumes a separator such as {@code ->} without adding it to the token list. */
         private void skipSeparator() {
+            pendingArrow = current() != ',';
             position += current() == ',' ? 1 : 2;
             expectingOperand = true;
         }
@@ -137,7 +153,7 @@ public class ExpressionTokenizer {
         private void skipComment() throws ExpressionParseException {
             int end = expression.indexOf("*/", position + 2);
             if (end < 0) {
-                throw new ExpressionParseException("Unterminated comment at position " + position);
+                throw new ExpressionParseException("Unterminated comment").atPosition(position);
             }
             position = end + 2;
         }
@@ -196,7 +212,9 @@ public class ExpressionTokenizer {
 
         /** Creates a parse error at the opening delimiter of an incomplete literal such as {@code 'abc}. */
         private IllegalLiteralException unterminatedLiteral(int start) {
-            return new IllegalLiteralException(expression.substring(start), "Unterminated literal at position " + start);
+            IllegalLiteralException error = new IllegalLiteralException(expression.substring(start), "Unterminated literal");
+            error.atPosition(start);
+            return error;
         }
 
         /** Checks whether the minus sign starts a number, as in {@code 3*-2}, or subtracts, as in {@code 3-2}. */

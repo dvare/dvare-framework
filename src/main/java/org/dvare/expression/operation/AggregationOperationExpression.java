@@ -59,7 +59,7 @@ public abstract class AggregationOperationExpression extends OperationExpression
 
             if (operationExpression != null) {
                 if (operationExpression instanceof ListLiteralOperationExpression) {
-                    pos = operationExpression.parse(tokens, pos, stack, contexts);
+                    pos = operationExpression.parseAt(tokens, pos, stack, contexts);
                     this.leftOperand = stack.pop();
                 }
             } else {
@@ -102,7 +102,7 @@ public abstract class AggregationOperationExpression extends OperationExpression
                     return pos;
                 } else if (!op.getClass().equals(LeftPriority.class)) {
 
-                    pos = op.parse(tokens, pos, localStack, contexts);
+                    pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
 
 

@@ -71,7 +71,7 @@ public class ExpressionSeparator extends OperationExpression {
         for (; pos < tokens.length; pos++) {
             OperationExpression op = configurationRegistry.getOperation(tokens[pos]);
             if (op != null) {
-                pos = op.parse(tokens, pos, stack, contexts);
+                pos = op.parseAt(tokens, pos, stack, contexts);
                 var peek = stack.peek();
                 if (!(peek instanceof VariableExpression || peek instanceof DefOperation)) {
                     return pos;
