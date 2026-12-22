@@ -4,3 +4,32 @@ Dvare is a lightweight Java library for writing and evaluating business rules.<b
 Bind rules to Java objects and functions to validate data and calculate values.
 
 [Documentation](https://dvare.github.io/)
+
+## Java example
+
+The rule checks two overlapping pairs of digits in `D845`. The first pair, `84`, must be between 80 and 90. The second, `45`, must be either 45 or 46.
+
+```java
+import org.dvare.binding.rule.RuleBinding;
+import org.dvare.config.RuleConfiguration;
+import org.dvare.expression.Expression;
+
+public class CodeExample {
+    public String code = "D845";
+
+    public static void main(String[] args) throws Exception {
+        RuleConfiguration config = new RuleConfiguration();
+        String rule = "code->substring(2,2)->toInteger() between [80,90] and " +
+                      "code->substring(3,2)->toInteger() in [45,46]";
+
+        Expression expression = config.getParser().fromString(rule, CodeExample.class);
+        RuleBinding binding = new RuleBinding(expression);
+        boolean valid = (Boolean) config.getEvaluator().evaluate(binding, new CodeExample());
+        System.out.println(valid); // true
+    }
+}
+```
+
+## License
+
+Dvare Framework is released under the [MIT License](LICENSE).
