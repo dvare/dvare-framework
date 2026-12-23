@@ -15,14 +15,12 @@ public class RuleConfiguration {
         new RuleConfigurationProvider(configurationRegistry, functionBasePackages).init();
     }
 
-    /** Compile a rule such as "units > 0" once for repeated evaluation against orders. */
     public RuleBinding compile(String rule, Class<?> model) throws ExpressionParseException {
         RuleBinding binding = new RuleBinding(expressionParser.fromString(rule, model));
         binding.setRawExpression(rule);
         return binding;
     }
 
-    /** Evaluate a rule directly, e.g. config.evaluate("units > 0", order). */
     public Object evaluate(String rule, Object model) throws ExpressionParseException, InterpretException {
         return getEvaluator().evaluate(compile(rule, model.getClass()), model);
     }

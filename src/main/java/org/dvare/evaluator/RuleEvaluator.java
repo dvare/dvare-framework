@@ -30,7 +30,6 @@ public class RuleEvaluator {
         return interpret(rule, instancesBinding).getValue();
     }
 
-    /** Serialize access to the same expression because variable nodes hold temporary row values. */
     private LiteralExpression<?> interpret(RuleBinding rule, InstancesBinding instances) throws InterpretException {
         Expression expression = rule.getExpression();
         synchronized (expression) {

@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ConfigurationTest {
     private final RuleConfiguration config = new RuleConfiguration();
 
-    /** Set up a row containing a code such as A12. */
     private ListTestModel row(String code) {
         ListTestModel row = new ListTestModel();
         row.setVariable1(code);
@@ -112,7 +111,6 @@ public class ConfigurationTest {
             this.amount = amount;
         }
 
-        /** Add a configuration-specific offset, e.g. 1 + 5. */
         public Integer offset(Integer input) {
             return input + amount;
         }

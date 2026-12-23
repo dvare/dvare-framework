@@ -39,12 +39,10 @@ public abstract class OperationExpression extends Expression {
     protected Expression rightOperand = null;
     protected Class<? extends DataTypeExpression> dataTypeExpression;
 
-    /** Use the same registry for nested calls, e.g. a function inside an IF. */
     public void setConfigurationRegistry(ConfigurationRegistry registry) {
         configurationRegistry = registry;
     }
 
-    /** Keep dynamic function lookup local when a visitor copies a rule. */
     public ConfigurationRegistry getConfigurationRegistry() {
         return configurationRegistry;
     }

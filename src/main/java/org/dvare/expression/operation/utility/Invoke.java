@@ -144,7 +144,6 @@ public class Invoke extends Function {
         return invokeFunction(binding, types, values);
     }
 
-    /** Match boxed arguments first, then try primitive types as in String.substring(int, int). */
     private Method resolveMethod(Class<?> receiver, String name, Class<?>[] types) throws InterpretException {
         Method method = ClassUtils.getAccessibleMethod(receiver, name, types);
         if (method == null) {

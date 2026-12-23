@@ -29,7 +29,7 @@ public class FunctionTest {
     private static final Logger logger = LoggerFactory.getLogger(FunctionTest.class);
 
     @Test
-    public void testApp() throws ExpressionParseException, InterpretException {
+    public void callsRegisteredFunction() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -50,7 +50,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void chainsConversionOnFunctionResult() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -69,7 +69,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp2() throws ExpressionParseException, InterpretException {
+    public void passesListLiteralToFunction() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -87,7 +87,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp3() throws ExpressionParseException, InterpretException {
+    public void usesFunctionResultInLogicalExpression() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -105,7 +105,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException, InterpretException {
+    public void passesConvertedArgumentWithExplicitTypes() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -127,7 +127,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp5() throws ExpressionParseException, InterpretException {
+    public void callsFunctionTwiceInSameRule() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -145,7 +145,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp6() throws ExpressionParseException, InterpretException, ClassNotFoundException {
+    public void passesBatchValuesToFunction() throws ExpressionParseException, InterpretException, ClassNotFoundException {
 
         RuleConfiguration factory = new RuleConfiguration("org.dvare.util");
 
@@ -195,7 +195,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testApp7() throws ExpressionParseException, InterpretException {
+    public void assignsFunctionResult() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 
@@ -218,7 +218,7 @@ public class FunctionTest {
     }
 
     @Test
-    public void testAp8() throws ExpressionParseException, InterpretException {
+    public void resolvesFunctionNameFromVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration("org.dvare.util");
 

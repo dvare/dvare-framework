@@ -27,12 +27,10 @@ public class ExpressionParser {
 
     private final ConfigurationRegistry configurationRegistry;
 
-    /** Use the default registry when constructing a standalone parser. */
     public ExpressionParser() {
         this(ConfigurationRegistry.INSTANCE);
     }
 
-    /** Resolve calls such as function(total) using the supplied registry. */
     public ExpressionParser(ConfigurationRegistry registry) {
         this.configurationRegistry = registry;
     }

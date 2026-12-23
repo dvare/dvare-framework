@@ -11,17 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Each configuration owns its registrations. Only the built-in operation classes are shared. */
 public final class ConfigurationRegistry {
     private static final Map<String, Class<? extends OperationExpression>> BUILT_INS = discoverOperations();
 
-    /** Default for callers constructing a parser or an operation directly. */
     public static final ConfigurationRegistry INSTANCE = new ConfigurationRegistry();
 
     private final Map<String, FunctionBinding> functions = new ConcurrentHashMap<>();
     private final Map<String, Class<? extends OperationExpression>> operations = new ConcurrentHashMap<>(BUILT_INS);
 
-    /** Discover built-ins once, e.g. both "and" and "&&" resolve to the same class. */
     private static Map<String, Class<? extends OperationExpression>> discoverOperations() {
         Map<String, Class<? extends OperationExpression>> result = new HashMap<>();
         String packageName = OperationExpression.class.getPackageName();

@@ -460,7 +460,6 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
         return n;
     }
 
-    /** Copy both the source list and the separator in codes -> join(', '). */
     @Override
     public Expression visit(JoinOperation join) {
         JoinOperation copy = new JoinOperation();

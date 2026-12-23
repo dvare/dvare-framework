@@ -23,12 +23,10 @@ public class IterationOperationExpression extends OperationExpression {
     protected NamedExpression derivedContext;
     private DataType elementType;
 
-    /** Return the declared type, e.g. StringType in tmp.value:StringType. */
     public DataType getElementType() {
         return elementType;
     }
 
-    /** Preserve the declared type when copying a typed loop. */
     public void setElementType(DataType elementType) {
         this.elementType = elementType;
     }

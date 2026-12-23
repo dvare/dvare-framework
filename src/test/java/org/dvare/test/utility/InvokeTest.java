@@ -20,7 +20,7 @@ import java.lang.reflect.Method;
 public class InvokeTest {
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void invokesMethodWithoutArguments() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
 
@@ -45,7 +45,7 @@ public class InvokeTest {
     }
 
     @Test
-    public void testApp2() throws ExpressionParseException, InterpretException {
+    public void invokesMethodWithPrimitiveArguments() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
 
@@ -69,7 +69,7 @@ public class InvokeTest {
     }
 
     @Test
-    public void testApp3() {
+    public void findsPublicSubstringMethod() {
 
         Method method = ClassUtils.getAccessibleMethod(String.class, "substring", int.class, int.class);
         Assertions.assertNotNull(method);

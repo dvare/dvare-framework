@@ -28,7 +28,6 @@ public class RuleConfigurationProvider {
         this(ConfigurationRegistry.INSTANCE, functionBasePackages);
     }
 
-    /** Discover annotated functions for just one configuration, e.g. an order service. */
     RuleConfigurationProvider(ConfigurationRegistry registry, String[] functionBasePackages) {
         this.configurationRegistry = registry;
         this.functionBasePackages = functionBasePackages;

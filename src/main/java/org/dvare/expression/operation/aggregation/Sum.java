@@ -27,7 +27,6 @@ public class Sum extends AggregationOperationExpression {
         super(OperationType.SUM);
     }
 
-    /** Start each evaluation at zero, including for list literals such as [1,2] -> sum(). */
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
         List<?> values = extractValues(instances, leftOperand);

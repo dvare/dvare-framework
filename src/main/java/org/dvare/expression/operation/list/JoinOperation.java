@@ -19,12 +19,10 @@ import java.util.StringJoiner;
 
 @Operation(type = OperationType.JOIN)
 public class JoinOperation extends ListOperationExpression {
-    /** Join values in input order, e.g. ['A','B'] -> join(', '). */
     public JoinOperation() {
         super(OperationType.JOIN);
     }
 
-    /** Accept an optional separator, e.g. join() or join('-'). */
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
@@ -38,7 +36,6 @@ public class JoinOperation extends ListOperationExpression {
         return end;
     }
 
-    /** Skip null entries and return an empty string for an empty list. */
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
         Object separator = rightOperand.isEmpty() ? "" : rightOperand.get(0).interpret(instances).getValue();
@@ -58,7 +55,6 @@ public class JoinOperation extends ListOperationExpression {
         return new StringLiteral(result.toString());
     }
 
-    /** Dispatch a join to the expression visitor. */
     @Override
     public <T> T accept(ExpressionVisitor<T> visitor) {
         return visitor.visit(this);
