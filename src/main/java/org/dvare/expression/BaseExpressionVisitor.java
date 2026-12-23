@@ -18,16 +18,16 @@ import org.dvare.expression.veriable.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(FunctionExpression f) {
-        var name = f.name.accept(this);
-        var n = new FunctionExpression(name, f.getBinding());
-        var nps = transformedList(f.getParameters());
-        n.setParameters(nps);
-        return n;
+        Expression name = f.getName().accept(this);
+        FunctionExpression copy = new FunctionExpression(name, f.getBinding());
+        copy.setParameters(transformedList(f.getParameters()));
+        return copy;
     }
 
     @Override
@@ -172,8 +172,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(ListLiteral l) {
-        var nl = new ArrayList<>(l.getValue());
-        return new ListLiteral(nl, l.getType());
+        return new ListLiteral(new ArrayList<>(l.getValue()), l.getType());
     }
 
     @Override
@@ -208,42 +207,32 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(BooleanVariable b) {
-        var n = new BooleanVariable(b.getName(), b.getValue());
-        n.setOperandType(b.getOperandType());
-        return n;
+        return copyVariable(b, new BooleanVariable(b.getName(), b.getValue()));
     }
 
     @Override
     public Expression visit(DateTimeVariable dt) {
-        var n = new DateTimeVariable(dt.getName(), dt.getValue());
-        n.setOperandType(dt.getOperandType());
-        return n;
+        return copyVariable(dt, new DateTimeVariable(dt.getName(), dt.getValue()));
     }
 
     @Override
     public Expression visit(DateVariable d) {
-        var n = new DateVariable(d.getName(), d.getValue());
-        n.setOperandType(d.getOperandType());
-        return n;
+        return copyVariable(d, new DateVariable(d.getName(), d.getValue()));
     }
 
     @Override
     public Expression visit(FloatVariable f) {
-        var n = new FloatVariable(f.getName(), f.getValue());
-        n.setOperandType(f.getOperandType());
-        return n;
+        return copyVariable(f, new FloatVariable(f.getName(), f.getValue()));
     }
 
     @Override
     public Expression visit(IntegerVariable i) {
-        var n = new IntegerVariable(i.getName(), i.getValue());
-        n.setOperandType(i.getOperandType());
-        return n;
+        return copyVariable(i, new IntegerVariable(i.getName(), i.getValue()));
     }
 
     @Override
     public Expression visit(ListVariable l) {
-        var n = new ListVariable(l.getName(), l.getType());
+        ListVariable n = new ListVariable(l.getName(), l.getType());
         if (l.getValue() != null) {
             n.setValue(new ArrayList<>(l.getValue()));
         }
@@ -253,743 +242,553 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(PairVariable p) {
-        var n = new PairVariable(p.getName(), p.getValue());
-        n.setOperandType(p.getOperandType());
-        return n;
+        return copyVariable(p, new PairVariable(p.getName(), p.getValue()));
     }
 
     @Override
     public Expression visit(RegexVariable r) {
-        var n = new RegexVariable(r.getName(), r.getValue());
-        n.setOperandType(r.getOperandType());
-        return n;
+        return copyVariable(r, new RegexVariable(r.getName(), r.getValue()));
     }
 
     @Override
     public Expression visit(SimpleDateVariable sd) {
-        var n = new SimpleDateVariable(sd.getName(), sd.getValue());
-        n.setOperandType(sd.getOperandType());
-        return n;
+        return copyVariable(sd, new SimpleDateVariable(sd.getName(), sd.getValue()));
     }
 
     @Override
     public Expression visit(StringVariable s) {
-        var n = new StringVariable(s.getName(), s.getValue());
-        n.setOperandType(s.getOperandType());
-        return n;
+        return copyVariable(s, new StringVariable(s.getName(), s.getValue()));
     }
 
     @Override
     public Expression visit(TripleVariable t) {
-        var n = new TripleVariable(t.getName(), t.getValue());
-        n.setOperandType(t.getOperandType());
-        return n;
+        return copyVariable(t, new TripleVariable(t.getName(), t.getValue()));
     }
 
     @Override
     public Expression visit(AssignOperationExpression a) {
-        var n = new AssignOperationExpression();
-        setLeftRightOperandNotNull(a, n);
-        return n;
+        return copyOperation(a, new AssignOperationExpression(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(CompositeOperationExpression c) {
-        var nes = transformedList(c.getExpressions());
-        return new CompositeOperationExpression(nes);
+        return new CompositeOperationExpression(transformedList(c.getExpressions()));
     }
 
     @Override
     public Expression visit(IterationOperationExpression i) {
-        var n = new IterationOperationExpression(i.getOperationType());
-        setIterationOperation(i, n);
-        return n;
+        return copyOperation(i, new IterationOperationExpression(i.getOperationType()), this::setIterationOperation);
     }
 
     @Override
     public Expression visit(ListLiteralOperationENDExpression lle) {
-        var n = new ListLiteralOperationENDExpression();
-        setLeftRightOperandNotNull(lle, n);
-        return n;
+        return copyOperation(lle, new ListLiteralOperationENDExpression(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(ListLiteralOperationExpression ll) {
-        var n = new ListLiteralOperationExpression();
-        setListLiteralOperation(ll, n);
-        return n;
+        return copyOperation(ll, new ListLiteralOperationExpression(), this::setListLiteralOperation);
     }
 
     @Override
     public Expression visit(Maximum m) {
-        var n = new Maximum();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new Maximum(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Mean m) {
-        var n = new Mean();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new Mean(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Median m) {
-        var n = new Median();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new Median(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Minimum m) {
-        var n = new Minimum();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new Minimum(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Mode m) {
-        var n = new Mode();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new Mode(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Sum s) {
-        var n = new Sum();
-        setAggregationOperation(s, n);
-        return n;
+        return copyOperation(s, new Sum(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Add a) {
-        var n = new Add();
-        setArithmeticOperation(a, n);
-        return n;
+        return copyOperation(a, new Add(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Divide d) {
-        var n = new Divide();
-        setArithmeticOperation(d, n);
-        return n;
+        return copyOperation(d, new Divide(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Max m) {
-        var n = new Max();
-        setArithmeticOperation(m, n);
-        return n;
+        return copyOperation(m, new Max(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Min m) {
-        var n = new Min();
-        setArithmeticOperation(m, n);
-        return n;
+        return copyOperation(m, new Min(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Multiply m) {
-        var n = new Multiply();
-        setArithmeticOperation(m, n);
-        return n;
+        return copyOperation(m, new Multiply(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Power p) {
-        var n = new Power();
-        setArithmeticOperation(p, n);
-        return n;
+        return copyOperation(p, new Power(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(Subtract s) {
-        var n = new Subtract();
-        setArithmeticOperation(s, n);
-        return n;
+        return copyOperation(s, new Subtract(), this::setArithmeticOperation);
     }
 
     @Override
     public Expression visit(ELSE e) {
-        var n = new ELSE();
-        setConditionOperation(e, n);
-        return n;
+        return copyOperation(e, new ELSE(), this::setConditionOperation);
     }
 
     @Override
     public Expression visit(ENDIF e) {
-        var n = new ENDIF();
-        setConditionOperation(e, n);
-        return n;
+        return copyOperation(e, new ENDIF(), this::setConditionOperation);
     }
 
     @Override
     public Expression visit(IF i) {
-        var n = new IF();
-        setConditionOperation(i, n);
-        return n;
+        return copyOperation(i, new IF(), this::setConditionOperation);
     }
 
     @Override
     public Expression visit(TernaryOperation t) {
-        var n = new TernaryOperation();
-        setConditionOperation(t, n);
-        return n;
+        return copyOperation(t, new TernaryOperation(), this::setConditionOperation);
     }
 
     @Override
     public Expression visit(THEN t) {
-        var n = new THEN();
-        setConditionOperation(t, n);
-        return n;
+        return copyOperation(t, new THEN(), this::setConditionOperation);
     }
 
     @Override
     public Expression visit(CombinationExists ce) {
-        var n = new CombinationExists();
-        setMatch(ce, n);
-        return n;
+        return copyOperation(ce, new CombinationExists(), this::setMatch);
     }
 
     @Override
     public Expression visit(DistinctOperation d) {
-        var n = new DistinctOperation();
-        setLeftOperandNotNull(d, n);
-        return n;
+        return copyOperation(d, new DistinctOperation(), this::setLeftOperandNotNull);
+    }
+
+    @Override
+    public Expression visit(JoinOperation join) {
+        return copyOperation(join, new JoinOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(FilterOperation f) {
-        var n = new FilterOperation();
-        setAggregationOperation(f, n);
-        return n;
+        return copyOperation(f, new FilterOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(First f) {
-        var n = new First();
-        setAggregationOperation(f, n);
-        return n;
+        return copyOperation(f, new First(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(GetItem gi) {
-        var n = new GetItem();
-        setAggregationOperation(gi, n);
-        return n;
+        return copyOperation(gi, new GetItem(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(HasItem hi) {
-        var n = new HasItem();
-        setAggregationOperation(hi, n);
-        return n;
+        return copyOperation(hi, new HasItem(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(InsideCombination ic) {
-        var n = new InsideCombination();
-        setMatch(ic, n);
-        return n;
+        return copyOperation(ic, new InsideCombination(), this::setMatch);
     }
 
     @Override
     public Expression visit(InsideExistsCombination iec) {
-        var n = new InsideExistsCombination();
-        setMatch(iec, n);
-        return n;
+        return copyOperation(iec, new InsideExistsCombination(), this::setMatch);
     }
 
     @Override
     public Expression visit(IsEmpty ie) {
-        var n = new IsEmpty();
-        setAggregationOperation(ie, n);
-        return n;
+        return copyOperation(ie, new IsEmpty(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(ItemPosition ip) {
-        var n = new ItemPosition();
-        setAggregationOperation(ip, n);
-        return n;
+        return copyOperation(ip, new ItemPosition(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(KeysOperation k) {
-        var n = new KeysOperation();
-        setAggregationOperation(k, n);
-        return n;
+        return copyOperation(k, new KeysOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Last l) {
-        var n = new Last();
-        setAggregationOperation(l, n);
-        return n;
+        return copyOperation(l, new Last(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(MapOperation m) {
-        var n = new MapOperation();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new MapOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(Match m) {
-        var n = new Match();
-        setMatch(m, n);
-        return n;
+        return copyOperation(m, new Match(), this::setMatch);
     }
 
     @Override
     public Expression visit(MiddlesOperation m) {
-        var n = new MiddlesOperation();
-        setAggregationOperation(m, n);
-        return n;
+        return copyOperation(m, new MiddlesOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(NotEmpty ne) {
-        var n = new NotEmpty();
-        setAggregationOperation(ne, n);
-        return n;
+        return copyOperation(ne, new NotEmpty(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(PairOperation p) {
-        var n = new PairOperation();
-        setAggregationOperation(p, n);
-        return n;
+        return copyOperation(p, new PairOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(SizeOperation s) {
-        var n = new SizeOperation();
-        setAggregationOperation(s, n);
-        return n;
+        return copyOperation(s, new SizeOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(SortOperation s) {
-        var n = new SortOperation();
-        setAggregationOperation(s, n);
-        return n;
+        return copyOperation(s, new SortOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(TripleOperation t) {
-        var n = new TripleOperation();
-        setAggregationOperation(t, n);
-        return n;
+        return copyOperation(t, new TripleOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(ValuesOperation v) {
-        var n = new ValuesOperation();
-        setAggregationOperation(v, n);
-        return n;
+        return copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
     }
 
     @Override
     public Expression visit(And a) {
-        var n = new And();
-        setLeftRightOperandNotNull(a, n);
-        return n;
+        return copyOperation(a, new And(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(Implies i) {
-        var n = new Implies();
-        setLeftRightOperandNotNull(i, n);
-        return n;
+        return copyOperation(i, new Implies(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(Not n) {
-        var ne = new Not();
+        Not ne = new Not();
         setRightOperandNotNull(n, ne);
         return ne;
     }
 
     @Override
     public Expression visit(OR o) {
-        var n = new OR();
-        setLeftRightOperandNotNull(o, n);
-        return n;
+        return copyOperation(o, new OR(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(AddDays ad) {
-        var n = new AddDays();
-        setChainOperation(ad, n);
-        return n;
+        return copyOperation(ad, new AddDays(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(AddMonths am) {
-        var n = new AddMonths();
-        setChainOperation(am, n);
-        return n;
+        return copyOperation(am, new AddMonths(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(AddYears ay) {
-        var n = new AddYears();
-        setChainOperation(ay, n);
-        return n;
+        return copyOperation(ay, new AddYears(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Append a) {
-        var n = new Append();
-        setChainOperation(a, n);
-        return n;
+        return copyOperation(a, new Append(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Contains c) {
-        var n = new Contains();
-        setChainOperation(c, n);
-        return n;
+        return copyOperation(c, new Contains(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(EndsWith ew) {
-        var n = new EndsWith();
-        setChainOperation(ew, n);
-        return n;
+        return copyOperation(ew, new EndsWith(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(GetYear gy) {
-        var n = new GetYear();
-        setChainOperation(gy, n);
-        return n;
+        return copyOperation(gy, new GetYear(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Length l) {
-        var n = new Length();
-        setChainOperation(l, n);
-        return n;
+        return copyOperation(l, new Length(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Prepend p) {
-        var n = new Prepend();
-        setChainOperation(p, n);
-        return n;
+        return copyOperation(p, new Prepend(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SetDay sd) {
-        var n = new SetDay();
-        setChainOperation(sd, n);
-        return n;
+        return copyOperation(sd, new SetDay(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SetMonth sm) {
-        var n = new SetMonth();
-        setChainOperation(sm, n);
-        return n;
+        return copyOperation(sm, new SetMonth(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SetYear sy) {
-        var n = new SetYear();
-        setChainOperation(sy, n);
-        return n;
+        return copyOperation(sy, new SetYear(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(StartsWith sw) {
-        var n = new StartsWith();
-        setChainOperation(sw, n);
-        return n;
+        return copyOperation(sw, new StartsWith(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SubDays sd) {
-        var n = new SubDays();
-        setChainOperation(sd, n);
-        return n;
+        return copyOperation(sd, new SubDays(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SubMonths sm) {
-        var n = new SubMonths();
-        setChainOperation(sm, n);
-        return n;
+        return copyOperation(sm, new SubMonths(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(SubYears sy) {
-        var n = new SubYears();
-        setChainOperation(sy, n);
-        return n;
+        return copyOperation(sy, new SubYears(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Substring s) {
-        var n = new Substring();
-        setChainOperation(s, n);
-        return n;
+        return copyOperation(s, new Substring(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToBoolean tb) {
-        var n = new ToBoolean();
-        setChainOperation(tb, n);
-        return n;
+        return copyOperation(tb, new ToBoolean(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToDate td) {
-        var n = new ToDate();
-        setChainOperation(td, n);
-        return n;
+        return copyOperation(td, new ToDate(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToInteger ti) {
-        var n = new ToInteger();
-        setChainOperation(ti, n);
-        return n;
+        return copyOperation(ti, new ToInteger(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToKey tk) {
-        var n = new ToKey();
-        setChainOperation(tk, n);
-        return n;
+        return copyOperation(tk, new ToKey(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToLeft tl) {
-        var n = new ToLeft();
-        setChainOperation(tl, n);
-        return n;
+        return copyOperation(tl, new ToLeft(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToMiddle tm) {
-        var n = new ToMiddle();
-        setChainOperation(tm, n);
-        return n;
+        return copyOperation(tm, new ToMiddle(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToPair tp) {
-        var n = new ToPair();
-        setChainOperation(tp, n);
-        return n;
+        return copyOperation(tp, new ToPair(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToRight tr) {
-        var n = new ToRight();
-        setChainOperation(tr, n);
-        return n;
+        return copyOperation(tr, new ToRight(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToString ts) {
-        var n = new ToString();
-        setChainOperation(ts, n);
-        return n;
+        return copyOperation(ts, new ToString(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToTriple tt) {
-        var n = new ToTriple();
-        setChainOperation(tt, n);
-        return n;
+        return copyOperation(tt, new ToTriple(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(ToValue tv) {
-        var n = new ToValue();
-        setChainOperation(tv, n);
-        return n;
+        return copyOperation(tv, new ToValue(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Trim t) {
-        var n = new Trim();
-        setChainOperation(t, n);
-        return n;
+        return copyOperation(t, new Trim(), this::setChainOperation);
     }
 
     @Override
     public Expression visit(Between b) {
-        var n = new Between();
-        setRelationalOperator(b, n);
-        return n;
+        return copyOperation(b, new Between(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(Equals e) {
-        var n = new Equals();
-        setRelationalOperator(e, n);
-        return n;
+        return copyOperation(e, new Equals(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(GreaterEqual ge) {
-        var n = new GreaterEqual();
-        setRelationalOperator(ge, n);
-        return n;
+        return copyOperation(ge, new GreaterEqual(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(GreaterThan gt) {
-        var n = new GreaterThan();
-        setRelationalOperator(gt, n);
-        return n;
+        return copyOperation(gt, new GreaterThan(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(In i) {
-        var n = new In();
-        setRelationalOperator(i, n);
-        return n;
+        return copyOperation(i, new In(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(LessEqual le) {
-        var n = new LessEqual();
-        setRelationalOperator(le, n);
-        return n;
+        return copyOperation(le, new LessEqual(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(LessThan lt) {
-        var n = new LessThan();
-        setRelationalOperator(lt, n);
-        return n;
+        return copyOperation(lt, new LessThan(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(NotEquals ne) {
-        var n = new NotEquals();
-        setRelationalOperator(ne, n);
-        return n;
+        return copyOperation(ne, new NotEquals(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(NotIn ni) {
-        var n = new NotIn();
-        setRelationalOperator(ni, n);
-        return n;
+        return copyOperation(ni, new NotIn(), this::setRelationalOperator);
     }
 
     @Override
     public Expression visit(DateOperation d) {
-        var n = new DateOperation();
-        setLeftRightOperandNotNull(d, n);
-        return n;
+        return copyOperation(d, new DateOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(DateTimeOperation dt) {
-        var n = new DateTimeOperation();
-        setLeftRightOperandNotNull(dt, n);
-        return n;
+        return copyOperation(dt, new DateTimeOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(DefOperation d) {
-        var n = new DefOperation();
-        setLeftRightOperandNotNull(d, n);
-        return n;
+        return copyOperation(d, new DefOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(EndForAll efa) {
-        var n = new EndForAll();
-        setIterationOperation(efa, n);
-        return n;
+        return copyOperation(efa, new EndForAll(), this::setIterationOperation);
     }
 
     @Override
     public Expression visit(EndForEach efe) {
-        var n = new EndForEach();
-        setIterationOperation(efe, n);
-        return n;
+        return copyOperation(efe, new EndForEach(), this::setIterationOperation);
     }
 
     @Override
     public Expression visit(ExpressionSeparator es) {
-        var n = new ExpressionSeparator();
-        setLeftRightOperandNotNull(es, n);
-        return n;
+        return copyOperation(es, new ExpressionSeparator(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(ForAll fa) {
-        var n = new ForAll();
-        setIterationOperation(fa, n);
-        return n;
+        return copyOperation(fa, new ForAll(), this::setIterationOperation);
     }
 
     @Override
     public Expression visit(ForEach fe) {
-        var n = new ForEach();
-        setIterationOperation(fe, n);
-        return n;
+        return copyOperation(fe, new ForEach(), this::setIterationOperation);
     }
 
     @Override
     public Expression visit(Function f) {
-        var n = new Function();
+        Function n = new Function();
+        n.setConfigurationRegistry(f.getConfigurationRegistry());
         setLeftRightOperandNotNull(f, n);
         return n;
     }
 
     @Override
     public Expression visit(Invoke i) {
-        var n = new Invoke();
-        setLeftRightOperandNotNull(i, n);
-        return n;
+        return copyOperation(i, new Invoke(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(LeftPriority lp) {
-        var n = new LeftPriority();
-        setLeftRightOperandNotNull(lp, n);
-        return n;
+        return copyOperation(lp, new LeftPriority(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(LetOperation l) {
-        var n = new LetOperation();
-        setLeftRightOperandNotNull(l, n);
-        return n;
+        return copyOperation(l, new LetOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(PrintOperation p) {
-        var n = new PrintOperation();
-        setLeftRightOperandNotNull(p, n);
-        return n;
+        return copyOperation(p, new PrintOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(RightPriority rp) {
-        var n = new RightPriority();
-        setLeftRightOperandNotNull(rp, n);
-        return n;
+        return copyOperation(rp, new RightPriority(), this::setLeftRightOperandNotNull);
     }
 
     @Override
     public Expression visit(Today t) {
-        var n = new Today();
-        setLeftRightOperandNotNull(t, n);
-        return n;
+        return copyOperation(t, new Today(), this::setLeftRightOperandNotNull);
+    }
+
+    private <T extends VariableExpression<?>> T copyVariable(T source, T copy) {
+        copy.setOperandType(source.getOperandType());
+        return copy;
+    }
+
+    private <T extends OperationExpression> T copyOperation(
+            T source, T copy, BiConsumer<? super T, ? super T> copyOperands) {
+        copyOperands.accept(source, copy);
+        return copy;
     }
 
     protected void setLeftRightOperandNotNull(OperationExpression o, OperationExpression n) {
@@ -1011,16 +810,14 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     protected void setListLiteralOperation(ListLiteralOperationExpression o, ListLiteralOperationExpression n) {
         if (o.getRightListOperand() != null) {
-            var nrl = transformedList(o.getRightListOperand());
-            n.setRightListOperand(nrl);
+            n.setRightListOperand(transformedList(o.getRightListOperand()));
         }
     }
 
     protected void setAggregationOperation(AggregationOperationExpression o, AggregationOperationExpression n) {
         setLeftOperandNotNull(o, n);
         if (o.getRightListOperand() != null) {
-            var rls = transformedList(o.getRightListOperand());
-            n.setRightListOperand(rls);
+            n.setRightListOperand(transformedList(o.getRightListOperand()));
         }
     }
 
@@ -1046,16 +843,14 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     protected void setMatch(Match o, Match n) {
         if (o.getLeftListOperand() != null) {
-            var lls = transformedList(o.getLeftListOperand());
-            n.setLeftListOperand(lls);
+            n.setLeftListOperand(transformedList(o.getLeftListOperand()));
         }
     }
 
     protected void setChainOperation(ChainOperationExpression o, ChainOperationExpression n) {
         setLeftOperandNotNull(o, n);
         if (o.getRightListOperand() != null) {
-            var rls = transformedList(o.getRightListOperand());
-            n.setRightListOperand(rls);
+            n.setRightListOperand(transformedList(o.getRightListOperand()));
         }
     }
 
@@ -1064,13 +859,12 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     protected void setIterationOperation(IterationOperationExpression o, IterationOperationExpression n) {
+        n.setElementType(o.getElementType());
         if (o.getReferenceContext() != null) {
-            var rc = o.getReferenceContext().accept(this);
-            n.setReferenceContext(rc);
+            n.setReferenceContext(o.getReferenceContext().accept(this));
         }
         if (o.getDerivedContext() != null) {
-            var dc = o.getDerivedContext().accept(this);
-            n.setDerivedContext((NamedExpression) dc);
+            n.setDerivedContext((NamedExpression) o.getDerivedContext().accept(this));
         }
         setLeftRightOperandNotNull(o, n);
     }

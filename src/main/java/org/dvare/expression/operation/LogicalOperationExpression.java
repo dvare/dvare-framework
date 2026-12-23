@@ -2,7 +2,6 @@ package org.dvare.expression.operation;
 
 
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.operation.flow.ELSE;
@@ -48,7 +47,6 @@ public abstract class LogicalOperationExpression extends OperationExpression {
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
         int oldPos = pos;
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
         for (; pos < tokens.length; pos++) {
             String token = tokens[pos];
 

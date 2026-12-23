@@ -4,7 +4,6 @@ import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
@@ -62,7 +61,6 @@ public class ListLiteralOperationExpression extends OperationExpression {
         String[] values = listPrams.toArray(new String[0]);
 
         Stack<Expression> localStack = new Stack<>();
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
 
         for (int i = 0; i < values.length; i++) {
             String token = values[i];
@@ -164,7 +162,7 @@ public class ListLiteralOperationExpression extends OperationExpression {
 
         ListLiteral listLiteral = new ListLiteral(values, dataType);
         if (logger.isDebugEnabled()) {
-            logger.debug("List Literal Expression : {} [{}]", toDataType(listLiteral.getType()), listLiteral.getValue());
+            logger.debug("List Literal Expression : {} [{}]", listLiteral.getType(), listLiteral.getValue());
         }
         return listLiteral;
     }

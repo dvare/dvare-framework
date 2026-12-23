@@ -3,7 +3,6 @@ package org.dvare.expression.operation;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
-import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
@@ -54,7 +53,6 @@ public abstract class AggregationOperationExpression extends OperationExpression
         //pos = pos + 1;
 
         if (stack.isEmpty() || stack.peek() instanceof AssignOperationExpression) {
-            ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
             OperationExpression operationExpression = configurationRegistry.getOperation(token);
 
             if (operationExpression != null) {
@@ -90,7 +88,6 @@ public abstract class AggregationOperationExpression extends OperationExpression
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
 
-        ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
         Stack<Expression> localStack = new Stack<>();
         for (; pos < tokens.length; pos++) {
             String token = tokens[pos];

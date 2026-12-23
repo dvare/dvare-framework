@@ -91,13 +91,13 @@ public class DefOperation extends OperationExpression {
 
     @Override
     public String toString() {
-        var sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder();
 
         sb.append(operationType.getTokens().get(0));
         sb.append(" ");
 
         if (leftOperand != null && leftOperand instanceof VariableExpression<?>) {
-            var ve = (VariableExpression<?>) leftOperand;
+            VariableExpression<?> ve = (VariableExpression<?>) leftOperand;
 
             if (ve.getOperandType() != null) {
                 sb.append(ve.getOperandType());

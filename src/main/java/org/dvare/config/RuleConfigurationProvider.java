@@ -4,11 +4,9 @@ package org.dvare.config;
 import org.dvare.annotations.ClassFinder;
 import org.dvare.annotations.FunctionMethod;
 import org.dvare.annotations.FunctionService;
-import org.dvare.annotations.Operation;
 import org.dvare.binding.function.FunctionBinding;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
-import org.dvare.expression.operation.OperationExpression;
 import org.dvare.util.DataTypeMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,14 +22,18 @@ import java.util.List;
 public class RuleConfigurationProvider {
     private static final Logger logger = LoggerFactory.getLogger(RuleConfigurationProvider.class);
     private final String[] functionBasePackages;
-    public ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
+    public ConfigurationRegistry configurationRegistry;
 
     public RuleConfigurationProvider(String[] functionBasePackages) {
+        this(ConfigurationRegistry.INSTANCE, functionBasePackages);
+    }
+
+    RuleConfigurationProvider(ConfigurationRegistry registry, String[] functionBasePackages) {
+        this.configurationRegistry = registry;
         this.functionBasePackages = functionBasePackages;
     }
 
     public void init() {
-        operationInit();
         functionInit();
     }
 
@@ -62,16 +64,4 @@ public class RuleConfigurationProvider {
             }
         }
     }
-
-    private void operationInit() {
-        List<Class<?>> classes = ClassFinder.findAnnotated(OperationExpression.class.getPackage().getName(), org.dvare.annotations.Operation.class);
-        for (Class<?> _class : classes) {
-            Operation annotation = _class.getAnnotation(org.dvare.annotations.Operation.class);
-            if (annotation != null) {
-                configurationRegistry.registerOperation((Class<? extends OperationExpression>) _class, annotation.type().getTokens());
-            }
-        }
-    }
-
-
 }

@@ -25,7 +25,15 @@ import java.util.Stack;
 
 public class ExpressionParser {
 
-    private final ConfigurationRegistry configurationRegistry = ConfigurationRegistry.INSTANCE;
+    private final ConfigurationRegistry configurationRegistry;
+
+    public ExpressionParser() {
+        this(ConfigurationRegistry.INSTANCE);
+    }
+
+    public ExpressionParser(ConfigurationRegistry registry) {
+        this.configurationRegistry = registry;
+    }
 
     public static TypeBinding translate(String types) {
         TypeBinding typeBinding = new TypeBinding();

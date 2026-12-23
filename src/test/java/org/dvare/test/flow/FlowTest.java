@@ -27,6 +27,39 @@ public class FlowTest {
     private static final Logger logger = LoggerFactory.getLogger(FlowTest.class);
 
     @Test
+    void selectsBothBranchesWithNegatedCondition() throws ExpressionParseException, InterpretException {
+        assertConditionalBranches("IF not (a = 1) THEN 'then' ELSE 'else' ENDIF", "else", "then");
+    }
+
+    @Test
+    void selectsBothBranchesWithDoubleNegation() throws ExpressionParseException, InterpretException {
+        assertConditionalBranches("IF not not (a = 1) THEN 'then' ELSE 'else' ENDIF", "then", "else");
+    }
+
+    @Test
+    void combinesNegationWithAnd() throws ExpressionParseException, InterpretException {
+        assertConditionalBranches("IF not (a = 1) and a = 2 THEN 'then' ELSE 'else' ENDIF", "else", "then");
+    }
+
+    @Test
+    void selectsNegatedElseIfOrFallback() throws ExpressionParseException, InterpretException {
+        String rule = "IF a = 3 THEN 'first' ELSE IF not (a = 1) THEN 'second' ELSE 'fallback' ENDIF";
+        assertConditionalBranches(rule, "fallback", "second");
+    }
+
+    private void assertConditionalBranches(String rule, String forOne, String forTwo)
+            throws ExpressionParseException, InterpretException {
+        RuleConfiguration config = new RuleConfiguration();
+        Expression expression = config.getParser().fromString(rule, Map.of("a", "IntegerType"));
+        Expression reparsed = config.getParser().fromString(expression.toString(), Map.of("a", "IntegerType"));
+        for (Expression condition : List.of(expression, reparsed)) {
+            RuleBinding binding = new RuleBinding(condition);
+            Assertions.assertEquals(forOne, config.getEvaluator().evaluate(binding, new DataRow(Map.of("a", 1))), rule);
+            Assertions.assertEquals(forTwo, config.getEvaluator().evaluate(binding, new DataRow(Map.of("a", 2))), rule);
+        }
+    }
+
+    @Test
     public void ifAssignmentTest() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -349,7 +382,7 @@ public class FlowTest {
         Object result = evaluator.evaluate(rule, instancesBinding);
         Assertions.assertEquals(Boolean.class, result.getClass());
 
-        var booleanResult = (Boolean) result;
+        Boolean booleanResult = (Boolean) result;
         Assertions.assertTrue(booleanResult);
     }
 
@@ -397,7 +430,7 @@ public class FlowTest {
         Object result = evaluator.evaluate(rule, instancesBinding);
         Assertions.assertEquals(Boolean.class, result.getClass());
 
-        var booleanResult = (Boolean) result;
+        Boolean booleanResult = (Boolean) result;
         Assertions.assertTrue(booleanResult);
     }
 

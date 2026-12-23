@@ -33,42 +33,42 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitFunctionExpression() {
-        var o = new FunctionExpression("Func1", null);
+        FunctionExpression o = new FunctionExpression("Func1", null);
         o.addParameter(new NamedExpression("S1"));
         o.addParameter(new NamedExpression("I1"));
 
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (FunctionExpression) e;
+        FunctionExpression n = (FunctionExpression) e;
 
         Assertions.assertEquals(o.name.toString(), n.name.toString());
         Assertions.assertEquals(o.getParameters().size(), n.getParameters().size());
-        for (var i = 0; i < o.getParameters().size(); i++) {
+        for (int i = 0; i < o.getParameters().size(); i++) {
             Assertions.assertEquals(o.getParameters().get(i).toString(), n.getParameters().get(i).toString());
         }
     }
 
     @Test
     public void visitNamedExpression() {
-        var o = new NamedExpression("name");
-        var e = o.accept(v);
+        NamedExpression o = new NamedExpression("name");
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (NamedExpression) e;
+        NamedExpression n = (NamedExpression) e;
 
         Assertions.assertEquals(o.getName(), n.getName());
     }
 
     private void visitBooleanExpression(boolean val) {
-        var o = new BooleanExpression("bn", val);
-        var e = o.accept(v);
+        BooleanExpression o = new BooleanExpression("bn", val);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (BooleanExpression) e;
+        BooleanExpression n = (BooleanExpression) e;
 
         Assertions.assertEquals(o.getName(), n.getName());
         Assertions.assertEquals(o.isValue(), n.isValue());
@@ -82,11 +82,11 @@ public class BaseExpressionVisitorTest {
 
     private  <T extends DataTypeExpression> void visitDataTypeExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var e = o.accept(v);
+            T o = clazz.getDeclaredConstructor().newInstance();
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
             Assertions.assertEquals(o.getDataType(), n.getDataType());
         } catch (InstantiationException | InvocationTargetException | IllegalAccessException |
                  NoSuchMethodException e) {
@@ -200,10 +200,10 @@ public class BaseExpressionVisitorTest {
     }
 
     private <T extends LiteralExpression<?>> T visitLiteralExpression(T o) {
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
         Assertions.assertEquals(o.getClass(), e.getClass());
-        @SuppressWarnings("unchecked") var n = (T) e;
+        @SuppressWarnings("unchecked") T n = (T) e;
 
         Assertions.assertEquals(o.getType(), n.getType());
         Assertions.assertEquals(o.getValue(), n.getValue());
@@ -241,9 +241,9 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitListLiteral() {
-        var l = List.of(0, 1, 2, 3);
-        var o = new ListLiteral(l, IntegerType.class);
-        var n = visitLiteralExpression(o);
+        List<Integer> l = List.of(0, 1, 2, 3);
+        ListLiteral o = new ListLiteral(l, IntegerType.class);
+        ListLiteral n = visitLiteralExpression(o);
         Assertions.assertEquals(o.getListType(), n.getListType());
         Assertions.assertEquals(o.getSize(), n.getSize());
     }
@@ -255,8 +255,8 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitPairLiteral() {
-        var o = new Pair.PairImpl<>("A", "B");
-        var n = visitLiteralExpression(new PairLiteral(o));
+        Pair.PairImpl<String, String> o = new Pair.PairImpl<>("A", "B");
+        PairLiteral n = visitLiteralExpression(new PairLiteral(o));
         Assertions.assertEquals(o.left, n.getValue().getLeft());
         Assertions.assertEquals(o.right, n.getValue().getRight());
     }
@@ -278,18 +278,18 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitTripleLiteral() {
-        var o = new Triple.TripleImpl<>("A", "B", "C");
-        var n = visitLiteralExpression(new TripleLiteral(o));
+        Triple.TripleImpl<String, String, String> o = new Triple.TripleImpl<>("A", "B", "C");
+        TripleLiteral n = visitLiteralExpression(new TripleLiteral(o));
         Assertions.assertEquals(o.left, n.getValue().getLeft());
         Assertions.assertEquals(o.middle, n.getValue().getMiddle());
         Assertions.assertEquals(o.right, n.getValue().getRight());
     }
 
     private <T extends VariableExpression<?>> T visitVariableExpression(T o) {
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
         Assertions.assertEquals(o.getClass(), e.getClass());
-        @SuppressWarnings("unchecked") var n = (T) e;
+        @SuppressWarnings("unchecked") T n = (T) e;
 
         Assertions.assertEquals(o.getName(), n.getName());
         Assertions.assertEquals(o.getType(), n.getType());
@@ -329,23 +329,23 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitListVariable() {
-        var l = List.of(0, 1, 2, 3);
-        var o = new ListVariable("l", IntegerType.class);
+        List<Integer> l = List.of(0, 1, 2, 3);
+        ListVariable o = new ListVariable("l", IntegerType.class);
         o.setValue(l);
-        var n = visitVariableExpression(o);
+        ListVariable n = visitVariableExpression(o);
         Assertions.assertEquals(o.getListType(), n.getListType());
         Assertions.assertEquals(o.getSize(), n.getSize());
-        for (var i = 0; i < l.size(); i++) {
+        for (int i = 0; i < l.size(); i++) {
             Assertions.assertEquals(o.getValue().get(i), n.getValue().get(i));
         }
     }
 
     @Test
     public void visitPairVariable() {
-        var p = new Pair.PairImpl<>("A", "B");
-        var o = new PairVariable("o");
+        Pair<String, String> p = new Pair.PairImpl<>("A", "B");
+        PairVariable o = new PairVariable("o");
         o.setValue(p);
-        var n = visitVariableExpression(o);
+        PairVariable n = visitVariableExpression(o);
         Assertions.assertEquals(o.getValue().getLeft(), n.getValue().getLeft());
         Assertions.assertEquals(o.getValue().getRight(), n.getValue().getRight());
     }
@@ -367,10 +367,10 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitTripleVariable() {
-        var t = new Triple.TripleImpl<>("A", "B", "C");
-        var o = new TripleVariable("t");
+        Triple<String, String, String> t = new Triple.TripleImpl<>("A", "B", "C");
+        TripleVariable o = new TripleVariable("t");
         o.setValue(t);
-        var n = visitVariableExpression(o);
+        TripleVariable n = visitVariableExpression(o);
         Assertions.assertEquals(o.getValue().getLeft(), n.getValue().getLeft());
         Assertions.assertEquals(o.getValue().getMiddle(), n.getValue().getMiddle());
         Assertions.assertEquals(o.getValue().getRight(), n.getValue().getRight());
@@ -379,28 +379,28 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitAssignOperationExpression() {
-        var ol = new StringVariable("s");
-        var or = new StringLiteral("value");
-        var o = new AssignOperationExpression();
+        StringVariable ol = new StringVariable("s");
+        StringLiteral or = new StringLiteral("value");
+        AssignOperationExpression o = new AssignOperationExpression();
         o.setLeftOperand(ol);
         o.setRightOperand(or);
 
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (AssignOperationExpression) e;
+        AssignOperationExpression n = (AssignOperationExpression) e;
 
         Assertions.assertEquals(o.getLeftOperand().getClass(), n.getLeftOperand().getClass());
         Assertions.assertEquals(o.getRightOperand().getClass(), n.getRightOperand().getClass());
 
-        var nl = (StringVariable) n.getLeftOperand();
+        StringVariable nl = (StringVariable) n.getLeftOperand();
         Assertions.assertEquals(ol.getName(), nl.getName());
         Assertions.assertEquals(ol.getType(), nl.getType());
         Assertions.assertEquals(ol.getValue(), nl.getValue());
         Assertions.assertEquals(ol.getOperandType(), nl.getOperandType());
 
-        var nr = (StringLiteral) n.getRightOperand();
+        StringLiteral nr = (StringLiteral) n.getRightOperand();
         Assertions.assertEquals(or.getType(), nr.getType());
         Assertions.assertEquals(or.getValue(), nr.getValue());
 
@@ -410,23 +410,23 @@ public class BaseExpressionVisitorTest {
     @Test
     public void visitCompositeOperationExpression() {
         List<Expression> ol = List.of(new StringLiteral("A"), new StringLiteral("B"), new StringLiteral("C"));
-        var o = new CompositeOperationExpression(ol);
+        CompositeOperationExpression o = new CompositeOperationExpression(ol);
 
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (CompositeOperationExpression) e;
+        CompositeOperationExpression n = (CompositeOperationExpression) e;
 
         Assertions.assertEquals(o.getExpressions().size(), n.getExpressions().size());
 
-        for (var i = 0; i < o.getExpressions().size(); i++) {
-            var oe = o.getExpressions().get(i);
-            var ne = n.getExpressions().get(i);
+        for (int i = 0; i < o.getExpressions().size(); i++) {
+            Expression oe = o.getExpressions().get(i);
+            Expression ne = n.getExpressions().get(i);
             Assertions.assertEquals(oe.getClass(), ne.getClass());
 
-            var os = (StringLiteral) oe;
-            var ns = (StringLiteral) ne;
+            StringLiteral os = (StringLiteral) oe;
+            StringLiteral ns = (StringLiteral) ne;
 
             Assertions.assertEquals(os.getType(), ns.getType());
             Assertions.assertEquals(os.getValue(), ns.getValue());
@@ -441,11 +441,11 @@ public class BaseExpressionVisitorTest {
         o.setLeftOperand(new PrintOperation());
         o.setRightOperand(new PrintOperation());
 
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        @SuppressWarnings("unchecked") var n = (T) e;
+        @SuppressWarnings("unchecked") T n = (T) e;
 
         Assertions.assertEquals(o.getOperationType(), n.getOperationType());
         Assertions.assertEquals(o.getDerivedContext().getName(), n.getDerivedContext().getName());
@@ -461,39 +461,39 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitIterationOperationExpression() {
-        var o = new IterationOperationExpression(OperationType.FORALL);
+        IterationOperationExpression o = new IterationOperationExpression(OperationType.FORALL);
         visitIterationOperationExpression(o);
     }
 
     @Test
     public void visitListLiteralOperationENDExpression() {
-        var o = new ListLiteralOperationENDExpression();
-        var e = o.accept(v);
+        ListLiteralOperationENDExpression o = new ListLiteralOperationENDExpression();
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
         Assertions.assertEquals(o.getClass(), e.getClass());
     }
 
     @Test
     public void visitListLiteralOperationExpression() {
-        var o = new ListLiteralOperationExpression();
+        ListLiteralOperationExpression o = new ListLiteralOperationExpression();
         List<Expression> ol = List.of(new StringLiteral("A"), new StringLiteral("B"), new StringLiteral("C"));
         o.setRightListOperand(ol);
 
-        var e = o.accept(v);
+        Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
 
         Assertions.assertEquals(o.getClass(), e.getClass());
-        var n = (ListLiteralOperationExpression) e;
+        ListLiteralOperationExpression n = (ListLiteralOperationExpression) e;
 
         Assertions.assertEquals(o.getSize(), n.getSize());
 
-        for (var i = 0; i < o.getSize(); i++) {
-            var oe = o.getRightListOperand().get(i);
-            var ne = n.getRightListOperand().get(i);
+        for (int i = 0; i < o.getSize(); i++) {
+            Expression oe = o.getRightListOperand().get(i);
+            Expression ne = n.getRightListOperand().get(i);
             Assertions.assertEquals(oe.getClass(), ne.getClass());
 
-            var os = (StringLiteral) oe;
-            var ns = (StringLiteral) ne;
+            StringLiteral os = (StringLiteral) oe;
+            StringLiteral ns = (StringLiteral) ne;
 
             Assertions.assertEquals(os.getType(), ns.getType());
             Assertions.assertEquals(os.getValue(), ns.getValue());
@@ -504,62 +504,62 @@ public class BaseExpressionVisitorTest {
 
     private <T extends AggregationOperationExpression> void visitAggregationOperationExpression(Class<T> clazz, int rightOperandSize) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
+            T o = clazz.getDeclaredConstructor().newInstance();
 
-            var ole = new ListLiteralOperationExpression();
+            ListLiteralOperationExpression ole = new ListLiteralOperationExpression();
             List<Expression> ol = List.of(new IntegerLiteral(1), new IntegerLiteral(2), new IntegerLiteral(3));
             ole.setRightListOperand(ol);
             o.setLeftOperand(ole);
 
             if (rightOperandSize > 0) {
-                var l = new ArrayList<Expression>();
-                for (var i = 0; i < rightOperandSize; i++) {
-                    var e = new IntegerLiteral(i);
+                List<Expression> l = new ArrayList<Expression>();
+                for (int i = 0; i < rightOperandSize; i++) {
+                    IntegerLiteral e = new IntegerLiteral(i);
                     l.add(e);
                 }
                 o.setRightListOperand(l);
             }
 
-            var e = o.accept(v);
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
 
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
             Assertions.assertEquals(o.getLeftOperand().getClass(), n.getLeftOperand().getClass());
 
             // new left operand
-            var nlo = n.getLeftOperand();
+            Expression nlo = n.getLeftOperand();
             Assertions.assertEquals(ole.getClass(), nlo.getClass());
-            var nle = (ListLiteralOperationExpression) nlo;
+            ListLiteralOperationExpression nle = (ListLiteralOperationExpression) nlo;
             Assertions.assertEquals(ole.getSize(), nle.getSize());
 
-            for (var i = 0; i < ole.getSize(); i++) {
-                var oe = ole.getRightListOperand().get(i);
-                var ne = nle.getRightListOperand().get(i);
+            for (int i = 0; i < ole.getSize(); i++) {
+                Expression oe = ole.getRightListOperand().get(i);
+                Expression ne = nle.getRightListOperand().get(i);
                 Assertions.assertEquals(oe.getClass(), ne.getClass());
 
-                var oi = (IntegerLiteral) oe;
-                var ni = (IntegerLiteral) ne;
+                IntegerLiteral oi = (IntegerLiteral) oe;
+                IntegerLiteral ni = (IntegerLiteral) ne;
 
                 Assertions.assertEquals(oi.getType(), ni.getType());
                 Assertions.assertEquals(oi.getValue(), ni.getValue());
             }
 
             // new right operand
-            var nro = n.getRightListOperand();
+            List<Expression> nro = n.getRightListOperand();
             Assertions.assertEquals(rightOperandSize, o.getRightListOperand().size());
             Assertions.assertEquals(o.getRightListOperand().size(), nro.size());
 
             if (rightOperandSize > 0) {
-                var oro = o.getRightListOperand();
+                List<Expression> oro = o.getRightListOperand();
 
-                for (var i = 0; i < rightOperandSize; i++) {
-                    var ore = oro.get(i);
-                    var nre = nro.get(i);
+                for (int i = 0; i < rightOperandSize; i++) {
+                    Expression ore = oro.get(i);
+                    Expression nre = nro.get(i);
                     Assertions.assertEquals(ore.getClass(), nre.getClass());
 
-                    var orev = (IntegerLiteral) ore;
-                    var nrev = (IntegerLiteral) nre;
+                    IntegerLiteral orev = (IntegerLiteral) ore;
+                    IntegerLiteral nrev = (IntegerLiteral) nre;
                     Assertions.assertEquals(orev.getValue(), nrev.getValue());
                 }
             }
@@ -602,28 +602,28 @@ public class BaseExpressionVisitorTest {
 
     private <T extends ArithmeticOperationExpression> void visitArithmeticOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var ol = new IntegerLiteral(3);
-            var or = new IntegerLiteral(2);
+            T o = clazz.getDeclaredConstructor().newInstance();
+            IntegerLiteral ol = new IntegerLiteral(3);
+            IntegerLiteral or = new IntegerLiteral(2);
             o.setLeftOperand(ol);
             o.setRightOperand(or);
 
-            var e = o.accept(v);
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
 
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
             Assertions.assertEquals(o.getLeftOperand().getClass(), n.getLeftOperand().getClass());
 
-            var nlo = n.getLeftOperand();
+            Expression nlo = n.getLeftOperand();
             Assertions.assertEquals(ol.getClass(), nlo.getClass());
-            var nle = (IntegerLiteral) nlo;
+            IntegerLiteral nle = (IntegerLiteral) nlo;
             Assertions.assertEquals(ol.getType(), nle.getType());
             Assertions.assertEquals(ol.getValue(), nle.getValue());
 
-            var nro = n.getRightOperand();
+            Expression nro = n.getRightOperand();
             Assertions.assertEquals(or.getClass(), nro.getClass());
-            var nre = (IntegerLiteral) nro;
+            IntegerLiteral nre = (IntegerLiteral) nro;
             Assertions.assertEquals(or.getType(), nre.getType());
             Assertions.assertEquals(or.getValue(), nre.getValue());
 
@@ -670,25 +670,25 @@ public class BaseExpressionVisitorTest {
 
     private <T extends ConditionOperationExpression> void visitConditionOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var oc = new Equals();
+            T o = clazz.getDeclaredConstructor().newInstance();
+            Equals oc = new Equals();
             oc.setLeftOperand(new IntegerVariable("I"));
             oc.setRightOperand(new IntegerLiteral(5));
             o.setCondition(oc);
-            var ot = new AssignOperationExpression();
+            AssignOperationExpression ot = new AssignOperationExpression();
             ot.setLeftOperand(new IntegerVariable("J"));
             ot.setRightOperand(new IntegerLiteral(1));
             o.setThenOperand(ot);
-            var oe = new AssignOperationExpression();
+            AssignOperationExpression oe = new AssignOperationExpression();
             oe.setLeftOperand(new IntegerVariable("J"));
             oe.setRightOperand(new IntegerLiteral(2));
             o.setElseOperand(oe);
 
-            var e = o.accept(v);
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
 
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
 
             Assertions.assertEquals(o.toString(), n.toString());
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
@@ -731,20 +731,20 @@ public class BaseExpressionVisitorTest {
             return;
         }
 
-        var l1 = (ListLiteral) ol;
-        var l2 = (ListLiteral) nl;
+        ListLiteral l1 = (ListLiteral) ol;
+        ListLiteral l2 = (ListLiteral) nl;
 
         Assertions.assertEquals(l1.getListType(), l2.getListType());
         Assertions.assertEquals(l1.getSize(), l2.getSize());
 
-        for (var i = 0; i < l1.getSize(); i++) {
-            var l1e = l1.getValue().get(i);
-            var l2e = l2.getValue().get(i);
+        for (int i = 0; i < l1.getSize(); i++) {
+            Object l1e = l1.getValue().get(i);
+            Object l2e = l2.getValue().get(i);
             Assertions.assertEquals(elementClass, l1e.getClass());
             Assertions.assertEquals(l1e.getClass(), l2e.getClass());
 
-            var l1v = elementClass.cast(l1e);
-            var l2v = elementClass.cast(l2e);
+            T l1v = elementClass.cast(l1e);
+            T l2v = elementClass.cast(l2e);
 
             Assertions.assertEquals(l1v.getType(), l2v.getType());
             Assertions.assertEquals(l1v.getType(), l2v.getType());
@@ -753,8 +753,8 @@ public class BaseExpressionVisitorTest {
 
     private <T extends Match> void visitMatchClass(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var ol1 = new ListLiteral(
+            T o = clazz.getDeclaredConstructor().newInstance();
+            ListLiteral ol1 = new ListLiteral(
                     List.of(
                             new IntegerLiteral(1),
                             new IntegerLiteral(2),
@@ -762,7 +762,7 @@ public class BaseExpressionVisitorTest {
                     ),
                     IntegerType.class
             );
-            var ol2 = new ListLiteral(
+            ListLiteral ol2 = new ListLiteral(
                     List.of(
                             new IntegerLiteral(1),
                             new IntegerLiteral(2),
@@ -773,22 +773,22 @@ public class BaseExpressionVisitorTest {
             List<Expression> ol = List.of(ol1, ol2);
             o.setLeftListOperand(ol);
 
-            var e = o.accept(v);
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
 
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
 
             Assertions.assertEquals(o.getLeftListOperand().size(), n.getLeftListOperand().size());
 
-            var nl1e = n.getLeftListOperand().get(0);
+            Expression nl1e = n.getLeftListOperand().get(0);
             Assertions.assertEquals(ol1.getClass(), nl1e.getClass());
-            var nl1 = (ListLiteral) nl1e;
+            ListLiteral nl1 = (ListLiteral) nl1e;
             compareListLiterals(ol1, nl1, IntegerLiteral.class);
 
-            var nl2e = n.getLeftListOperand().get(1);
+            Expression nl2e = n.getLeftListOperand().get(1);
             Assertions.assertEquals(ol2.getClass(), nl2e.getClass());
-            var nl2 = (ListLiteral) nl2e;
+            ListLiteral nl2 = (ListLiteral) nl2e;
             compareListLiterals(ol2, nl2, IntegerLiteral.class);
 
             Assertions.assertEquals(o.toString(), n.toString());
@@ -799,8 +799,8 @@ public class BaseExpressionVisitorTest {
 
     private <T extends ListOperationExpression> void visitListOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var ol = new ListLiteral(
+            T o = clazz.getDeclaredConstructor().newInstance();
+            ListLiteral ol = new ListLiteral(
                     List.of(
                             new IntegerLiteral(1),
                             new IntegerLiteral(2),
@@ -810,37 +810,37 @@ public class BaseExpressionVisitorTest {
             );
 
             o.setLeftOperand(ol);
-            var or = new Equals();
-            var orlv = new IntegerVariable("I");
+            Equals or = new Equals();
+            IntegerVariable orlv = new IntegerVariable("I");
             or.setLeftOperand(orlv);
-            var orrv = new IntegerVariable("J");
+            IntegerVariable orrv = new IntegerVariable("J");
             or.setRightOperand(orrv);
             o.setRightListOperand(List.of(or));
             o.setRightOperand(or);
 
-            var e = o.accept(v);
+            Expression e = o.accept(v);
             Assertions.assertNotEquals(o, e);
             Assertions.assertEquals(o.getClass(), e.getClass());
-            var n = clazz.cast(e);
+            T n = clazz.cast(e);
 
             // new left operand
-            var nl = n.getLeftOperand();
+            Expression nl = n.getLeftOperand();
             compareListLiterals(ol, nl, IntegerLiteral.class);
 
             // new right operand
-            var nrlo = n.getRightListOperand();
+            List<Expression> nrlo = n.getRightListOperand();
             Assertions.assertEquals(o.getRightListOperand().size(), nrlo.size());
-            var nr = (Equals) (nrlo.get(0));
+            Equals nr = (Equals) (nrlo.get(0));
             Assertions.assertEquals(or.getClass(), nr.getClass());
 
-            var nrl = nr.getLeftOperand();
+            Expression nrl = nr.getLeftOperand();
             Assertions.assertEquals(or.getLeftOperand().getClass(), nrl.getClass());
-            var nrlv = (IntegerVariable) nrl;
+            IntegerVariable nrlv = (IntegerVariable) nrl;
             Assertions.assertEquals(orlv.getName(), nrlv.getName());
 
-            var nrr = nr.getRightOperand();
+            Expression nrr = nr.getRightOperand();
             Assertions.assertEquals(or.getRightOperand().getClass(), nrr.getClass());
-            var nrrv = (IntegerVariable) nrr;
+            IntegerVariable nrrv = (IntegerVariable) nrr;
             Assertions.assertEquals(orrv.getName(), nrrv.getName());
 
             Assertions.assertEquals(o.toString(), n.toString());
@@ -951,31 +951,31 @@ public class BaseExpressionVisitorTest {
 
     private <T extends LogicalOperationExpression> void visitLogicalOperationExpression(Class<T> clazz, boolean rightOnly) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
+            T o = clazz.getDeclaredConstructor().newInstance();
 
-            var ol = new BooleanVariable("A");
+            BooleanVariable ol = new BooleanVariable("A");
             if (!rightOnly) {
                 o.setLeftOperand(ol);
             }
-            var or = new BooleanVariable("B");
+            BooleanVariable or = new BooleanVariable("B");
             o.setRightOperand(or);
 
-            var ne = o.accept(v);
+            Expression ne = o.accept(v);
             Assertions.assertNotEquals(o, ne);
             Assertions.assertEquals(o.getClass(), ne.getClass());
 
-            var n = clazz.cast(ne);
+            T n = clazz.cast(ne);
 
             if (!rightOnly) {
-                var nle = n.getLeftOperand();
+                Expression nle = n.getLeftOperand();
                 Assertions.assertEquals(ol.getClass(), nle.getClass());
-                var nl = (BooleanVariable) nle;
+                BooleanVariable nl = (BooleanVariable) nle;
                 Assertions.assertEquals(ol.getName(), nl.getName());
             }
 
-            var nre = n.getRightOperand();
+            Expression nre = n.getRightOperand();
             Assertions.assertEquals(or.getClass(), nre.getClass());
-            var nr = (BooleanVariable) nre;
+            BooleanVariable nr = (BooleanVariable) nre;
             Assertions.assertEquals(or.getName(), nr.getName());
 
             Assertions.assertEquals(o.toString(), n.toString());
@@ -1016,16 +1016,16 @@ public class BaseExpressionVisitorTest {
         );
 
         try {
-            var o = expressionClass.getDeclaredConstructor().newInstance();
+            E o = expressionClass.getDeclaredConstructor().newInstance();
 
-            var ol = leftVariableClass.getDeclaredConstructor(String.class).newInstance("T");
+            L ol = leftVariableClass.getDeclaredConstructor(String.class).newInstance("T");
             o.setLeftOperand(ol);
             Assertions.assertEquals(leftVariableClass, o.getLeftOperand().getClass());
 
             if (rightOperandSize > 0) {
-                var orl = new ArrayList<Expression>();
-                for (var i = 0; i < rightOperandSize; i++) {
-                    var or = rightVariableClass.getDeclaredConstructor(String.class).newInstance("A" + i);
+                List<Expression> orl = new ArrayList<Expression>();
+                for (int i = 0; i < rightOperandSize; i++) {
+                    R or = rightVariableClass.getDeclaredConstructor(String.class).newInstance("A" + i);
                     Assertions.assertEquals(rightVariableClass, or.getClass());
                     orl.add(or);
                     o.setRightListOperand(orl);
@@ -1033,31 +1033,31 @@ public class BaseExpressionVisitorTest {
                 Assertions.assertEquals(rightOperandSize, orl.size());
             }
 
-            var ne = o.accept(v);
+            Expression ne = o.accept(v);
             Assertions.assertEquals(o.getClass(), ne.getClass());
 
-            var n = expressionClass.cast(ne);
+            E n = expressionClass.cast(ne);
 
-            var nlo = n.getLeftOperand();
+            Expression nlo = n.getLeftOperand();
             Assertions.assertEquals(leftVariableClass, n.getLeftOperand().getClass());
             Assertions.assertEquals(ol.getClass(), nlo.getClass());
-            var nl = leftVariableClass.cast(nlo);
+            L nl = leftVariableClass.cast(nlo);
             Assertions.assertEquals(ol.getName(), nl.getName());
 
-            var nrl = n.getRightListOperand();
-            var orl = o.getRightListOperand();
+            List<Expression> nrl = n.getRightListOperand();
+            List<Expression> orl = o.getRightListOperand();
             Assertions.assertEquals(orl.size(), nrl.size());
 
             if (rightOperandSize > 0) {
                 Assertions.assertEquals(rightOperandSize, nrl.size());
-                for (var i = 0; i < rightOperandSize; i++) {
-                    var nre = nrl.get(i);
-                    var ore = orl.get(i);
+                for (int i = 0; i < rightOperandSize; i++) {
+                    Expression nre = nrl.get(i);
+                    Expression ore = orl.get(i);
                     Assertions.assertEquals(rightVariableClass, nre.getClass());
                     Assertions.assertEquals(ore.getClass(), nre.getClass());
 
-                    var nr = rightVariableClass.cast(nre);
-                    var or = rightVariableClass.cast(ore);
+                    R nr = rightVariableClass.cast(nre);
+                    R or = rightVariableClass.cast(ore);
                     Assertions.assertEquals(or.getName(), nr.getName());
                 }
             }
@@ -1215,24 +1215,24 @@ public class BaseExpressionVisitorTest {
 
     private <T extends RelationalOperationExpression> void visitPairRelationalOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var ol = new IntegerVariable("L");
+            T o = clazz.getDeclaredConstructor().newInstance();
+            IntegerVariable ol = new IntegerVariable("L");
             o.setLeftOperand(ol);
-            var or = new IntegerVariable("R");
+            IntegerVariable or = new IntegerVariable("R");
             o.setRightOperand(or);
 
-            var ne = o.accept(v);
+            Expression ne = o.accept(v);
             Assertions.assertEquals(o.getClass(), ne.getClass());
-            var n = clazz.cast(ne);
+            T n = clazz.cast(ne);
 
-            var nle = n.getLeftOperand();
+            Expression nle = n.getLeftOperand();
             Assertions.assertEquals(ol.getClass(), nle.getClass());
-            var nl = (IntegerVariable) nle;
+            IntegerVariable nl = (IntegerVariable) nle;
             Assertions.assertEquals(ol.getName(), nl.getName());
 
-            var nre = n.getRightOperand();
+            Expression nre = n.getRightOperand();
             Assertions.assertEquals(or.getClass(), nre.getClass());
-            var nr = (IntegerVariable) nre;
+            IntegerVariable nr = (IntegerVariable) nre;
             Assertions.assertEquals(or.getName(), nr.getName());
 
             Assertions.assertEquals(o.toString(), n.toString());
@@ -1243,11 +1243,11 @@ public class BaseExpressionVisitorTest {
 
     private <T extends RelationalOperationExpression> void visitListRelationalOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
-            var ol = new IntegerVariable("V");
+            T o = clazz.getDeclaredConstructor().newInstance();
+            IntegerVariable ol = new IntegerVariable("V");
             o.setLeftOperand(ol);
 
-            var orl = new ListLiteral(
+            ListLiteral orl = new ListLiteral(
                     List.of(
                             new IntegerLiteral(1),
                             new IntegerLiteral(10)
@@ -1256,16 +1256,16 @@ public class BaseExpressionVisitorTest {
             );
             o.setRightOperand(orl);
 
-            var ne = o.accept(v);
+            Expression ne = o.accept(v);
             Assertions.assertEquals(o.getClass(), ne.getClass());
-            var n = clazz.cast(ne);
+            T n = clazz.cast(ne);
 
-            var nle = n.getLeftOperand();
+            Expression nle = n.getLeftOperand();
             Assertions.assertEquals(ol.getClass(), nle.getClass());
-            var nl = (IntegerVariable) nle;
+            IntegerVariable nl = (IntegerVariable) nle;
             Assertions.assertEquals(ol.getName(), nl.getName());
 
-            var nre = n.getRightOperand();
+            Expression nre = n.getRightOperand();
             compareListLiterals(orl, nre, IntegerLiteral.class);
 
             Assertions.assertEquals(o.toString(), n.toString());
@@ -1321,11 +1321,11 @@ public class BaseExpressionVisitorTest {
 
     private <T extends OperationExpression> void visitOperationExpression(Class<T> clazz) {
         try {
-            var o = clazz.getDeclaredConstructor().newInstance();
+            T o = clazz.getDeclaredConstructor().newInstance();
 
-            var ne = o.accept(v);
+            Expression ne = o.accept(v);
             Assertions.assertEquals(o.getClass(), ne.getClass());
-            var n = clazz.cast(ne);
+            T n = clazz.cast(ne);
 
             Assertions.assertEquals(o.toString(), n.toString());
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
@@ -1344,16 +1344,16 @@ public class BaseExpressionVisitorTest {
     }
 
     private <T extends OperationExpression> T visitDefLetOperation(T o) {
-        var one = "self.V : IntegerType";
-        var ol = new NamedExpression(one);
+        String one = "self.V : IntegerType";
+        NamedExpression ol = new NamedExpression(one);
         o.setLeftOperand(ol);
 
-        var ne = o.accept(v);
+        Expression ne = o.accept(v);
         Assertions.assertEquals(o.getClass(), ne.getClass());
-        @SuppressWarnings("unchecked") var n = (T) ne;
+        @SuppressWarnings("unchecked") T n = (T) ne;
         Assertions.assertEquals(ol.getClass(), n.getLeftOperand().getClass());
 
-        var nl = (NamedExpression) n.getLeftOperand();
+        NamedExpression nl = (NamedExpression) n.getLeftOperand();
         Assertions.assertEquals(one, nl.getName());
 
         return n;
@@ -1361,8 +1361,8 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitDefOperation() {
-        var o = new DefOperation();
-        var n = visitDefLetOperation(o);
+        DefOperation o = new DefOperation();
+        DefOperation n = visitDefLetOperation(o);
         Assertions.assertEquals(o.toString(), n.toString());
     }
 
@@ -1378,26 +1378,26 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitExpressionSeparator() {
-        var ol = new BooleanVariable("B", true);
-        var or = new StringVariable("S", "val");
-        var o = new ExpressionSeparator();
+        BooleanVariable ol = new BooleanVariable("B", true);
+        StringVariable or = new StringVariable("S", "val");
+        ExpressionSeparator o = new ExpressionSeparator();
         o.setLeftOperand(ol);
         o.setRightOperand(or);
 
-        var ne = o.accept(v);
+        Expression ne = o.accept(v);
         Assertions.assertEquals(o.getClass(), ne.getClass());
-        var n = (ExpressionSeparator) ne;
+        ExpressionSeparator n = (ExpressionSeparator) ne;
 
-        var nle = n.getLeftOperand();
+        Expression nle = n.getLeftOperand();
         Assertions.assertEquals(ol.getClass(), nle.getClass());
-        var nl = (BooleanVariable) nle;
+        BooleanVariable nl = (BooleanVariable) nle;
         Assertions.assertEquals(ol.getName(), nl.getName());
         Assertions.assertEquals(ol.getValue(), nl.getValue());
         Assertions.assertEquals(ol.getType(), nl.getType());
 
-        var nre = n.getRightOperand();
+        Expression nre = n.getRightOperand();
         Assertions.assertEquals(or.getClass(), nre.getClass());
-        var nr = (StringVariable) nre;
+        StringVariable nr = (StringVariable) nre;
         Assertions.assertEquals(or.getName(), nr.getName());
         Assertions.assertEquals(or.getValue(), nr.getValue());
         Assertions.assertEquals(or.getType(), nr.getType());
@@ -1421,17 +1421,17 @@ public class BaseExpressionVisitorTest {
 
     private <T extends Function> void visitFunction(Class<T> clazz) {
         try {
-            var f = clazz.getDeclaredConstructor().newInstance();
+            T f = clazz.getDeclaredConstructor().newInstance();
 
-            var fe = new FunctionExpression("Func1", null);
+            FunctionExpression fe = new FunctionExpression("Func1", null);
             fe.addParameter(new NamedExpression("S1"));
             fe.addParameter(new NamedExpression("I1"));
             f.setLeftOperand(fe);
 
-            var e = f.accept(v);
+            Expression e = f.accept(v);
 
             Assertions.assertEquals(f.getClass(), e.getClass());
-            var fn = (Function) e;
+            Function fn = (Function) e;
 
             Assertions.assertEquals(f.getOperationType(), fn.getOperationType());
             Assertions.assertEquals(f.getDataTypeExpression(), fn.getDataTypeExpression());
@@ -1439,10 +1439,10 @@ public class BaseExpressionVisitorTest {
             Assertions.assertNull(f.getRightOperand());
             Assertions.assertNull(fn.getRightOperand());
 
-            var fne = (FunctionExpression) fn.getLeftOperand();
+            FunctionExpression fne = (FunctionExpression) fn.getLeftOperand();
             Assertions.assertEquals(fe.name.toString(), fne.name.toString());
             Assertions.assertEquals(fe.getParameters().size(), fne.getParameters().size());
-            for (var i = 0; i < fe.getParameters().size(); i++) {
+            for (int i = 0; i < fe.getParameters().size(); i++) {
                 Assertions.assertEquals(fe.getParameters().get(i).toString(), fne.getParameters().get(i).toString());
             }
 
@@ -1469,17 +1469,17 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitLetOperation() {
-        var o = new LetOperation();
+        LetOperation o = new LetOperation();
 
-        var n = visitDefLetOperation(o);
+        LetOperation n = visitDefLetOperation(o);
 
-        var ove = o.getVariableExpression();
+        VariableExpression<?> ove = o.getVariableExpression();
 
         Assertions.assertEquals("V", ove.getName());
         Assertions.assertEquals(IntegerType.class, ove.getType());
         Assertions.assertEquals("tmp", ove.getOperandType());
 
-        var nve = n.getVariableExpression();
+        VariableExpression<?> nve = n.getVariableExpression();
         Assertions.assertEquals(ove.getName(), nve.getName());
         Assertions.assertEquals(ove.getType(), nve.getType());
         Assertions.assertEquals(ove.getOperandType(), nve.getOperandType());
@@ -1489,17 +1489,17 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void visitPrintOperation() {
-        var o = new PrintOperation();
-        var ol = new IntegerVariable("I");
+        PrintOperation o = new PrintOperation();
+        IntegerVariable ol = new IntegerVariable("I");
         o.setLeftOperand(ol);
 
-        var ne = o.accept(v);
+        Expression ne = o.accept(v);
         Assertions.assertEquals(o.getClass(), ne.getClass());
 
-        var n = (PrintOperation) ne;
-        var nle = n.getLeftOperand();
+        PrintOperation n = (PrintOperation) ne;
+        Expression nle = n.getLeftOperand();
         Assertions.assertEquals(ol.getClass(), nle.getClass());
-        var nl = (IntegerVariable) nle;
+        IntegerVariable nl = (IntegerVariable) nle;
         Assertions.assertEquals(ol.getName(), nl.getName());
 
         Assertions.assertEquals(o.toString(), n.toString());

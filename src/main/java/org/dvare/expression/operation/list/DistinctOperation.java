@@ -29,7 +29,7 @@ public class DistinctOperation extends ListOperationExpression {
         List<?> values = extractValues(instancesBinding, leftOperand);
 
         if (values != null) {
-            var distinctValues = values
+            List<?> distinctValues = values
                     .stream()
                     .distinct()
                     .collect(Collectors.toList());

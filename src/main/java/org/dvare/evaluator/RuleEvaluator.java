@@ -4,6 +4,7 @@ package org.dvare.evaluator;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.rule.RuleBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
+import org.dvare.expression.Expression;
 import org.dvare.expression.literal.LiteralExpression;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,15 +27,15 @@ public class RuleEvaluator {
 
     public Object evaluate(RuleBinding rule, InstancesBinding instancesBinding) throws InterpretException {
 
-        LiteralExpression literalExpression = rule.getExpression().interpret(instancesBinding);
-
-        if (literalExpression.getValue() != null) {
-            return literalExpression.getValue();
-        }
-
-        return null;
+        return interpret(rule, instancesBinding).getValue();
     }
 
+    private LiteralExpression<?> interpret(RuleBinding rule, InstancesBinding instances) throws InterpretException {
+        Expression expression = rule.getExpression();
+        synchronized (expression) {
+            return expression.interpret(instances);
+        }
+    }
 
     public InstancesBinding aggregate(RuleBinding rule, Object object) throws InterpretException {
         InstancesBinding instancesBinding = new InstancesBinding(new HashMap<>());
@@ -46,7 +47,7 @@ public class RuleEvaluator {
 
     public InstancesBinding aggregate(RuleBinding rule, InstancesBinding instancesBinding) throws InterpretException {
 
-        rule.getExpression().interpret(instancesBinding);
+        interpret(rule, instancesBinding);
         return instancesBinding;
     }
 }
