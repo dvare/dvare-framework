@@ -5,8 +5,10 @@ import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.rule.RuleBinding;
 import org.dvare.config.RuleConfiguration;
+import org.dvare.evaluator.RuleEvaluator;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
+import org.dvare.expression.Expression;
 import org.dvare.parser.ExpressionParser;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -54,7 +56,7 @@ public class LogicalOperationExpressionTest {
     }
 
     private void logicalParams(Params params) throws ExpressionParseException, InterpretException {
-        var factory = new RuleConfiguration();
+        RuleConfiguration factory = new RuleConfiguration();
 
         ContextsBinding contexts = new ContextsBinding();
         if (params.LEFT_VALUE != null && params.RIGHT_VALUE != null) {
@@ -71,12 +73,12 @@ public class LogicalOperationExpressionTest {
         } else {
             ruleText = String.format("%s %s %s", params.LEFT, params.OPERATOR, params.RIGHT);
         }
-        var ruleExp = factory.getParser().fromString(ruleText, contexts);
+        Expression ruleExp = factory.getParser().fromString(ruleText, contexts);
 
-        var rule = new RuleBinding(ruleExp);
+        RuleBinding rule = new RuleBinding(ruleExp);
 
-        var evaluator = factory.getEvaluator();
-        var instancesBinding = new InstancesBinding(new HashMap<>());
+        RuleEvaluator evaluator = factory.getEvaluator();
+        InstancesBinding instancesBinding = new InstancesBinding(new HashMap<>());
 
         List<Object> dataSet = new ArrayList<>();
         Map<String, Object> d = new HashMap<>();
@@ -95,19 +97,19 @@ public class LogicalOperationExpressionTest {
         Object result = evaluator.evaluate(rule, instancesBinding);
         Assertions.assertEquals(Boolean.class, result.getClass());
 
-        var booleanResult = (Boolean) result;
+        Boolean booleanResult = (Boolean) result;
         Assertions.assertEquals(params.EXPECTED, booleanResult, ruleText);
     }
 
     private void logicalParams(List<Params> params) throws ExpressionParseException, InterpretException {
-        for (var param : params) {
+        for (Params param : params) {
             logicalParams(param);
         }
     }
 
     @Test
     public void literals() throws ExpressionParseException, InterpretException {
-        var params = List.of(
+        List<Params> params = List.of(
                 new Params(T, AND, T, true),
                 new Params(F, AND, T, false),
                 new Params(T, AND, F, false),
@@ -129,7 +131,7 @@ public class LogicalOperationExpressionTest {
 
     @Test
     public void variables() throws ExpressionParseException, InterpretException {
-        var params = List.of(
+        List<Params> params = List.of(
                 new Params(V1, true, AND, V2, true, true),
                 new Params(V1, true, AND, V2, false, false),
                 new Params(V1, false, AND, V2, true, false),
@@ -151,7 +153,7 @@ public class LogicalOperationExpressionTest {
 
     @Test
     public void literalsAndVariables() throws ExpressionParseException, InterpretException {
-        var params = List.of(
+        List<Params> params = List.of(
                 new Params(V1, true, AND, T, null, true),
                 new Params(V1, false, AND, T, null, false),
                 new Params(V1, true, AND, F, null, false),

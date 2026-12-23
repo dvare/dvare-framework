@@ -349,7 +349,7 @@ public class FlowTest {
         Object result = evaluator.evaluate(rule, instancesBinding);
         Assertions.assertEquals(Boolean.class, result.getClass());
 
-        var booleanResult = (Boolean) result;
+        Boolean booleanResult = (Boolean) result;
         Assertions.assertTrue(booleanResult);
     }
 
@@ -397,7 +397,7 @@ public class FlowTest {
         Object result = evaluator.evaluate(rule, instancesBinding);
         Assertions.assertEquals(Boolean.class, result.getClass());
 
-        var booleanResult = (Boolean) result;
+        Boolean booleanResult = (Boolean) result;
         Assertions.assertTrue(booleanResult);
     }
 

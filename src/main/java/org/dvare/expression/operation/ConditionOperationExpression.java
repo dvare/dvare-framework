@@ -35,9 +35,9 @@ public abstract class ConditionOperationExpression extends OperationExpression {
 
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
-        var oldPos = pos;
+        int oldPos = pos;
         for (; pos < tokens.length; pos++) {
-            var token = tokens[pos];
+            String token = tokens[pos];
             OperationExpression op = configurationRegistry.getOperation(token);
             if (op instanceof ENDIF) {
                 checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
