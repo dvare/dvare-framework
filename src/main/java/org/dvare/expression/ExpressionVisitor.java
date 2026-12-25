@@ -163,6 +163,19 @@ public interface ExpressionVisitor<T> {
     T visit(ToString ts);
     T visit(ToTriple tt);
     T visit(ToValue tv);
+    T visit(IsNull source);
+    T visit(Coalesce source);
+    T visit(IsBlank source);
+    T visit(ToUpperCase source);
+    T visit(ToLowerCase source);
+    T visit(Replace source);
+    T visit(Split source);
+    T visit(ToDecimal source);
+    T visit(Round source);
+    T visit(Abs source);
+    T visit(DecimalType source);
+    T visit(DecimalLiteral source);
+    T visit(DecimalVariable source);
     T visit(Trim t);
 
     // relational

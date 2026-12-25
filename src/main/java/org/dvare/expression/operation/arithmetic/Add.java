@@ -10,7 +10,7 @@ import org.dvare.expression.operation.OperationType;
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.ADD, dataTypes = {DataType.FloatType, DataType.IntegerType})
+@Operation(type = OperationType.ADD, dataTypes = {DataType.FloatType, DataType.DecimalType, DataType.IntegerType})
 public class Add extends ArithmeticOperationExpression {
     public Add() {
         super(OperationType.ADD);

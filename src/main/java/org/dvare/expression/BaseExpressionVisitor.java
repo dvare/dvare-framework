@@ -653,6 +653,71 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(IsNull source) {
+        return copyOperation(source, new IsNull(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(Coalesce source) {
+        return copyOperation(source, new Coalesce(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(IsBlank source) {
+        return copyOperation(source, new IsBlank(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(ToUpperCase source) {
+        return copyOperation(source, new ToUpperCase(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(ToLowerCase source) {
+        return copyOperation(source, new ToLowerCase(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(Replace source) {
+        return copyOperation(source, new Replace(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(Split source) {
+        return copyOperation(source, new Split(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(ToDecimal source) {
+        return copyOperation(source, new ToDecimal(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(Round source) {
+        return copyOperation(source, new Round(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(Abs source) {
+        return copyOperation(source, new Abs(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(DecimalType source) {
+        return new DecimalType();
+    }
+
+    @Override
+    public Expression visit(DecimalLiteral source) {
+        return new DecimalLiteral(source.getValue());
+    }
+
+    @Override
+    public Expression visit(DecimalVariable source) {
+        return copyVariable(source, new DecimalVariable(source.getName(), source.getValue()));
+    }
+
+    @Override
     public Expression visit(Trim t) {
         return copyOperation(t, new Trim(), this::setChainOperation);
     }

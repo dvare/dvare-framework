@@ -10,6 +10,7 @@ import org.dvare.exceptions.parser.IllegalOperationException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
+import org.dvare.expression.datatype.DecimalType;
 import org.dvare.expression.datatype.NullType;
 import org.dvare.expression.literal.*;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
@@ -284,6 +285,8 @@ public abstract class RelationalOperationExpression extends OperationExpression 
       if (leftLiteralExpression instanceof NullLiteral
               || rightLiteralExpression instanceof NullLiteral) {
         dataTypeExpression = NullType.class;
+      } else if (leftLiteralExpression instanceof DecimalLiteral || rightLiteralExpression instanceof DecimalLiteral) {
+          return new DecimalType().evaluate(this, leftLiteralExpression, rightLiteralExpression);
       }
 
       try {

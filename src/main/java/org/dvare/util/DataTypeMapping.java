@@ -54,6 +54,8 @@ public class DataTypeMapping {
                 return BooleanType.class;
             }
 
+            case DecimalType:
+                return DecimalType.class;
             case FloatType:
             case FloatListType: {
                 return FloatType.class;
@@ -134,6 +136,8 @@ public class DataTypeMapping {
             }
 
 
+            case "BigDecimal":
+                return DataType.DecimalType;
             case "Float":
             case "float": {
                 return DataType.FloatType;
@@ -214,6 +218,8 @@ public class DataTypeMapping {
             case BooleanListType: {
                 return Boolean[].class;
             }
+            case DecimalType:
+                return java.math.BigDecimal.class;
             case FloatType: {
                 return Float.class;
             }

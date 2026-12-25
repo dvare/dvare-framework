@@ -10,7 +10,7 @@ import org.dvare.expression.operation.RelationalOperationExpression;
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.GREATER, dataTypes = {DataType.FloatType, DataType.IntegerType, DataType.StringType, DataType.DateType, DataType.DateTimeType, DataType.SimpleDateType})
+@Operation(type = OperationType.GREATER, dataTypes = {DataType.FloatType, DataType.DecimalType, DataType.IntegerType, DataType.StringType, DataType.DateType, DataType.DateTimeType, DataType.SimpleDateType})
 public class GreaterThan extends RelationalOperationExpression {
     public GreaterThan() {
         super(OperationType.GREATER);
