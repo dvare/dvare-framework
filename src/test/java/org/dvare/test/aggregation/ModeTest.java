@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class ModeTest {
     @Test
-    public void dataSetModeTest() throws ExpressionParseException, InterpretException {
+    public void assignsModeOfDataRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

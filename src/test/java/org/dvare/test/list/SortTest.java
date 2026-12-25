@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SortTest {
 
     @Test
-    public void dataSetSortWithCustomerComparator() throws ExpressionParseException, InterpretException {
+    public void sortsNumbersByLastDigit() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

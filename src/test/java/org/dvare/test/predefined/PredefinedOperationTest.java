@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 public class PredefinedOperationTest {
 
     @Test
-    public void testApp() throws ExpressionParseException, InterpretException {
+    public void comparesFieldsWithNullAndEmptyString() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -37,7 +37,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void extractsSubstringUsingOneBasedStart() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -56,7 +56,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp2() throws ExpressionParseException, InterpretException {
+    public void matchesStringPrefix() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -75,7 +75,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp2P1() throws ExpressionParseException, InterpretException {
+    public void measuresStringLength() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -94,7 +94,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp3() throws ExpressionParseException, InterpretException {
+    public void evaluatesImplicationWithAlternativePrefixes() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -113,7 +113,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException, InterpretException {
+    public void combinesPrefixChecksWithOr() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -132,7 +132,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp5() throws ExpressionParseException, InterpretException {
+    public void matchesStringSuffix() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -151,7 +151,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp6() throws ExpressionParseException, InterpretException {
+    public void negatesMembershipAfterIntegerConversion() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -173,7 +173,7 @@ public class PredefinedOperationTest {
 
     @Test
 
-    public void testApp7() throws ExpressionParseException, InterpretException {
+    public void negatesRangeAfterIntegerConversion() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -194,7 +194,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp8() throws ExpressionParseException, InterpretException {
+    public void excludesBothRangesAfterIntegerConversion() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -215,7 +215,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp9() throws ExpressionParseException, InterpretException {
+    public void checksSubstringRangeAndMembershipWithTypeBinding() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String expr = "Variable5->substring(2,2)->toInteger() between [80,90] and Variable5->substring(3,2)->toInteger() in [45,46]";
 
@@ -236,7 +236,7 @@ public class PredefinedOperationTest {
     }
 
     @Test
-    public void testApp10() throws ExpressionParseException, InterpretException {
+    public void checksSubstringRangeAndMembershipWithClassBinding() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
         String expr = "Variable5->substring(2,2)->toInteger() between [80,90] and Variable5->substring(3,2)->toInteger() in [45,46]";

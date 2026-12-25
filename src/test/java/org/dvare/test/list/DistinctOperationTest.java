@@ -8,6 +8,7 @@ import org.dvare.config.RuleConfiguration;
 import org.dvare.evaluator.RuleEvaluator;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
+import org.dvare.expression.BaseExpressionVisitor;
 import org.dvare.expression.Expression;
 import org.dvare.parser.ExpressionParser;
 import org.dvare.test.dataobjects.ListTestModel;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DistinctOperationTest {
 
-    private void testDistinctOperation(List<String> input, List<String> expected) throws ExpressionParseException, InterpretException {
+    private void assertDistinctValues(List<String> input, List<String> expected) throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
         String rule = "Variable1->distinct()";
@@ -51,6 +52,8 @@ class DistinctOperationTest {
         @SuppressWarnings("unchecked") List<String> result = (List<String>) evaluator.evaluate(ruleBinding, instancesBinding);
 
         assertEquals(expected.size(), result.size());
+        Expression copy = expression.accept(new BaseExpressionVisitor());
+        assertEquals(expected, evaluator.evaluate(new RuleBinding(copy), instancesBinding));
 
         for (int i = 0; i < expected.size(); i++) {
             String r = result.get(i);
@@ -60,7 +63,7 @@ class DistinctOperationTest {
     }
 
     @Test
-    public void testDistinctOperation() throws ExpressionParseException, InterpretException {
+    public void removesDuplicatesInEncounterOrder() throws ExpressionParseException, InterpretException {
         List<Map.Entry<List<String>, List<String>>> params = List.of(
                 new AbstractMap.SimpleImmutableEntry<>(
                         List.of("1", "1", "1", "1", "1"),
@@ -77,7 +80,7 @@ class DistinctOperationTest {
         );
 
         for (Map.Entry<List<String>, List<String>> p : params) {
-            testDistinctOperation(p.getKey(), p.getValue());
+            assertDistinctValues(p.getKey(), p.getValue());
         }
     }
 }

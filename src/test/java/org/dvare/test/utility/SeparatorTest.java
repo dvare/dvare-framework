@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SeparatorTest {
     @Test
-    public void testApp() throws ExpressionParseException, InterpretException {
+    public void assignsSumAndMaximumInSequence() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

@@ -25,7 +25,7 @@ import java.util.Date;
 public class VariableTest {
 
     @Test
-    public void variableLiteralComparisonTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void comparesTypedVariablesWithLiterals() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -64,7 +64,7 @@ public class VariableTest {
 
 
     @Test
-    public void variableLiteralArrayComparisonTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void comparesListVariablesWithLiteralLists() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -116,7 +116,7 @@ public class VariableTest {
     }
 
     @Test
-    public void variableLiteralArrayNotInTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void detectsDifferentListElements() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -170,7 +170,7 @@ public class VariableTest {
 
 
     @Test
-    public void listVariableTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void comparesSingleElementLists() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 public class DateTest {
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void comparesPastDateWithToday() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy ) < today()";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -26,7 +26,7 @@ public class DateTest {
 
 
     @Test
-    public void testApp2() throws ExpressionParseException, InterpretException {
+    public void subtractsDatesWithSameMonthAndDay() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "(date ( 12-05-2016 , dd-MM-yyyy ) - date ( 12-05-1990 , dd-MM-yyyy )) = date(01-01-0026 , dd-MM-yyyy)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -38,7 +38,7 @@ public class DateTest {
 
     @Test
 
-    public void testApp3() throws ExpressionParseException, InterpretException {
+    public void comparesConvertedStringWithDateLiteral() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "'12-05-2016' ->toDate() = date ( 12-05-2016 , dd-MM-yyyy )";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());

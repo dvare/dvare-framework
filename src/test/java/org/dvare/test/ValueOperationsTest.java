@@ -70,4 +70,62 @@ class ValueOperationsTest {
         check("'-123456789012345.67' -> toDecimal() -> abs()", new BigDecimal("123456789012345.67"));
         check("-5 -> abs()", 5);
     }
+
+    @Test
+    void skipsInvalidFallbackWhenValueIsPresent() throws Exception {
+        check("'ready' -> coalesce('invalid' -> toDecimal())", "ready");
+    }
+
+    @Test
+    void distinguishesBlankStringsFromNull() throws Exception {
+        check("'' -> isNull()", false);
+        check("'' -> isBlank()", true);
+        check("' a ' -> isBlank()", false);
+    }
+
+    @Test
+    void preservesNullThroughTextAndNumberConversions() throws Exception {
+        check("code -> toLowerCase()", null);
+        check("code -> replace('x', 'y')", null);
+        check("code -> split('.')", null);
+        check("code -> toDecimal() -> abs() -> round(2)", null);
+    }
+
+    @Test
+    void comparesDecimalsByValueRegardlessOfScale() throws Exception {
+        check("price != '0.100' -> toDecimal()", false);
+        check("price <= '0.100' -> toDecimal()", true);
+        check("tax >= '0.2' -> toDecimal()", true);
+        check("tax > price", true);
+        check("price > tax", false);
+    }
+
+    @Test
+    void roundsNegativeTiesAwayFromZero() throws Exception {
+        check("'-1.005' -> toDecimal() -> round(2)", new BigDecimal("-1.01"));
+    }
+
+    @Test
+    void dividesRepeatingDecimalsWithDecimal128Precision() throws Exception {
+        check("'1' -> toDecimal() / '3' -> toDecimal()", new BigDecimal("0.3333333333333333333333333333333333"));
+    }
+
+    @Test
+    void rejectsTextOperationsOnNumbers() {
+        assertThrows(InterpretException.class, () -> config.evaluate("5 -> toUpperCase()", new Order()));
+        assertThrows(InterpretException.class, () -> config.evaluate("5 -> split('.')", new Order()));
+    }
+
+    @Test
+    void convertsBooleanTextIgnoringCaseAndPreservesNull() throws Exception {
+        check("'TrUe' -> toBoolean()", true);
+        check("'false' -> toBoolean()", false);
+        check("code -> toBoolean()", null);
+    }
+
+    @Test
+    void roundsFractionalTextWhenConvertingToInteger() throws Exception {
+        check("'2.6' -> toInteger()", 3);
+        check("'2.4' -> toInteger()", 2);
+    }
 }

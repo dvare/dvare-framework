@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class HasItemTest {
     @Test
-    public void dataSetHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsStringInRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -62,7 +62,7 @@ public class HasItemTest {
     }
 
     @Test
-    public void dataSetArithmeticHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsComputedNumberInRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -104,7 +104,7 @@ public class HasItemTest {
     }
 
     @Test
-    public void dataSetPredefineOperationHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsItemMatchingContainsPredicate() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

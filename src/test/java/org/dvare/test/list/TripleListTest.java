@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TripleListTest {
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void printsTripleWithQualifiedFields() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -38,7 +38,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp2() throws ExpressionParseException {
+    public void parsesConversionToTriple() throws ExpressionParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -53,7 +53,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp2P1() throws ExpressionParseException, InterpretException {
+    public void readsLeftMiddleAndRightFromTriple() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -96,7 +96,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp3() {
+    public void rejectsTripleWithOneArgument() {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -111,7 +111,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException, InterpretException {
+    public void collectsTripleKeysInInputOrder() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -147,7 +147,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp5() throws ExpressionParseException, InterpretException {
+    public void collectsMiddleAndRightValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -191,7 +191,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp6() throws ExpressionParseException, InterpretException {
+    public void buildsTriplesWithSubstringValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -220,7 +220,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp7() throws ExpressionParseException, InterpretException {
+    public void returnsLastRightValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -247,7 +247,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp8() throws ExpressionParseException, InterpretException {
+    public void returnsLargestKeyAfterSorting() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -273,7 +273,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp9() throws ExpressionParseException, InterpretException {
+    public void returnsRightValueOfLargestKey() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -317,7 +317,7 @@ public class TripleListTest {
     }
 
     @Test
-    public void testApp10() throws ExpressionParseException, InterpretException {
+    public void filtersTriplesBeforeSorting() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -346,7 +346,7 @@ public class TripleListTest {
 
 
     @Test
-    public void testApp11() throws ExpressionParseException, InterpretException {
+    public void storesFilteredTriplesInLocalVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

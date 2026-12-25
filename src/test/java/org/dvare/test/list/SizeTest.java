@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SizeTest {
 
     @Test
-    public void valuesReturnSizeTest() throws ExpressionParseException, InterpretException {
+    public void countsCollectedValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -80,7 +80,7 @@ public class SizeTest {
     }
 
     @Test
-    public void dataSetSizeTest() throws ExpressionParseException, InterpretException {
+    public void countsRowsDirectly() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

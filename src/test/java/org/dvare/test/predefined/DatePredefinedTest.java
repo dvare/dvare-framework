@@ -21,7 +21,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void toDateTest() throws ExpressionParseException, InterpretException {
+    public void roundTripsDateThroughString() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->toString() ->toDate() = date ( 12-05-2016 , dd-MM-yyyy )";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -32,7 +32,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void toDateTestWhenValueIsNull() throws ExpressionParseException, InterpretException {
+    public void preservesNullWhenConvertingToDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "null ->toDate() = null";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -43,7 +43,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateTotoDateTest() throws ExpressionParseException, InterpretException {
+    public void preservesDateWhenConvertingToDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->toDate()";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -54,7 +54,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateTimeToDateTest() throws ExpressionParseException, InterpretException {
+    public void extractsDateFromDateTime() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss ) ->toDate()";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -64,7 +64,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateToAddYearsAndGetYearsTest() throws ExpressionParseException, InterpretException {
+    public void readsYearAfterAddingYearToDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->addYears(1) -> getYears() = 2017";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -75,7 +75,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void dateTimeToAddYearsAndGetYearsTest() throws ExpressionParseException, InterpretException {
+    public void readsYearAfterAddingYearToDateTime() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss ) ->addYears(1) -> getYears()";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -86,7 +86,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void dateToAddYearsAndGetYearsTestFromVariableValue() throws ExpressionParseException, InterpretException {
+    public void readsYearAfterAddingYearToField() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "Variable11 -> addYears(1) -> getYears()";
         Expression expression = factory.getParser().fromString(exp, ArithmeticOperation.class);
@@ -102,7 +102,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateToAddYearsAddMonthsAndAddDaysTest() throws ExpressionParseException, InterpretException {
+    public void addsYearsMonthsAndDaysToDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->addYears(1)->addMonths(2)->addDays(3)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -113,7 +113,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateTimeToAddYearsAddMonthsAndAddDaysTest() throws ExpressionParseException, InterpretException {
+    public void addsYearsMonthsAndDaysToDateTime() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss )->addYears(1)->addMonths(2)->addDays(3)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -125,7 +125,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void dateTimeToAddYearsAddMonthsAndAddDaysTestFromVariableValue() throws ExpressionParseException, InterpretException {
+    public void addsYearsMonthsAndDaysToField() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "Variable11 ->addYears(1)->addMonths(2)->addDays(3)";
         Expression expression = factory.getParser().fromString(exp, ArithmeticOperation.class);
@@ -157,7 +157,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateToSetYearsSetMonthsSetAddDaysTestFromVariableValue() throws ExpressionParseException, InterpretException {
+    public void setsYearMonthAndDayOnDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->setYear(2016)->setMonth(6)->setDay(15)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -168,7 +168,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateTimeToSetYearsSetMonthsSetAddDaysTest() throws ExpressionParseException, InterpretException {
+    public void setsYearMonthAndDayOnDateTime() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss )->setYear(2016)->setMonth(6)->setDay(15)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -180,7 +180,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void dateToSetYearsSetMonthsSetAddDaysTest() throws ExpressionParseException, InterpretException {
+    public void setsYearMonthAndDayOnField() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "Variable11 ->setYear(2016)->setMonth(6)->setDay(15)";
         Expression expression = factory.getParser().fromString(exp, ArithmeticOperation.class);
@@ -212,7 +212,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateToSubYearsSubMonthsAndSubDaysTest() throws ExpressionParseException, InterpretException {
+    public void subtractsYearsMonthsAndDaysFromDate() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "date ( 12-05-2016 , dd-MM-yyyy )->subYears(1)->subMonths(1)->subDays(10)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -223,7 +223,7 @@ public class DatePredefinedTest {
     }
 
     @Test
-    public void dateTimeToSubYearsSubMonthsAndSubDaysTest() throws ExpressionParseException, InterpretException {
+    public void subtractsYearsMonthsAndDaysFromDateTime() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "dateTime ( 12-05-2016-15:30:00 , dd-MM-yyyy-HH:mm:ss )->subYears(1)->subMonths(1)->subDays(10)";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());
@@ -235,7 +235,7 @@ public class DatePredefinedTest {
 
 
     @Test
-    public void dateToSubYearsSubMonthsAndSubDaysTestFromVariableValue() throws ExpressionParseException, InterpretException {
+    public void subtractsYearsMonthsAndDaysFromField() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "Variable11 ->subYears(1)->subMonths(1)->subDays(10)";
         Expression expression = factory.getParser().fromString(exp, ArithmeticOperation.class);

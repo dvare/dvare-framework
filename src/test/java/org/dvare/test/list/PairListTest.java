@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PairListTest {
 
     @Test
-    public void pairTest() throws ExpressionParseException {
+    public void printsPairWithQualifiedFields() throws ExpressionParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -39,7 +39,7 @@ public class PairListTest {
     }
 
     @Test
-    public void toPairOperationTest() throws ExpressionParseException, InterpretException {
+    public void parsesConversionToPair() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -56,7 +56,7 @@ public class PairListTest {
     }
 
     @Test
-    public void toPairToKeyTest() throws ExpressionParseException, InterpretException {
+    public void readsKeyAndValueFromPair() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -91,7 +91,7 @@ public class PairListTest {
     }
 
     @Test
-    public void variableToPairTest() {
+    public void rejectsPairWithOneArgument() {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -105,7 +105,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairListToKeysTest() throws ExpressionParseException, InterpretException {
+    public void collectsPairKeysInInputOrder() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -141,7 +141,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairListToValuesTest() throws ExpressionParseException, InterpretException {
+    public void collectsPairValuesInInputOrder() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -185,7 +185,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairListWithPredefineFuntionTest() throws ExpressionParseException, InterpretException {
+    public void buildsPairsWithSubstringValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -214,7 +214,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairValuesLastTest() throws ExpressionParseException, InterpretException {
+    public void returnsLastPairValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -242,7 +242,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairListSortByKeysAndCompareByLastKeyTest() throws ExpressionParseException, InterpretException {
+    public void returnsLargestKeyAfterSorting() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -269,7 +269,7 @@ public class PairListTest {
     }
 
     @Test
-    public void pairListSortByKeysAndCompareByLastValueTest() throws ExpressionParseException, InterpretException {
+    public void returnsValueOfLargestKey() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -297,7 +297,7 @@ public class PairListTest {
 
 
     @Test
-    public void pairLestFilterTest() throws ExpressionParseException, InterpretException {
+    public void filtersPairsBeforeSorting() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -326,7 +326,7 @@ public class PairListTest {
 
 
     @Test
-    public void pairListFilterAndVariableAssignmentTest() throws ExpressionParseException, InterpretException {
+    public void storesFilteredPairsInLocalVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

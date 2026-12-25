@@ -18,7 +18,7 @@ import java.util.HashMap;
 
 public class ArithmeticTest {
     @Test
-    public void integerArithmeticOperationsTest() throws ExpressionParseException, InterpretException {
+    public void evaluatesIntegerArithmeticAndExtrema() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -49,7 +49,7 @@ public class ArithmeticTest {
     }
 
     @Test
-    public void floatArithmeticOperationsTest() throws ExpressionParseException, InterpretException {
+    public void evaluatesFloatArithmeticAndExtrema() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -79,7 +79,7 @@ public class ArithmeticTest {
     }
 
     @Test
-    public void integerNegtiveValueAddTest() throws ExpressionParseException, InterpretException {
+    public void addsPositiveIntegerToNegativeLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -105,7 +105,7 @@ public class ArithmeticTest {
 
 
     @Test
-    public void integerPowerTest() throws ExpressionParseException, InterpretException {
+    public void raisesIntegerVariableToFourthPower() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

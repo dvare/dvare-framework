@@ -25,7 +25,7 @@ public class ForAllOperationTest {
     private static final Logger logger = LoggerFactory.getLogger(ForAllOperationTest.class);
 
     @Test
-    public void forAllBetweenTest() throws ExpressionParseException, InterpretException {
+    public void checksRangeForEveryRow() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -69,7 +69,7 @@ public class ForAllOperationTest {
     }
 
     @Test
-    public void forAllBetweenNotTest() throws ExpressionParseException, InterpretException {
+    public void negatesRangeCheckWhenOneRowFails() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -110,7 +110,7 @@ public class ForAllOperationTest {
     }
 
     @Test
-    public void forAllValuesBetweenTest() throws ExpressionParseException, InterpretException {
+    public void parsesRangeCheckForTypedListValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -129,7 +129,7 @@ public class ForAllOperationTest {
     }
 
     @Test
-    public void forAllValuesInTest() throws ExpressionParseException, InterpretException {
+    public void checksMembershipOfEveryFieldValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -164,7 +164,7 @@ public class ForAllOperationTest {
     }
 
     @Test
-    public void forAllInTest() throws ExpressionParseException, InterpretException {
+    public void checksMembershipUsingLocalVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

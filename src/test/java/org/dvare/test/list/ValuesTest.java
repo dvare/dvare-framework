@@ -26,7 +26,7 @@ public class ValuesTest {
     private static final Logger logger = LoggerFactory.getLogger(ValuesTest.class);
 
     @Test
-    public void valuesComparisonTest() throws ExpressionParseException, InterpretException {
+    public void findsConvertedSubstringInCollectedValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -77,7 +77,7 @@ public class ValuesTest {
     }
 
     @Test
-    public void valuesMappingAndNotEmptyTest() throws ExpressionParseException, InterpretException {
+    public void retainsValuesMatchingEitherSuffix() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -125,7 +125,7 @@ public class ValuesTest {
     }
 
     @Test
-    public void conditionalValuesTest() throws ExpressionParseException, InterpretException {
+    public void filtersAndTransformsCollectedValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -169,7 +169,7 @@ public class ValuesTest {
     }
 
     @Test
-    public void functionParamValuesTest() throws ExpressionParseException, InterpretException {
+    public void collectsFunctionResults() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration("org.dvare.util");
 
@@ -216,7 +216,7 @@ public class ValuesTest {
     }
 
     @Test
-    public void arrayValuesTest() throws ExpressionParseException, InterpretException {
+    public void collectsValuesFromListLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

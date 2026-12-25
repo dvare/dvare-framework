@@ -22,7 +22,7 @@ import java.util.Map;
 
 public class SumTest {
     @Test
-    public void dataSetSumTest() throws ExpressionParseException, InterpretException {
+    public void assignsSumOfDataRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

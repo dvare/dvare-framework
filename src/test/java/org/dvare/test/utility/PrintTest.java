@@ -20,7 +20,7 @@ public class PrintTest {
     private static final Logger logger = LoggerFactory.getLogger(PrintTest.class);
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void printsLocalDateIntoLog() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "def tmp.date:DateType := date ( 12-05-2016 , dd-MM-yyyy ); " +
                 "print (tmp.date)";

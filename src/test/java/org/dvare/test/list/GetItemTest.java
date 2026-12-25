@@ -20,7 +20,7 @@ import java.util.List;
 public class GetItemTest {
 
     @Test
-    public void dataSetGetItemTest() throws ExpressionParseException, InterpretException {
+    public void returnsFirstItemAtIndexOne() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -62,7 +62,7 @@ public class GetItemTest {
     }
 
     @Test
-    public void dataSetArithmeticGetItemTest() throws ExpressionParseException, InterpretException {
+    public void evaluatesArithmeticIndex() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -104,7 +104,7 @@ public class GetItemTest {
     }
 
     @Test
-    public void dataSetPredefineOperationGetItemTest() throws ExpressionParseException, InterpretException {
+    public void returnsItemMatchingContainsPredicate() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ParenthesisTest {
     @Test
-    public void testApp() throws ExpressionParseException, InterpretException {
+    public void evaluatesNestedConjunctionsInsideDisjunction() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -47,7 +47,7 @@ public class ParenthesisTest {
     }
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void preservesParenthesesInsideQuotedToken() throws ExpressionParseException, InterpretException {
 
 
         String expr = "Variable1 = ('dvare(framework)')";
@@ -59,7 +59,7 @@ public class ParenthesisTest {
     }
 
     @Test
-    public void testApp2() throws ExpressionParseException {
+    public void allowsSpaceBeforeClosingParenthesis() throws ExpressionParseException {
 
 
         String expr = "Variable1 = ('dvare(framework)' )";
@@ -72,7 +72,7 @@ public class ParenthesisTest {
 
 
     @Test
-    public void testApp3() throws ExpressionParseException {
+    public void allowsSpaceAfterOpeningParenthesis() throws ExpressionParseException {
 
 
         String expr = "Variable1 = ( 'dvare(framework)')";
@@ -84,7 +84,7 @@ public class ParenthesisTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException {
+    public void preservesSpacesAndParenthesesWithinQuotedToken() throws ExpressionParseException {
 
 
         String expr = "Variable1 = ('dvare (framework)')";
@@ -96,7 +96,7 @@ public class ParenthesisTest {
     }
 
     @Test
-    public void testApp5() throws ExpressionParseException, InterpretException {
+    public void comparesStringsContainingParenthesesAndSpaces() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();

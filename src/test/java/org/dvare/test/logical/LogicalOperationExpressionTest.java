@@ -108,7 +108,7 @@ public class LogicalOperationExpressionTest {
     }
 
     @Test
-    public void literals() throws ExpressionParseException, InterpretException {
+    public void checksTruthTablesWithLiterals() throws ExpressionParseException, InterpretException {
         List<Params> params = List.of(
                 new Params(T, AND, T, true),
                 new Params(F, AND, T, false),
@@ -130,7 +130,7 @@ public class LogicalOperationExpressionTest {
     }
 
     @Test
-    public void variables() throws ExpressionParseException, InterpretException {
+    public void checksTruthTablesWithVariables() throws ExpressionParseException, InterpretException {
         List<Params> params = List.of(
                 new Params(V1, true, AND, V2, true, true),
                 new Params(V1, true, AND, V2, false, false),
@@ -152,7 +152,7 @@ public class LogicalOperationExpressionTest {
     }
 
     @Test
-    public void literalsAndVariables() throws ExpressionParseException, InterpretException {
+    public void checksTruthTablesWithMixedOperands() throws ExpressionParseException, InterpretException {
         List<Params> params = List.of(
                 new Params(V1, true, AND, T, null, true),
                 new Params(V1, false, AND, T, null, false),
