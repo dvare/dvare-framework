@@ -15,7 +15,7 @@ public class GenericRelationalTest {
 
 
     @Test
-    public void functionLessGraterTest() throws ExpressionParseException, InterpretException {
+    public void evaluatesImplicationBetweenNumericComparisons() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration();
 

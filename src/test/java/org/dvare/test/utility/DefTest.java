@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class DefTest {
     @Test
-    public void testApp() throws ExpressionParseException, InterpretException {
+    public void usesLocalIntegerInComparison() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = " def newVariable:IntegerType "
                 + " := 4 + 5 ; " +
@@ -38,7 +38,7 @@ public class DefTest {
 
 
     @Test
-    public void testApp2() throws ExpressionParseException {
+    public void rejectsRedeclarationWithoutType() throws ExpressionParseException {
         RuleConfiguration factory = new RuleConfiguration();
 
         String exp2 = " def newVariable:IntegerType := 4 + 5 ; " +
@@ -51,11 +51,11 @@ public class DefTest {
     }
 
     @Test
-    public void testApp2P1() {
+    public void rejectsDuplicateTypedDeclaration() {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = " def newVariable:IntegerType := 4 + 5 ; " +
                 "def result:BooleanType := false ; " +
-                "def result := newVariable > 7";
+                "def result:BooleanType := newVariable > 7";
 
         Assertions.assertThrows(ExpressionParseException.class, () -> {
             factory.getParser().fromString(exp, new ContextsBinding());
@@ -63,7 +63,7 @@ public class DefTest {
     }
 
     @Test
-    public void testApp3() throws ExpressionParseException, InterpretException {
+    public void assignsScaledFirstValueThroughLocalVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -109,7 +109,7 @@ public class DefTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException, InterpretException {
+    public void multipliesParenthesizedFirstValueBeforeAssignment() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -155,7 +155,7 @@ public class DefTest {
     }
 
     @Test
-    public void testApp5() throws ExpressionParseException, InterpretException {
+    public void usesLocalBooleanAsCondition() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -202,5 +202,12 @@ public class DefTest {
         Assertions.assertTrue(result);
     }
 
-
+    @Test
+    void readsValueOfDeclaredVariableFromBoundRow() throws ExpressionParseException, InterpretException {
+        RuleConfiguration config = new RuleConfiguration();
+        Expression declaration = config.getParser().fromString("def self.amount:IntegerType", new ContextsBinding());
+        InstancesBinding instances = new InstancesBinding();
+        instances.addInstance("self", new DataRow(Map.of("amount", 42)));
+        Assertions.assertEquals(42, declaration.interpret(instances).getValue());
+    }
 }

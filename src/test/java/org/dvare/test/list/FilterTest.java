@@ -20,7 +20,7 @@ import java.util.List;
 public class FilterTest {
 
     @Test
-    public void dataSetStringToIntegerAndFilterOperation() throws ExpressionParseException, InterpretException {
+    public void excludesMatchingNumberAfterSubstringConversion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

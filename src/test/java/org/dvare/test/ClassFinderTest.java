@@ -11,7 +11,7 @@ import java.util.List;
 public class ClassFinderTest {
 
     @Test
-    public void test1() {
+    public void findsClassFinderInAnnotationsPackage() {
 
         List<?> classes = ClassFinder.find("org.dvare.annotations");
         Assertions.assertTrue(classes.contains(ClassFinder.class));
@@ -19,7 +19,7 @@ public class ClassFinderTest {
     }
 
     @Test
-    public void test2() {
+    public void rejectsUnknownPackage() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
             ClassFinder.find("com.net");
         });
@@ -28,13 +28,13 @@ public class ClassFinderTest {
 
 
     @Test
-    public void test3() {
+    public void findsDataTypesAnnotatedWithType() {
         List<?> classes = ClassFinder.findAnnotated("org.dvare.expression.datatype", Type.class);
         Assertions.assertFalse(classes.isEmpty());
     }
 
     @Test
-    public void test4() {
+    public void findsFunctionProviderInUtilityPackage() {
 
         List<?> classes = ClassFinder.find(
                 "org.dvare.util");

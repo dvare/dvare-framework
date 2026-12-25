@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class MaxTest {
     @Test
-    public void dataSetMaxTest() throws ExpressionParseException, InterpretException {
+    public void assignsMaximumOfDataRows() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         final String exp = "self.A0 := data.V1 -> maximum ()";
 
@@ -65,7 +65,7 @@ public class MaxTest {
     }
 
     @Test
-    public void arrayMaxTest() throws ExpressionParseException, InterpretException {
+    public void computesMaximumOfListLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

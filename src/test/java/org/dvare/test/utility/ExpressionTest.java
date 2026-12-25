@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 public class ExpressionTest {
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void comparesTrueWithConvertedFalse() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "true != false ->toBoolean()";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());

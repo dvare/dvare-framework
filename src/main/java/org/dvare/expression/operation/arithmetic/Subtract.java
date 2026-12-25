@@ -10,7 +10,7 @@ import org.dvare.expression.operation.OperationType;
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.SUBTRACT, dataTypes = {DataType.FloatType, DataType.IntegerType, DataType.DateType})
+@Operation(type = OperationType.SUBTRACT, dataTypes = {DataType.FloatType, DataType.DecimalType, DataType.IntegerType, DataType.DateType})
 public class Subtract extends ArithmeticOperationExpression {
     public Subtract() {
         super(OperationType.SUBTRACT);

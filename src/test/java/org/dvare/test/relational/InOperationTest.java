@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InOperationTest {
     @Test
-    public void allVariableInArrayTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void findsTypedFieldsInLiteralLists() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -53,7 +53,7 @@ public class InOperationTest {
     }
 
     @Test
-    public void allVariableNotInArrayTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void excludesTypedFieldsFromLiteralLists() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -88,7 +88,7 @@ public class InOperationTest {
 
 
     @Test
-    public void variableInVariableValueArrayTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void checksMembershipInComputedList() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -108,7 +108,7 @@ public class InOperationTest {
     }
 
     @Test
-    public void variableInArrayTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void checksStringMembershipInListContainingNull() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -124,7 +124,7 @@ public class InOperationTest {
     }
 
     @Test
-    public void variableInNullArrayTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void checksIntegerMembershipInListContainingNull() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -142,7 +142,7 @@ public class InOperationTest {
     }
 
     @Test
-    public void arrayInNotInTest() throws ExpressionParseException, InterpretException {
+    public void checksListInclusionAndExclusion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration();
 

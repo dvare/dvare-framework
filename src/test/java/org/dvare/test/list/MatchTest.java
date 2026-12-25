@@ -24,7 +24,7 @@ public class MatchTest {
     private static final Logger logger = LoggerFactory.getLogger(MapTest.class);
 
     @Test
-    public void matchInsideAndExistTest() throws ExpressionParseException, InterpretException {
+    public void checksStringMembershipWithMatch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -75,7 +75,7 @@ public class MatchTest {
 
 
     @Test
-    public void matchParamErrorTest() {
+    public void rejectsMatchWithoutComparisonList() {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -89,7 +89,7 @@ public class MatchTest {
     }
 
     @Test
-    public void insideCombParamErrorTest() {
+    public void rejectsInsideCombWithoutComparisonList() {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -104,7 +104,7 @@ public class MatchTest {
     }
 
     @Test
-    public void combExistsParamErrorTest() {
+    public void rejectsCombExistsWithoutComparisonList() {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -119,7 +119,7 @@ public class MatchTest {
     }
 
     @Test
-    public void insideExistsCombParamErrorTest() {
+    public void rejectsInsideExistsCombWithoutComparisonList() {
         RuleConfiguration factory = new RuleConfiguration();
 
         ContextsBinding contexts = new ContextsBinding();
@@ -131,7 +131,7 @@ public class MatchTest {
     }
 
     @Test
-    public void insideCombAndcombExistsTest() throws ExpressionParseException, InterpretException {
+    public void comparesIntegerCombinations() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
         ContextsBinding contexts = new ContextsBinding();
@@ -173,7 +173,7 @@ public class MatchTest {
 
 
     @Test
-    public void insideExistsCombTest() throws ExpressionParseException, InterpretException {
+    public void comparesFloatCombinations() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
         ContextsBinding contexts = new ContextsBinding();
@@ -215,7 +215,7 @@ public class MatchTest {
     }
 
     @Test
-    public void insideExistsCombArrayTest() throws ExpressionParseException, InterpretException {
+    public void comparesDateCombinations() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
 
         ContextsBinding contexts = new ContextsBinding();

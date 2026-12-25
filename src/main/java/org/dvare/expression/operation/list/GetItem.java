@@ -99,17 +99,10 @@ public class GetItem extends AggregationOperationExpression {
 
     private LiteralExpression<?> buildItem(List<?> values, IntegerLiteral integerLiteral, Class<?> dataTypeExpress) throws InterpretException {
         Integer index = integerLiteral.getValue();
-        if (index != null && values != null) {
-            index--; // start index from 1
-            if (index < values.size()) {
-
-                Object value = values.get(index);
-                return LiteralType.getLiteralExpression(value, dataTypeExpress);
-
-
-            }
+        if (index == null || values == null || index < 1 || index > values.size()) {
+            return new NullLiteral<>();
         }
-        return new NullLiteral<>();
+        return LiteralType.getLiteralExpression(values.get(index - 1), dataTypeExpress);
     }
 
     @Override

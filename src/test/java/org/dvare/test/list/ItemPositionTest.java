@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class ItemPositionTest {
 
     @Test
-    public void dataSetItemPositionTest() throws ExpressionParseException, InterpretException {
+    public void locatesStringInRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -63,7 +63,7 @@ public class ItemPositionTest {
     }
 
     @Test
-    public void dataSetArithmeticItemPositionTest() throws ExpressionParseException, InterpretException {
+    public void locatesComputedNumberInRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -105,7 +105,7 @@ public class ItemPositionTest {
     }
 
     @Test
-    public void dataSetPredefineOperationItemPositionTest() throws ExpressionParseException, InterpretException {
+    public void locatesItemMatchingContainsPredicate() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

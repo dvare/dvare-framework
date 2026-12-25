@@ -26,7 +26,7 @@ import java.util.Map;
 public class ConditionChainTest {
 
     @Test
-    public void dataSetHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsNumberInCollectedValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -59,7 +59,7 @@ public class ConditionChainTest {
     }
 
     @Test
-    public void dataSetIfElsedHasItemTest() throws ExpressionParseException, InterpretException {
+    public void assignsSumWhenCollectedValuesContainNumber() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -105,7 +105,7 @@ public class ConditionChainTest {
     }
 
     @Test
-    public void dataSetGetItemTest() throws ExpressionParseException, InterpretException {
+    public void getsLastValueUsingCollectionSize() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -153,7 +153,7 @@ public class ConditionChainTest {
     }
 
     @Test
-    public void dataSetGetLastItemTest() throws ExpressionParseException, InterpretException {
+    public void getsPenultimateValueUsingSizeMinusOne() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -200,7 +200,7 @@ public class ConditionChainTest {
     }
 
     @Test
-    public void dataSetConditionalHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsValueByConvertedSubstring() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -241,7 +241,7 @@ public class ConditionChainTest {
     }
 
     @Test
-    public void dataSetConditionalGetItemTest() throws ExpressionParseException, InterpretException {
+    public void returnsItemMatchingConvertedSubstring() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

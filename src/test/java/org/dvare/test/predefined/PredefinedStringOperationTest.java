@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 public class PredefinedStringOperationTest {
 
     @Test
-    public void prependAppendContainTest() throws ExpressionParseException, InterpretException {
+    public void checksContainsAfterPrependingAndAppending() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -38,7 +38,7 @@ public class PredefinedStringOperationTest {
 
 
     @Test
-    public void prependTestWhenValueIsNull() throws ExpressionParseException, InterpretException {
+    public void preservesNullWhenPrepending() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -57,7 +57,7 @@ public class PredefinedStringOperationTest {
     }
 
     @Test
-    public void subStringTest() throws ExpressionParseException, InterpretException {
+    public void excludesMultipleSubstringRanges() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -88,7 +88,7 @@ public class PredefinedStringOperationTest {
     }
 
     @Test
-    public void trimStringTest() throws ExpressionParseException, InterpretException {
+    public void trimsSurroundingWhitespace() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -107,7 +107,7 @@ public class PredefinedStringOperationTest {
     }
 
     @Test
-    public void trimStringTestWhenValueIsNull() throws ExpressionParseException, InterpretException {
+    public void trimmedNullDoesNotEqualNonEmptyString() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();

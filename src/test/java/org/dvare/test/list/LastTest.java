@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LastTest {
     @Test
-    public void dataSetLastTest() throws ExpressionParseException, InterpretException {
+    public void assignsLastRowValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -73,7 +73,7 @@ public class LastTest {
     }
 
     @Test
-    public void dataSetValuesLastTest() throws ExpressionParseException, InterpretException {
+    public void assignsLastCollectedValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class BetweenOperationTest {
     @Test
-    public void betweenIntegerFloatDateTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void checksRangesForIntegersFloatsAndDates() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

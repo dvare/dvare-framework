@@ -23,7 +23,7 @@ import java.util.Map;
 
 public class FirstTest {
     @Test
-    public void dataSetFirstTest() throws ExpressionParseException, InterpretException {
+    public void assignsFirstRowValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -75,7 +75,7 @@ public class FirstTest {
     }
 
     @Test
-    public void dataSetValuesFirstTest() throws ExpressionParseException, InterpretException {
+    public void assignsFirstCollectedValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -127,7 +127,7 @@ public class FirstTest {
     }
 
     @Test
-    public void arrayFirstTest() throws ExpressionParseException, InterpretException {
+    public void returnsFirstItemOfListLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -144,7 +144,7 @@ public class FirstTest {
     }
 
     @Test
-    public void literalFirstTest() throws ExpressionParseException, InterpretException {
+    public void returnsScalarUnchanged() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

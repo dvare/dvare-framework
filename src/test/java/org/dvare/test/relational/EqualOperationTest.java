@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class EqualOperationTest {
 
     @Test
-    public void equalTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void comparesTypedFieldsForEquality() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -63,7 +63,7 @@ public class EqualOperationTest {
     }
 
     @Test
-    public void notEqualTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void comparesTypedFieldsForInequality() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -96,7 +96,7 @@ public class EqualOperationTest {
     }
 
     @Test
-    public void equalTestForStringLiteral() throws ExpressionParseException, InterpretException {
+    public void comparesFieldWithNumericString() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration();
 
@@ -114,7 +114,7 @@ public class EqualOperationTest {
     }
 
     @Test
-    public void equalTestForToString() throws ExpressionParseException, InterpretException {
+    public void comparesFieldsAfterStringConversion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration();
 
@@ -132,7 +132,7 @@ public class EqualOperationTest {
     }
 
     @Test
-    public void nustedVariableEqualTest() throws ExpressionParseException, InterpretException {
+    public void comparesNestedFieldAfterStringConversion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -162,7 +162,7 @@ public class EqualOperationTest {
 
 
     @Test
-    public void arrayEqualNotEqualTest() throws ExpressionParseException, InterpretException {
+    public void comparesListsByElementValues() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration configuration = new RuleConfiguration();
 

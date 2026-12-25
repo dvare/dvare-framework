@@ -57,6 +57,9 @@ public class VariableType {
                 variableExpression = new ListVariable(name, BooleanType.class);
                 break;
             }
+            case DecimalType:
+                variableExpression = new DecimalVariable(name);
+                break;
             case FloatType: {
                 variableExpression = new FloatVariable(name);
                 break;
@@ -168,6 +171,12 @@ public class VariableType {
                     setBooleanValue(variable, value);
                     break;
                 }
+                case DecimalType:
+                    if (!(value instanceof java.math.BigDecimal)) {
+                        throw new IllegalPropertyValueException("Expected BigDecimal for " + variable.getName());
+                    }
+                    ((DecimalVariable) variable).setValue((java.math.BigDecimal) value);
+                    break;
                 case FloatType: {
                     setFloatValue(variable, value);
                     break;

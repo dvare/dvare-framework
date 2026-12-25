@@ -64,4 +64,32 @@ class NumericAggregationTest {
         assertEquals(List.of(), evaluate("Variable2 -> filter(false)", 1, 2));
         assertEquals(List.of(1, 2), evaluate("Variable2 -> filter(true)", 1, 2));
     }
+
+    @Test
+    void returnsNullForIndexPastLastItem() throws Exception {
+        assertNull(evaluate("Variable2 -> getItem(3)", 10, 20));
+        assertNull(evaluate("Variable2 -> getItem(1)"));
+    }
+
+    @Test
+    void returnsNullForNonPositiveOneBasedIndex() throws Exception {
+        assertNull(evaluate("Variable2 -> getItem(0)", 10, 20));
+        assertNull(evaluate("Variable2 -> getItem(-1)", 10, 20));
+    }
+
+    @Test
+    void reportsMissingItemWithoutMatchingAnotherValue() throws Exception {
+        assertEquals(false, evaluate("Variable2 -> hasItem(30)", 10, 20));
+        assertEquals(0, evaluate("Variable2 -> itemPosition(30)", 10, 20));
+    }
+
+    @Test
+    void returnsFirstPositionOfRepeatedItem() throws Exception {
+        assertEquals(2, evaluate("Variable2 -> itemPosition(20)", 10, 20, 20));
+    }
+
+    @Test
+    void sumsNegativeAndPositiveFloats() throws Exception {
+        assertEquals(-2f, evaluate("Variable3 -> sum()", -5, 1, 2));
+    }
 }

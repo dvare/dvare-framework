@@ -23,7 +23,7 @@ public class MapTest {
 
 
     @Test
-    public void stringSubStringValuesToIntegerMapHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsDigitAfterMappingCollectedSubstrings() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -64,7 +64,7 @@ public class MapTest {
     }
 
     @Test
-    public void stringValuesToIntegerMapHasItemTest() throws ExpressionParseException, InterpretException {
+    public void findsDigitAfterMappingSubstringsDirectly() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -109,7 +109,7 @@ public class MapTest {
 
 
     @Test
-    public void stringValuesToIntegerMapTest() throws ExpressionParseException, InterpretException {
+    public void mapsCollectedSubstringsInExplicitContext() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

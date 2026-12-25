@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ public class BaseExpressionVisitorTest {
     private final BaseExpressionVisitor v = new BaseExpressionVisitor();
 
     @Test
-    public void visitFunctionExpression() {
+    public void copiesFunctionExpression() {
         FunctionExpression o = new FunctionExpression("Func1", null);
         o.addParameter(new NamedExpression("S1"));
         o.addParameter(new NamedExpression("I1"));
@@ -51,7 +52,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitNamedExpression() {
+    public void copiesNamedExpression() {
         NamedExpression o = new NamedExpression("name");
         Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
@@ -75,7 +76,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitBooleanExpression() {
+    public void copiesBooleanExpression() {
         visitBooleanExpression(true);
         visitBooleanExpression(false);
     }
@@ -95,107 +96,107 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitBooleanListType() {
+    public void copiesBooleanListType() {
         visitDataTypeExpression(BooleanListType.class);
     }
 
     @Test
-    public void visitBooleanType() {
+    public void copiesBooleanType() {
         visitDataTypeExpression(BooleanType.class);
     }
 
     @Test
-    public void visitDateListType() {
+    public void copiesDateListType() {
         visitDataTypeExpression(DateListType.class);
     }
 
     @Test
-    public void visitDateTimeListType() {
+    public void copiesDateTimeListType() {
         visitDataTypeExpression(DateTimeListType.class);
     }
 
     @Test
-    public void visitListType() {
+    public void copiesListType() {
         visitDataTypeExpression(ListType.class);
     }
 
     @Test
-    public void visitDateTimeType() {
+    public void copiesDateTimeType() {
         visitDataTypeExpression(DateTimeType.class);
     }
 
     @Test
-    public void visitDateType() {
+    public void copiesDateType() {
         visitDataTypeExpression(DateType.class);
     }
 
     @Test
-    public void visitFloatListType() {
+    public void copiesFloatListType() {
         visitDataTypeExpression(FloatListType.class);
     }
 
     @Test
-    public void visitFloatType() {
+    public void copiesFloatType() {
         visitDataTypeExpression(FloatType.class);
     }
 
     @Test
-    public void visitIntegerListType() {
+    public void copiesIntegerListType() {
         visitDataTypeExpression(IntegerListType.class);
     }
 
     @Test
-    public void visitIntegerType() {
+    public void copiesIntegerType() {
         visitDataTypeExpression(IntegerType.class);
     }
 
     @Test
-    public void visitNullType() {
+    public void copiesNullType() {
         visitDataTypeExpression(NullType.class);
     }
 
     @Test
-    public void visitPairListType() {
+    public void copiesPairListType() {
         visitDataTypeExpression(PairListType.class);
     }
 
     @Test
-    public void visitPairType() {
+    public void copiesPairType() {
         visitDataTypeExpression(PairType.class);
     }
 
     @Test
-    public void visitRegexType() {
+    public void copiesRegexType() {
         visitDataTypeExpression(RegexType.class);
     }
 
     @Test
-    public void visitSimpleDateListType() {
+    public void copiesSimpleDateListType() {
         visitDataTypeExpression(SimpleDateListType.class);
     }
 
     @Test
-    public void visitSimpleDateType() {
+    public void copiesSimpleDateType() {
         visitDataTypeExpression(SimpleDateType.class);
     }
 
     @Test
-    public void visitStringListType() {
+    public void copiesStringListType() {
         visitDataTypeExpression(StringListType.class);
     }
 
     @Test
-    public void visitStringType() {
+    public void copiesStringType() {
         visitDataTypeExpression(StringType.class);
     }
 
     @Test
-    public void visitTripleListType() {
+    public void copiesTripleListType() {
         visitDataTypeExpression(TripleListType.class);
     }
 
     @Test
-    public void visitTripleType() {
+    public void copiesTripleType() {
         visitDataTypeExpression(TripleType.class);
     }
 
@@ -214,33 +215,33 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitBooleanLiteral() {
+    public void copiesBooleanLiteral() {
         visitLiteralExpression(new BooleanLiteral(true));
         visitLiteralExpression(new BooleanLiteral(false));
     }
 
     @Test
-    public void visitDateLiteral() {
+    public void copiesDateLiteral() {
         visitLiteralExpression(new DateLiteral(LocalDate.now()));
     }
 
     @Test
-    public void visitDateTimeLiteral() {
+    public void copiesDateTimeLiteral() {
         visitLiteralExpression(new DateTimeLiteral(LocalDateTime.now()));
     }
 
     @Test
-    public void visitFloatLiteral() {
+    public void copiesFloatLiteral() {
         visitLiteralExpression(new FloatLiteral(13.8F));
     }
 
     @Test
-    public void visitIntegerLiteral() {
+    public void copiesIntegerLiteral() {
         visitLiteralExpression(new IntegerLiteral(43));
     }
 
     @Test
-    public void visitListLiteral() {
+    public void copiesListLiteral() {
         List<Integer> l = List.of(0, 1, 2, 3);
         ListLiteral o = new ListLiteral(l, IntegerType.class);
         ListLiteral n = visitLiteralExpression(o);
@@ -249,12 +250,12 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitNullLiteral() {
+    public void copiesNullLiteral() {
         visitLiteralExpression(new NullLiteral<>());
     }
 
     @Test
-    public void visitPairLiteral() {
+    public void copiesPairLiteral() {
         Pair.PairImpl<String, String> o = new Pair.PairImpl<>("A", "B");
         PairLiteral n = visitLiteralExpression(new PairLiteral(o));
         Assertions.assertEquals(o.left, n.getValue().getLeft());
@@ -262,22 +263,22 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitRegexLiteral() {
+    public void copiesRegexLiteral() {
         visitLiteralExpression(new RegexLiteral("\\s+"));
     }
 
     @Test
-    public void visitSimpleDateLiteral() {
+    public void copiesSimpleDateLiteral() {
         visitLiteralExpression(new SimpleDateLiteral(new Date()));
     }
 
     @Test
-    public void visitStringLiteral() {
+    public void copiesStringLiteral() {
         visitLiteralExpression(new StringLiteral("abcdefg"));
     }
 
     @Test
-    public void visitTripleLiteral() {
+    public void copiesTripleLiteral() {
         Triple.TripleImpl<String, String, String> o = new Triple.TripleImpl<>("A", "B", "C");
         TripleLiteral n = visitLiteralExpression(new TripleLiteral(o));
         Assertions.assertEquals(o.left, n.getValue().getLeft());
@@ -302,33 +303,33 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitBooleanVariable() {
+    public void copiesBooleanVariable() {
         visitVariableExpression(new BooleanVariable("b1", true));
         visitVariableExpression(new BooleanVariable("b1", false));
     }
 
     @Test
-    public void visitDateTimeVariable() {
+    public void copiesDateTimeVariable() {
         visitVariableExpression(new DateTimeVariable("dt", LocalDateTime.now()));
     }
 
     @Test
-    public void visitDateVariable() {
+    public void copiesDateVariable() {
         visitVariableExpression(new DateVariable("d", LocalDate.now()));
     }
 
     @Test
-    public void visitFloatVariable() {
+    public void copiesFloatVariable() {
         visitVariableExpression(new FloatVariable("f", 0.123F));
     }
 
     @Test
-    public void visitIntegerVariable() {
+    public void copiesIntegerVariable() {
         visitVariableExpression(new IntegerVariable("i", 8213));
     }
 
     @Test
-    public void visitListVariable() {
+    public void copiesListVariable() {
         List<Integer> l = List.of(0, 1, 2, 3);
         ListVariable o = new ListVariable("l", IntegerType.class);
         o.setValue(l);
@@ -341,7 +342,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitPairVariable() {
+    public void copiesPairVariable() {
         Pair<String, String> p = new Pair.PairImpl<>("A", "B");
         PairVariable o = new PairVariable("o");
         o.setValue(p);
@@ -351,22 +352,22 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitRegexVariable() {
+    public void copiesRegexVariable() {
         visitVariableExpression(new RegexVariable("r", "\\s+"));
     }
 
     @Test
-    public void visitSimpleDateVariable() {
+    public void copiesSimpleDateVariable() {
         visitVariableExpression(new SimpleDateVariable("sd", new Date()));
     }
 
     @Test
-    public void visitStringVariable() {
+    public void copiesStringVariable() {
         visitVariableExpression(new StringVariable("s", "value"));
     }
 
     @Test
-    public void visitTripleVariable() {
+    public void copiesTripleVariable() {
         Triple<String, String, String> t = new Triple.TripleImpl<>("A", "B", "C");
         TripleVariable o = new TripleVariable("t");
         o.setValue(t);
@@ -378,7 +379,7 @@ public class BaseExpressionVisitorTest {
 
 
     @Test
-    public void visitAssignOperationExpression() {
+    public void copiesAssignOperationExpression() {
         StringVariable ol = new StringVariable("s");
         StringLiteral or = new StringLiteral("value");
         AssignOperationExpression o = new AssignOperationExpression();
@@ -408,7 +409,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitCompositeOperationExpression() {
+    public void copiesCompositeOperationExpression() {
         List<Expression> ol = List.of(new StringLiteral("A"), new StringLiteral("B"), new StringLiteral("C"));
         CompositeOperationExpression o = new CompositeOperationExpression(ol);
 
@@ -460,13 +461,13 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitIterationOperationExpression() {
+    public void copiesIterationOperationExpression() {
         IterationOperationExpression o = new IterationOperationExpression(OperationType.FORALL);
         visitIterationOperationExpression(o);
     }
 
     @Test
-    public void visitListLiteralOperationENDExpression() {
+    public void copiesListLiteralOperationEndExpression() {
         ListLiteralOperationENDExpression o = new ListLiteralOperationENDExpression();
         Expression e = o.accept(v);
         Assertions.assertNotEquals(o, e);
@@ -474,7 +475,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitListLiteralOperationExpression() {
+    public void copiesListLiteralOperationExpression() {
         ListLiteralOperationExpression o = new ListLiteralOperationExpression();
         List<Expression> ol = List.of(new StringLiteral("A"), new StringLiteral("B"), new StringLiteral("C"));
         o.setRightListOperand(ol);
@@ -571,32 +572,32 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitMaximum() {
+    public void copiesMaximum() {
         visitAggregationOperationExpression(Maximum.class, 0);
     }
 
     @Test
-    public void visitMean() {
+    public void copiesMean() {
         visitAggregationOperationExpression(Mean.class, 0);
     }
 
     @Test
-    public void visitMedian() {
+    public void copiesMedian() {
         visitAggregationOperationExpression(Median.class, 0);
     }
 
     @Test
-    public void visitMinimum() {
+    public void copiesMinimum() {
         visitAggregationOperationExpression(Minimum.class, 0);
     }
 
     @Test
-    public void visitMode() {
+    public void copiesMode() {
         visitAggregationOperationExpression(Mode.class, 0);
     }
 
     @Test
-    public void visitSum() {
+    public void copiesSum() {
         visitAggregationOperationExpression(Sum.class, 0);
     }
 
@@ -634,37 +635,37 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitAdd() {
+    public void copiesAdd() {
         visitArithmeticOperationExpression(Add.class);
     }
 
     @Test
-    public void visitDivide() {
+    public void copiesDivide() {
         visitArithmeticOperationExpression(Divide.class);
     }
 
     @Test
-    public void visitMax() {
+    public void copiesMax() {
         visitArithmeticOperationExpression(Max.class);
     }
 
     @Test
-    public void visitMin() {
+    public void copiesMin() {
         visitArithmeticOperationExpression(Min.class);
     }
 
     @Test
-    public void visitMultiply() {
+    public void copiesMultiply() {
         visitArithmeticOperationExpression(Multiply.class);
     }
 
     @Test
-    public void visitPower() {
+    public void copiesPower() {
         visitArithmeticOperationExpression(Power.class);
     }
 
     @Test
-    public void visitSubtract() {
+    public void copiesSubtract() {
         visitArithmeticOperationExpression(Subtract.class);
     }
 
@@ -697,27 +698,27 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitELSE() {
+    public void copiesElse() {
         visitConditionOperationExpression(ELSE.class);
     }
 
     @Test
-    public void visitENDIF() {
+    public void copiesEndIf() {
         visitConditionOperationExpression(ENDIF.class);
     }
 
     @Test
-    public void visitIF() {
+    public void copiesIf() {
         visitConditionOperationExpression(IF.class);
     }
 
     @Test
-    public void visitTernaryOperation() {
+    public void copiesTernaryOperation() {
         visitConditionOperationExpression(TernaryOperation.class);
     }
 
     @Test
-    public void visitTHEN() {
+    public void copiesThen() {
         visitConditionOperationExpression(THEN.class);
     }
 
@@ -850,102 +851,102 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitCombinationExists() {
+    public void copiesCombinationExists() {
         visitMatchClass(CombinationExists.class);
     }
 
     @Test
-    public void visitFilterOperation() {
+    public void copiesFilterOperation() {
         visitListOperationExpression(FilterOperation.class);
     }
 
     @Test
-    public void visitFirst() {
+    public void copiesFirst() {
         visitAggregationOperationExpression(First.class, 0);
     }
 
     @Test
-    public void visitGetItem() {
+    public void copiesGetItem() {
         visitAggregationOperationExpression(GetItem.class, 1);
     }
 
     @Test
-    public void visitHasItem() {
+    public void copiesHasItem() {
         visitAggregationOperationExpression(HasItem.class, 1);
     }
 
     @Test
-    public void visitInsideCombination() {
+    public void copiesInsideCombination() {
         visitMatchClass(InsideCombination.class);
     }
 
     @Test
-    public void visitInsideExistsCombination() {
+    public void copiesInsideExistsCombination() {
         visitMatchClass(InsideExistsCombination.class);
     }
 
     @Test
-    public void visitIsEmpty() {
+    public void copiesIsEmpty() {
         visitAggregationOperationExpression(IsEmpty.class, 0);
     }
 
     @Test
-    public void visitItemPosition() {
+    public void copiesItemPosition() {
         visitAggregationOperationExpression(ItemPosition.class, 0);
     }
 
     @Test
-    public void visitKeysOperation() {
+    public void copiesKeysOperation() {
         visitListOperationExpression(KeysOperation.class);
     }
 
     @Test
-    public void visitLast() {
+    public void copiesLast() {
         visitAggregationOperationExpression(Last.class, 0);
     }
 
     @Test
-    public void visitMapOperation() {
+    public void copiesMapOperation() {
         visitListOperationExpression(MapOperation.class);
     }
 
     @Test
-    public void visitMatch() {
+    public void copiesMatch() {
         visitMatchClass(Match.class);
     }
 
     @Test
-    public void visitMiddlesOperation() {
+    public void copiesMiddlesOperation() {
         visitListOperationExpression(MiddlesOperation.class);
     }
 
     @Test
-    public void visitNotEmpty() {
+    public void copiesNotEmpty() {
         visitAggregationOperationExpression(NotEmpty.class, 0);
     }
 
     @Test
-    public void visitPairOperation() {
+    public void copiesPairOperation() {
         visitAggregationOperationExpression(PairOperation.class, 2);
     }
 
     @Test
-    public void visitSizeOperation() {
+    public void copiesSizeOperation() {
         visitAggregationOperationExpression(SizeOperation.class, 0);
     }
 
     @Test
-    public void visitSortOperation() {
+    public void copiesSortOperation() {
         visitListOperationExpression(SortOperation.class);
     }
 
     @Test
-    public void visitTripleOperation() {
+    public void copiesTripleOperation() {
         visitAggregationOperationExpression(TripleOperation.class, 3);
     }
 
     @Test
-    public void visitValuesOperation() {
+    public void copiesValuesOperation() {
         visitListOperationExpression(ValuesOperation.class);
     }
 
@@ -989,22 +990,22 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitAnd() {
+    public void copiesAnd() {
         visitLogicalOperationExpression(And.class);
     }
 
     @Test
-    public void visitImplies() {
+    public void copiesImplies() {
         visitLogicalOperationExpression(Implies.class);
     }
 
     @Test
-    public void visitNot() {
+    public void copiesNot() {
         visitLogicalOperationExpression(Not.class, true);
     }
 
     @Test
-    public void visitOR() {
+    public void copiesOr() {
         visitLogicalOperationExpression(OR.class);
     }
 
@@ -1069,147 +1070,147 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitAddDays() {
+    public void copiesAddDays() {
         visitChainOperationExpression(AddDays.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitAddMonths() {
+    public void copiesAddMonths() {
         visitChainOperationExpression(AddMonths.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitAddYears() {
+    public void copiesAddYears() {
         visitChainOperationExpression(AddYears.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitAppend() {
+    public void copiesAppend() {
         visitChainOperationExpression(Append.class, StringVariable.class, StringVariable.class, 1);
     }
 
     @Test
-    public void visitContains() {
+    public void copiesContains() {
         visitChainOperationExpression(Contains.class, StringVariable.class, StringVariable.class, 1);
     }
 
     @Test
-    public void visitEndsWith() {
+    public void copiesEndsWith() {
         visitChainOperationExpression(EndsWith.class, StringVariable.class, StringVariable.class, 1);
     }
 
     @Test
-    public void visitGetYear() {
+    public void copiesGetYear() {
         visitChainOperationExpression(GetYear.class, DateTimeVariable.class, null, 0);
     }
 
     @Test
-    public void visitLength() {
+    public void copiesLength() {
         visitChainOperationExpression(Length.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitPrepend() {
+    public void copiesPrepend() {
         visitChainOperationExpression(Prepend.class, StringVariable.class, StringVariable.class, 1);
     }
 
     @Test
-    public void visitSetDay() {
+    public void copiesSetDay() {
         visitChainOperationExpression(SetDay.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitSetMonth() {
+    public void copiesSetMonth() {
         visitChainOperationExpression(SetMonth.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitSetYear() {
+    public void copiesSetYear() {
         visitChainOperationExpression(SetYear.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitStartsWith() {
+    public void copiesStartsWith() {
         visitChainOperationExpression(StartsWith.class, StringVariable.class, StringVariable.class, 1);
     }
 
     @Test
-    public void visitSubDays() {
+    public void copiesSubDays() {
         visitChainOperationExpression(SubDays.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitSubMonths() {
+    public void copiesSubMonths() {
         visitChainOperationExpression(SubMonths.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitSubYears() {
+    public void copiesSubYears() {
         visitChainOperationExpression(SubYears.class, DateTimeVariable.class, DateTimeVariable.class, 1);
     }
 
     @Test
-    public void visitSubstring() {
+    public void copiesSubstring() {
         visitChainOperationExpression(Substring.class, StringVariable.class, IntegerVariable.class, 2);
     }
 
     @Test
-    public void visitToBoolean() {
+    public void copiesToBoolean() {
         visitChainOperationExpression(ToBoolean.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitToDate() {
+    public void copiesToDate() {
         visitChainOperationExpression(ToDate.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitToInteger() {
+    public void copiesToInteger() {
         visitChainOperationExpression(ToInteger.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitToKey() {
+    public void copiesToKey() {
         visitChainOperationExpression(ToKey.class, PairVariable.class, null, 0);
     }
 
     @Test
-    public void visitToLeft() {
+    public void copiesToLeft() {
         visitChainOperationExpression(ToLeft.class, TripleVariable.class, null, 0);
     }
 
     @Test
-    public void visitToMiddle() {
+    public void copiesToMiddle() {
         visitChainOperationExpression(ToMiddle.class, TripleVariable.class, null, 0);
     }
 
     @Test
-    public void visitToPair() {
+    public void copiesToPair() {
         visitChainOperationExpression(ToPair.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitToRight() {
+    public void copiesToRight() {
         visitChainOperationExpression(ToRight.class, TripleVariable.class, null,0);
     }
 
     @Test
-    public void visitToString() {
+    public void copiesToString() {
         visitChainOperationExpression(ToString.class, DateTimeVariable.class, null, 0);
     }
 
     @Test
-    public void visitToTriple() {
+    public void copiesToTriple() {
         visitChainOperationExpression(ToTriple.class, StringVariable.class, null, 0);
     }
 
     @Test
-    public void visitToValue() {
+    public void copiesToValue() {
         visitChainOperationExpression(ToValue.class, PairVariable.class, null, 0);
     }
 
     @Test
-    public void visitTrim() {
+    public void copiesTrim() {
         visitChainOperationExpression(Trim.class, StringVariable.class, null,0);
     }
 
@@ -1275,47 +1276,47 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitBetween() {
+    public void copiesBetween() {
         visitListRelationalOperationExpression(Between.class);
     }
 
     @Test
-    public void visitEquals() {
+    public void copiesEquals() {
         visitPairRelationalOperationExpression(Equals.class);
     }
 
     @Test
-    public void visitGreaterEqual() {
+    public void copiesGreaterEqual() {
         visitPairRelationalOperationExpression(GreaterEqual.class);
     }
 
     @Test
-    public void visitGreaterThan() {
+    public void copiesGreaterThan() {
         visitPairRelationalOperationExpression(GreaterThan.class);
     }
 
     @Test
-    public void visitIn() {
+    public void copiesIn() {
         visitListRelationalOperationExpression(In.class);
     }
 
     @Test
-    public void visitLessEqual() {
+    public void copiesLessEqual() {
         visitPairRelationalOperationExpression(LessEqual.class);
     }
 
     @Test
-    public void visitLessThan() {
+    public void copiesLessThan() {
         visitPairRelationalOperationExpression(LessThan.class);
     }
 
     @Test
-    public void visitNotEquals() {
+    public void copiesNotEquals() {
         visitPairRelationalOperationExpression(NotEquals.class);
     }
 
     @Test
-    public void visitNotIn() {
+    public void copiesNotIn() {
         visitListRelationalOperationExpression(NotIn.class);
     }
 
@@ -1334,12 +1335,12 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitDateOperation() {
+    public void copiesDateOperation() {
         visitOperationExpression(DateOperation.class);
     }
 
     @Test
-    public void visitDateTimeOperation() {
+    public void copiesDateTimeOperation() {
         visitOperationExpression(DateTimeOperation.class);
     }
 
@@ -1360,24 +1361,24 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitDefOperation() {
+    public void copiesDefOperation() {
         DefOperation o = new DefOperation();
         DefOperation n = visitDefLetOperation(o);
         Assertions.assertEquals(o.toString(), n.toString());
     }
 
     @Test
-    public void visitEndForAll() {
+    public void copiesEndForAll() {
         visitIterationOperationExpression(new EndForAll());
     }
 
     @Test
-    public void visitEndForEach() {
+    public void copiesEndForEach() {
         visitIterationOperationExpression(new EndForEach());
     }
 
     @Test
-    public void visitExpressionSeparator() {
+    public void copiesExpressionSeparator() {
         BooleanVariable ol = new BooleanVariable("B", true);
         StringVariable or = new StringVariable("S", "val");
         ExpressionSeparator o = new ExpressionSeparator();
@@ -1406,12 +1407,12 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitForAll() {
+    public void copiesForAll() {
         visitIterationOperationExpression(new ForAll());
     }
 
     @Test
-    public void visitForEach() {
+    public void copiesForEach() {
         visitIterationOperationExpression(new ForEach());
     }
 
@@ -1453,22 +1454,22 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitFunction() {
+    public void copiesFunction() {
         visitFunction(Function.class);
     }
 
     @Test
-    public void visitInvoke() {
+    public void copiesInvoke() {
         visitFunction(Invoke.class);
     }
 
     @Test
-    public void visitLeftPriority() {
+    public void copiesLeftPriority() {
         visitOperationExpression(LeftPriority.class);
     }
 
     @Test
-    public void visitLetOperation() {
+    public void copiesLetOperation() {
         LetOperation o = new LetOperation();
 
         LetOperation n = visitDefLetOperation(o);
@@ -1488,7 +1489,7 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitPrintOperation() {
+    public void copiesPrintOperation() {
         PrintOperation o = new PrintOperation();
         IntegerVariable ol = new IntegerVariable("I");
         o.setLeftOperand(ol);
@@ -1506,13 +1507,27 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void visitRightPriority() {
+    public void copiesRightPriority() {
         visitOperationExpression(RightPriority.class);
     }
 
     @Test
-    public void visitToday() {
+    public void copiesToday() {
         visitOperationExpression(Today.class);
     }
 
+    @Test
+    void copiesDecimalType() {
+        visitDataTypeExpression(DecimalType.class);
+    }
+
+    @Test
+    void copiesDecimalLiteralWithoutLosingScale() {
+        visitLiteralExpression(new DecimalLiteral(new BigDecimal("12.3400")));
+    }
+
+    @Test
+    void copiesDecimalVariable() {
+        visitVariableExpression(new DecimalVariable("amount", new BigDecimal("19.95")));
+    }
 }

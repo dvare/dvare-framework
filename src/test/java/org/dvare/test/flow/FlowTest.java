@@ -60,7 +60,7 @@ public class FlowTest {
     }
 
     @Test
-    public void ifAssignmentTest() throws ExpressionParseException, InterpretException {
+    public void appliesMultipleAssignmentsInThenBranch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -95,7 +95,7 @@ public class FlowTest {
     }
 
     @Test
-    public void ifElseAssignmentTest() throws ExpressionParseException, InterpretException {
+    public void assignsSumOrMaximumBasedOnData() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -146,7 +146,7 @@ public class FlowTest {
     }
 
     @Test
-    public void ifConditionalElseTest() throws ExpressionParseException, InterpretException {
+    public void selectsMaximumInElseIfBranch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -201,7 +201,7 @@ public class FlowTest {
 
 
     @Test
-    public void nustedIfElseTest() throws ExpressionParseException, InterpretException {
+    public void assignsMaximumInNestedIf() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -260,7 +260,7 @@ public class FlowTest {
 
 
     @Test
-    public void ifElseIFElseTest() throws ExpressionParseException, InterpretException {
+    public void assignsMinimumWhenBothConditionsFail() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -311,7 +311,7 @@ public class FlowTest {
     }
 
     @Test
-    public void localVariableIfElseTest() throws ExpressionParseException, InterpretException {
+    public void appliesSequentialAssignmentsWhenLocalFlagIsTrue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -343,7 +343,7 @@ public class FlowTest {
     }
 
     @Test
-    public void ifElseBooleanLiteralTest() throws ExpressionParseException, InterpretException {
+    public void returnsBooleanLiteralFromBranch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -387,7 +387,7 @@ public class FlowTest {
     }
 
     @Test
-    public void ifElseBooleanVariableTest() throws ExpressionParseException, InterpretException {
+    public void returnsBooleanFieldFromBranch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -435,8 +435,8 @@ public class FlowTest {
     }
 
 
-    //@Test
-    public void testApp11() throws ExpressionParseException, InterpretException {
+    @Test
+    public void checksNonEmptyInputAfterConditionalSubstringConversion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

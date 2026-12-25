@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 public class BooleanExpressionTest {
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void evaluatesBooleanLiteralAsTrue() throws ExpressionParseException, InterpretException {
         RuleConfiguration factory = new RuleConfiguration();
         String exp = "true";
         Expression expression = factory.getParser().fromString(exp, new ContextsBinding());

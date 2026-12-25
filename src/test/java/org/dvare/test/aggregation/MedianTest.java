@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class MedianTest {
     @Test
-    public void dataSetMedianTest() throws ExpressionParseException, InterpretException {
+    public void assignsMedianOfDataRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -74,7 +74,7 @@ public class MedianTest {
     }
 
     @Test
-    public void arrayMedianTest() throws ExpressionParseException, InterpretException {
+    public void computesMedianOfListLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

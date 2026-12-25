@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class MinTest {
     @Test
-    public void dataSetMinnTest() throws ExpressionParseException, InterpretException {
+    public void assignsMinimumOfDataRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -74,7 +74,7 @@ public class MinTest {
     }
 
     @Test
-    public void arrayMinTest() throws ExpressionParseException, InterpretException {
+    public void computesMinimumOfListLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

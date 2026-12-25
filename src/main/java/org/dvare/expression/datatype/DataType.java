@@ -7,7 +7,7 @@ package org.dvare.expression.datatype;
 
 public enum DataType {
 
-    IntegerType, FloatType, StringType, BooleanType, DateTimeType, SimpleDateType, DateType, PairType, TripleType, NullType, RegexType, UnknownType,
+    IntegerType, FloatType, DecimalType, StringType, BooleanType, DateTimeType, SimpleDateType, DateType, PairType, TripleType, NullType, RegexType, UnknownType,
     ListType, IntegerListType, FloatListType, StringListType, BooleanListType, DateTimeListType, DateListType,
     PairListType, TripleListType, SimpleDateListType;
 }

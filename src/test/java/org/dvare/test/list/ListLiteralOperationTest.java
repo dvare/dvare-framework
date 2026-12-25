@@ -20,7 +20,7 @@ public class ListLiteralOperationTest {
 
 
     @Test
-    public void variableLiteralArrayIsNotEmptyTest() throws ExpressionParseException, InterpretException {
+    public void resolvesVariableInsideNonEmptyList() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -42,7 +42,7 @@ public class ListLiteralOperationTest {
     }
 
     @Test
-    public void variableLiteralArrayIsEmptyTest() throws ExpressionParseException, InterpretException {
+    public void reportsListContainingVariableAsNonEmpty() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -65,7 +65,7 @@ public class ListLiteralOperationTest {
 
 
     @Test
-    public void variableLiteralArraySizeTest() throws ExpressionParseException, InterpretException {
+    public void countsExpandedListVariableItems() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

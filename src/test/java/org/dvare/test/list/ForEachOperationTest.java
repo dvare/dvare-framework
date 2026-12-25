@@ -22,7 +22,7 @@ import java.util.List;
 public class ForEachOperationTest {
 
     @Test
-    public void forEachInstancesTest() throws ExpressionParseException, InterpretException {
+    public void convertsSubstringInEveryRow() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -64,7 +64,7 @@ public class ForEachOperationTest {
 
 
     @Test
-    public void forEachValuesTest() throws ExpressionParseException, InterpretException {
+    public void convertsSubstringOfEachFieldValue() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -100,7 +100,7 @@ public class ForEachOperationTest {
     }
 
     @Test
-    public void forEachValuesCompareTest() throws ExpressionParseException, InterpretException {
+    public void convertsEachValueUsingNamedContext() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

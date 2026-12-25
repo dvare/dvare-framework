@@ -117,6 +117,9 @@ public class LiteralType {
                 }
                 break;
             }
+            case DecimalType:
+                literalExpression = new DecimalLiteral(new java.math.BigDecimal(valueString));
+                break;
             case FloatType: {
                 try {
                     if (value instanceof Float) {

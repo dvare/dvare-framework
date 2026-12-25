@@ -22,23 +22,23 @@ class BooleanParsingTest {
     }
 
     @Test
-    void groupedLiteral() throws Exception {
+    void evaluatesGroupedFalseLiteral() throws Exception {
         assertResult("true and (false)", false);
     }
 
     @Test
-    void groupedDisjunction() throws Exception {
+    void evaluatesAndWithGroupedDisjunction() throws Exception {
         assertResult("true and (false or true)", true);
         assertResult("false and (false or true)", false);
     }
 
     @Test
-    void nestedCondition() throws Exception {
+    void selectsBranchWithNestedBooleanGroups() throws Exception {
         assertResult("if true and ((false) or true) then 1 else 2 endif", 1);
     }
 
     @Test
-    void literalCondition() throws Exception {
+    void selectsBranchUsingBooleanLiteral() throws Exception {
         assertResult("if false then 1 else 2 endif", 2);
         assertResult("if true then 1 else 2 endif", 1);
     }

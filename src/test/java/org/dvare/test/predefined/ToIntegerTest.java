@@ -15,7 +15,7 @@ public class ToIntegerTest {
 
 
     @Test
-    public void testApp1() throws ExpressionParseException, InterpretException {
+    public void checksRangesOfOverlappingNumericSubstrings() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -38,7 +38,7 @@ public class ToIntegerTest {
 
 
     @Test
-    public void testApp2() throws ExpressionParseException, InterpretException {
+    public void convertsNumericStringAndNullLiterals() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -56,7 +56,7 @@ public class ToIntegerTest {
 
 
     @Test
-    public void testApp3() throws ExpressionParseException, InterpretException {
+    public void convertsTypedFieldsAndPreservesNull() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();
@@ -81,7 +81,7 @@ public class ToIntegerTest {
     }
 
     @Test
-    public void testApp4() throws ExpressionParseException, InterpretException {
+    public void convertsFieldsThroughStringToInteger() throws ExpressionParseException, InterpretException {
 
 
         RuleConfiguration factory = new RuleConfiguration();

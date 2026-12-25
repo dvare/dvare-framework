@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DateRelationalTest {
 
     @Test
-    public void dateAndTimeEqualsTest() throws ExpressionParseException, InterpretException {
+    public void comparesDatesAndTimesForEquality() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -50,7 +50,7 @@ public class DateRelationalTest {
 
 
     @Test
-    public void dateAndTimeNotEqualsTest() throws ExpressionParseException, InterpretException {
+    public void comparesDatesAndTimesForInequality() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -78,7 +78,7 @@ public class DateRelationalTest {
     }
 
     @Test
-    public void dateAndTimeLessGreaterTest() throws ExpressionParseException, InterpretException {
+    public void ordersDatesAndTimes() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -111,7 +111,7 @@ public class DateRelationalTest {
 
 
     @Test
-    public void dateAndTimeLessEqualGreaterEqualTest() throws ExpressionParseException, InterpretException {
+    public void checksInclusiveDateAndTimeBounds() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -143,7 +143,7 @@ public class DateRelationalTest {
     }
 
     @Test
-    public void dateAndTimeBetweenTest() throws ExpressionParseException, InterpretException {
+    public void checksDateAndTimeRanges() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -173,7 +173,7 @@ public class DateRelationalTest {
     }
 
     @Test
-    public void dateAndTimeInTest() throws ExpressionParseException, InterpretException {
+    public void checksDateAndTimeMembership() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -203,7 +203,7 @@ public class DateRelationalTest {
     }
 
     @Test
-    public void dateAndTimeNotInTest() throws ExpressionParseException, InterpretException {
+    public void checksDateAndTimeExclusion() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

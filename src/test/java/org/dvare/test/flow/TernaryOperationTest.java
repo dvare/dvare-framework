@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 public class TernaryOperationTest {
 
     @Test
-    public void ternaryTest() throws ExpressionParseException, InterpretException {
+    public void selectsSecondLiteralForFalseCondition() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
         Expression ruleExpression = factory.getParser().fromString("false ?(4 : 5) = 5", new ContextsBinding());
@@ -29,7 +29,7 @@ public class TernaryOperationTest {
     }
 
     @Test
-    public void ternaryRelationalTest() throws ExpressionParseException, InterpretException {
+    public void selectsFirstLiteralWhenVariableMatches() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
         Map<String, String> types = new HashMap<>();
@@ -48,7 +48,7 @@ public class TernaryOperationTest {
     }
 
     @Test
-    public void ternaryChainTest() throws ExpressionParseException, InterpretException {
+    public void convertsStringInSelectedBranch() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
         Expression ruleExpression = factory.getParser().fromString("false ?(4 : '5'->toInteger()) = 5", new ContextsBinding());
@@ -57,7 +57,7 @@ public class TernaryOperationTest {
     }
 
     @Test
-    public void booleanVariableTernaryTest() throws ExpressionParseException, InterpretException {
+    public void assignsTernaryResultFromBooleanVariable() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -88,7 +88,7 @@ public class TernaryOperationTest {
 
 
     @Test
-    public void booleanVariableAssignTernaryTest() throws ExpressionParseException, InterpretException {
+    public void assignsTernaryResultFromComparison() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

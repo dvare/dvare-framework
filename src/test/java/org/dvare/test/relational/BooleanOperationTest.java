@@ -16,7 +16,7 @@ import java.text.ParseException;
 
 public class BooleanOperationTest {
     @Test
-    public void booleanLiteralTest() throws ExpressionParseException, InterpretException, ParseException {
+    public void evaluatesTrueLiteral() throws ExpressionParseException, InterpretException, ParseException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

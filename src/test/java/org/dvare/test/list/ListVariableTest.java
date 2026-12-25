@@ -19,7 +19,7 @@ import java.util.List;
 public class ListVariableTest {
 
     @Test
-    public void listVariableNotEmptyEqualTest() throws ExpressionParseException, InterpretException {
+    public void comparesNonEmptyStringArrayWithLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -45,7 +45,7 @@ public class ListVariableTest {
     }
 
     @Test
-    public void listVariableEmptyEqualTest() throws ExpressionParseException, InterpretException {
+    public void comparesNonEmptyStringListWithLiteral() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -72,7 +72,7 @@ public class ListVariableTest {
 
 
     @Test
-    public void listVariableEmptyNotEmptyTest() throws ExpressionParseException, InterpretException {
+    public void checksEmptyAndNonEmptyPredicatesOnList() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 

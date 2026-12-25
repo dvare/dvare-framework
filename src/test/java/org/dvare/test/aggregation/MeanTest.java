@@ -20,7 +20,7 @@ import java.util.Map;
 
 public class MeanTest {
     @Test
-    public void dataSetMeanTest() throws ExpressionParseException, InterpretException {
+    public void assignsMeanOfDataRows() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
         Map<String, String> aggregationTypes = new HashMap<>();
@@ -73,7 +73,7 @@ public class MeanTest {
     }
 
     @Test
-    public void floatArrayMeanTest() throws ExpressionParseException, InterpretException {
+    public void computesMeanOfFloatList() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
@@ -87,7 +87,7 @@ public class MeanTest {
     }
 
     @Test
-    public void integerArrayMeanTest() throws ExpressionParseException, InterpretException {
+    public void computesMeanOfIntegerList() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
