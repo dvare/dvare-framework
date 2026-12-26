@@ -375,6 +375,15 @@ public class PairListTest {
         assertTrue(error.getMessage().contains("select expects a tuple list"), error::getMessage);
     }
 
+    @Test
+    void buildsCompletePairRowsWhenColumnsHaveDifferentLengths()
+            throws ExpressionParseException, InterpretException {
+        String input = "PairList([1,2,3], [4,5])";
+
+        assertEquals(List.of(1, 2), evaluateListRule(input + " -> keys()"));
+        assertEquals(List.of(4, 5), evaluateListRule(input + " -> values()"));
+    }
+
     private Object evaluateListRule(String expression) throws ExpressionParseException, InterpretException {
         RuleConfiguration rules = new RuleConfiguration();
         InstancesBinding data = new InstancesBinding();

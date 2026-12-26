@@ -7,7 +7,6 @@ import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
-import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.ListLiteral;
@@ -15,11 +14,7 @@ import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationType;
-import org.dvare.util.DataTypeMapping;
-import org.dvare.util.Pair;
-import org.dvare.util.Triple;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
@@ -61,10 +56,10 @@ public class ValuesOperation extends ListOperationExpression {
                 ListLiteral projected = TupleFieldPosition.LAST.project(values, tupleValueType);
                 values = projected.getValue();
                 dataTypeExpression = projected.getType();
-            } else if (isPairList(values)) {
-                values = extractPairValues(values);
-            } else if (isTripleList(values)) {
-                values = extractTripleValues(values);
+            } else if (isPairList(values) || isTripleList(values)) {
+                ListLiteral projected = TupleFieldPosition.LAST.projectLegacyRows(values, dataTypeExpression);
+                values = projected.getValue();
+                dataTypeExpression = projected.getType();
             }
 
             if (!rightOperand.isEmpty()) {
@@ -83,42 +78,6 @@ public class ValuesOperation extends ListOperationExpression {
 
         }
         return new NullLiteral<>();
-    }
-
-    private List<?> extractPairValues(List<?> pairList) {
-        List<Object> pairValues = new ArrayList<>();
-        if (pairList != null && !pairList.isEmpty()) {
-            dataTypeExpression = null;
-            for (Object pairObject : pairList) {
-                if (pairObject instanceof Pair) {
-                    Pair<?, ?> pair = (Pair<?, ?>) pairObject;
-                    if (dataTypeExpression == null && pair.getValue() != null) {
-                        DataType dataType = DataTypeMapping.getTypeMapping(pair.getValue().getClass());
-                        dataTypeExpression = DataTypeMapping.getDataTypeClass(dataType);
-                    }
-                    pairValues.add(pair.getValue());
-                }
-            }
-        }
-        return pairValues;
-    }
-
-    private List<?> extractTripleValues(List<?> tripleList) {
-        List<Object> pairValues = new ArrayList<>();
-        if (tripleList != null && !tripleList.isEmpty()) {
-            dataTypeExpression = null;
-            for (Object pairObject : tripleList) {
-                if (pairObject instanceof Triple) {
-                    Triple<?, ?, ?> pair = (Triple<?, ?, ?>) pairObject;
-                    if (dataTypeExpression == null && pair.getRight() != null) {
-                        DataType dataType = DataTypeMapping.getTypeMapping(pair.getRight().getClass());
-                        dataTypeExpression = DataTypeMapping.getDataTypeClass(dataType);
-                    }
-                    pairValues.add(pair.getRight());
-                }
-            }
-        }
-        return pairValues;
     }
 
     @Override

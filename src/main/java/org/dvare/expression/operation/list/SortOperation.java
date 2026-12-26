@@ -100,17 +100,15 @@ public class SortOperation extends ListOperationExpression {
             List<Object> keys = new ArrayList<>();
             if (value instanceof org.dvare.util.Tuple tuple) {
                 if (rightOperand.isEmpty()) {
-                    keys.add(tuple.fields().values().iterator().next());
+                    keys.add(TupleFieldPosition.FIRST.readField(tuple));
                 } else {
                     InstancesBinding row = TupleSchema.rowData(tuple);
                     for (Expression criterion : rightOperand) {
                         keys.add(criterion.interpret(row).getValue());
                     }
                 }
-            } else if (value instanceof Pair<?, ?> pair) {
-                keys.add(pair.getLeft());
-            } else if (value instanceof org.dvare.util.Triple<?, ?, ?> triple) {
-                keys.add(triple.getLeft());
+            } else if (value instanceof Pair<?, ?> || value instanceof org.dvare.util.Triple<?, ?, ?>) {
+                keys.add(TupleFieldPosition.FIRST.readField(value));
             } else {
                 keys.add(value);
             }

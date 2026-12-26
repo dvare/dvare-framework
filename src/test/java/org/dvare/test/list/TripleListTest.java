@@ -397,6 +397,16 @@ public class TripleListTest {
         assertTrue(error.getMessage().contains("select expects a tuple list"), error::getMessage);
     }
 
+    @Test
+    void buildsCompleteTripleRowsWhenColumnsHaveDifferentLengths()
+            throws ExpressionParseException, InterpretException {
+        String input = "TripleList([1,2,3], [10,20], [4,5,6])";
+
+        assertEquals(List.of(1, 2), evaluateListRule(input + " -> keys()"));
+        assertEquals(List.of(4, 5), evaluateListRule(input + " -> values()"));
+        assertEquals(List.of(10, 20), evaluateListRule(input + " -> middles()"));
+    }
+
     private Object evaluateListRule(String expression) throws ExpressionParseException, InterpretException {
         RuleConfiguration rules = new RuleConfiguration();
         InstancesBinding data = new InstancesBinding();
