@@ -41,6 +41,30 @@ class TupleWorkflowTest {
     }
 
     @Test
+    void collectsFirstTupleFieldInCurrentRowOrder() throws Exception {
+        String sorted = "TupleList(id, name, salary) -> sort(salary DESC)";
+        assertEquals(List.of(3, 1, 4, 2), run(sorted + " -> keys()", employees));
+        assertEquals(List.of("Ahmed", "Hammad", "Sarah", "Ali"),
+                run(sorted + " -> select(name, id) -> keys()", employees));
+        assertEquals(List.of(), run(sorted + " -> keys()", List.of()));
+        assertEquals(10, run("def tmp.rows:TupleListType := " + sorted + "; tmp.rows -> keys() -> sum()", employees));
+    }
+
+    @Test
+    void retainsNullKeysAndPreservesTheKeyTypeForEmptyResults() throws Exception {
+        List<Employee> rows = List.of(new Employee(1, null, 8000, "IT", true), employees.get(0));
+        assertEquals(java.util.Arrays.asList(null, "Hammad"), run("TupleList(name, id) -> keys()", rows));
+
+        String rule = "TupleList(name, id) -> keys() -> sum()";
+        assertEquals("", run(rule, List.of()));
+        org.dvare.expression.Expression copy = rules.compile(rule, Employee.class).getExpression()
+                .accept(new org.dvare.expression.BaseExpressionVisitor());
+        InstancesBinding data = new InstancesBinding();
+        data.addInstance("self", List.of());
+        assertEquals("", rules.getEvaluator().evaluate(new org.dvare.binding.rule.RuleBinding(copy), data));
+    }
+
+    @Test
     void filtersSortsAndProjectsNamedFieldsWithCalculatedAliases() throws Exception {
         String rule = """
                 TupleList(id, name, salary, department, active, salary * 12 AS annualSalary)
