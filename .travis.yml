@@ -1,6 +1,6 @@
 language: java
 sudo: false
 jdk:
-  - oraclejdk11
+  - openjdk17
 after_success:
   - mvn clean install coveralls:report
