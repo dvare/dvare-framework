@@ -28,6 +28,25 @@ class OrderWorkflowTest {
             ENDIF
             """;
 
+    private static final String ASSIGN_REVIEW_STATUS = """
+            IF 1 = b
+            THEN
+                IF c = 1 THEN status := 'approved'
+                ELSE status := 'review'
+                ENDIF
+            ENDIF
+            """;
+
+    private static final String ASSIGN_REVIEW_STATUS_WITH_FALLBACK = """
+            IF 1 = b
+            THEN
+                IF c = 1 THEN status := 'approved'
+                ELSE status := 'review'
+                ENDIF
+            ELSE status := 'skipped'
+            ENDIF
+            """;
+
     private static final String SHIPPING_LABELS = """
             code -> map(let item:StringType -> trim() -> toUpperCase() -> replace(' ', '-'))
                  -> filter(let item:StringType -> startsWith('SHIP-'))
@@ -63,6 +82,10 @@ class OrderWorkflowTest {
 
     @Test
     void processesPeakDemandWithPriorityDispatchAndStockReorder() throws Exception {
+        RuleBinding review = rules.compile(ASSIGN_REVIEW_STATUS, Review.class);
+        assertReviewStatus(review, new Review(1, 1), "approved");
+        assertReviewStatus(review, new Review(0, 1), "pending");
+
         assertOrder(new Order(" vip-101 ", 5), "Priority", "Express dispatch");
         assertOrder(new Order("vip-103", 4), "Standard", "Scheduled dispatch");
         assertOrder(new Order("vip-104", 10), "Priority", "Bulk dispatch");
@@ -78,6 +101,10 @@ class OrderWorkflowTest {
 
     @Test
     void processesLightDemandWithScheduledDispatchAndSufficientStock() throws Exception {
+        RuleBinding review = rules.compile(ASSIGN_REVIEW_STATUS, Review.class);
+        assertReviewStatus(review, new Review(1, 0), "review");
+        assertReviewStatus(review, new Review(0, 0), "pending");
+
         assertOrder(new Order(" vip-101 ", 4), "Standard", "Scheduled dispatch");
         assertOrder(new Order(" vip-101 ", 5), "Priority", "Express dispatch");
         assertOrder(new Order("vip-104", 10), "Priority", "Bulk dispatch");
@@ -90,6 +117,27 @@ class OrderWorkflowTest {
                 new Order("hold-a", -3)), List.of("SHIP-C"), "Stock sufficient", "First label: SHIP-C", "Label count: 1.");
         assertBatch(List.of(new Order("return", -3)), List.of(), "Stock sufficient", "No labels", "Label count: 0.");
         assertBatch(List.of(new Order("ship-c", 11)), List.of("SHIP-C"), "Reorder", "First label: SHIP-C", "Label count: 1.");
+    }
+
+    @Test
+    void skipsIneligibleReviewsAndKeepsTheirStatusSeparateFromShippingDecisions() throws Exception {
+        RuleBinding review = rules.compile(ASSIGN_REVIEW_STATUS_WITH_FALLBACK, Review.class);
+
+        assertReviewStatus(review, new Review(1, 1), "approved");
+        assertReviewStatus(review, new Review(0, 1), "skipped");
+        assertReviewStatus(review, new Review(1, 0), "review");
+        assertReviewStatus(review, new Review(0, 0), "skipped");
+
+        assertOrder(new Order(" vip-202 ", 6), "Priority", "Express dispatch");
+        assertOrder(new Order("std-205", 2), "Standard", "Standard dispatch");
+        assertEquals("Manual review", rules.getEvaluator().evaluate(route, new Order("VIP-206-HOLD", 6)));
+        assertBatch(List.of(new Order(" hold d ", 2), new Order("ship-e", 2), new Order(" SHIP E ", 3)),
+                List.of("SHIP-E"), "Stock sufficient", "First label: SHIP-E", "Label count: 1.");
+    }
+
+    private void assertReviewStatus(RuleBinding rule, Review review, String expectedStatus) throws Exception {
+        rules.getEvaluator().aggregate(rule, review);
+        assertEquals(expectedStatus, review.status);
     }
 
     private void assertOrder(Order order, String expectedRoute, String expectedDispatch) throws Exception {
@@ -130,6 +178,17 @@ class OrderWorkflowTest {
 
         public Manifest(List<String> labels) {
             this.labels = labels.toArray(String[]::new);
+        }
+    }
+
+    public static class Review {
+        public final int b;
+        public final int c;
+        public String status = "pending";
+
+        public Review(int b, int c) {
+            this.b = b;
+            this.c = c;
         }
     }
 }
