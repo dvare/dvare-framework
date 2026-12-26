@@ -33,6 +33,114 @@ import java.util.List;
 @Operation(type = OperationType.SORT)
 public class SortOperation extends ListOperationExpression {
 
+    private enum Direction {
+        ASC, DESC;
+
+        static Direction parse(String token) {
+            return switch (token.toUpperCase(java.util.Locale.ROOT)) {
+                case "ASC" -> ASC;
+                case "DESC" -> DESC;
+                default -> null;
+            };
+        }
+    }
+
+    private final List<Direction> directions = new ArrayList<>();
+
+    public void copyDirectionsFrom(SortOperation source) {
+        directions.addAll(source.directions);
+    }
+
+    @Override
+    public Integer findNextExpression(String[] tokens, int pos, java.util.Stack<Expression> stack,
+                                      org.dvare.binding.model.ContextsBinding contexts)
+            throws org.dvare.exceptions.parser.ExpressionParseException {
+        boolean tupleList = TupleSchema.isList(leftOperand);
+        if (!tupleList && !(pos + 2 < tokens.length && ")".equals(tokens[pos + 2])
+                && Direction.parse(tokens[pos + 1]) != null)) {
+            return super.findNextExpression(tokens, pos, stack, contexts);
+        }
+        TupleArguments.Call call = TupleArguments.read(tokens, pos);
+        org.dvare.parser.ExpressionParser parser = new org.dvare.parser.ExpressionParser(configurationRegistry);
+        for (TupleArguments.Argument argument : call.arguments()) {
+            int end = argument.end();
+            Direction direction = Direction.parse(tokens[end - 1]);
+            if (direction != null && (argument.size() > 1 || !tupleList)) {
+                end--;
+            } else {
+                direction = Direction.ASC;
+            }
+            directions.add(direction);
+            if (tupleList) {
+                rightOperand.add(parser.parseArgument(tokens, argument.start(), end,
+                        TupleSchema.rowTypes(TupleSchema.fields(leftOperand, contexts))));
+            }
+        }
+        return call.end();
+    }
+
+    @Override
+    public String toString() {
+        if (directions.isEmpty()) {
+            return super.toString();
+        }
+        List<String> criteria = new ArrayList<>();
+        for (int index = 0; index < directions.size(); index++) {
+            String key = rightOperand.isEmpty() ? "" : rightOperand.get(index).toString().trim() + " ";
+            criteria.add(key + directions.get(index).name());
+        }
+        return leftOperand.toString().trim() + " -> sort(" + String.join(", ", criteria) + ")";
+    }
+
+    private record SortRow(Object value, List<Object> keys) {}
+
+    private LiteralExpression<?> sortByCriteria(List<?> values) throws InterpretException {
+        List<SortRow> rows = new ArrayList<>();
+        for (Object value : values) {
+            List<Object> keys = new ArrayList<>();
+            if (value instanceof org.dvare.util.Tuple tuple) {
+                if (rightOperand.isEmpty()) {
+                    keys.add(tuple.fields().values().iterator().next());
+                } else {
+                    InstancesBinding row = TupleSchema.rowData(tuple);
+                    for (Expression criterion : rightOperand) {
+                        keys.add(criterion.interpret(row).getValue());
+                    }
+                }
+            } else if (value instanceof Pair<?, ?> pair) {
+                keys.add(pair.getLeft());
+            } else if (value instanceof org.dvare.util.Triple<?, ?, ?> triple) {
+                keys.add(triple.getLeft());
+            } else {
+                keys.add(value);
+            }
+            rows.add(new SortRow(value, keys));
+        }
+        Comparator<SortRow> comparator = (left, right) -> 0;
+        for (int index = 0; index < Math.max(1, directions.size()); index++) {
+            int key = index;
+            Direction direction = directions.isEmpty() ? Direction.ASC : directions.get(index);
+            Comparator<Object> keyComparator = direction == Direction.DESC
+                    ? (left, right) -> compareKeys(right, left)
+                    : SortOperation::compareKeys;
+            comparator = comparator.thenComparing(row -> row.keys().get(key), Comparator.nullsLast(keyComparator));
+        }
+        try {
+            rows.sort(comparator);
+        } catch (IllegalArgumentException | ClassCastException error) {
+            throw new InterpretException("Sort keys must be comparable values of the same type", error);
+        }
+        return new ListLiteral(rows.stream().map(SortRow::value).toList(), dataTypeExpression);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int compareKeys(Object left, Object right) {
+        if (!left.getClass().equals(right.getClass()) || !(left instanceof Comparable<?> comparable)) {
+            throw new IllegalArgumentException("Incompatible sort keys");
+        }
+        return ((Comparable<Object>) comparable).compareTo(right);
+    }
+
     public SortOperation() {
         super(OperationType.SORT);
     }
@@ -58,6 +166,10 @@ public class SortOperation extends ListOperationExpression {
 
         List<?> values = extractValues(instancesBinding, leftOperand);
         if (values != null) {
+            if (!directions.isEmpty() || TupleSchema.isList(leftOperand)) {
+                return sortByCriteria(values);
+            }
+
 
             List<Object> notNullList = new ArrayList<>();
             for (Object value : values) {

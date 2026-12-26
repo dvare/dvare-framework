@@ -15,6 +15,10 @@ import java.util.Iterator;
 public class TypeFinder {
     public static DataType findType(String name, TypeBinding typeBinding) {
         DataType variableType = null;
+        int separator = name.indexOf('.');
+        if (separator >= 0 && typeBinding.getDataType(name.substring(0, separator)) == DataType.TupleType) {
+            return typeBinding.getTupleFields(name.substring(0, separator)).get(name.substring(separator + 1));
+        }
         if (name.contains(".")) {
 
             String[] fields = name.split("\\.");

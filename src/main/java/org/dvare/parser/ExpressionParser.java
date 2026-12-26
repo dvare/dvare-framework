@@ -10,6 +10,7 @@ import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.literal.LiteralType;
 import org.dvare.expression.operation.CompositeOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
+import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.veriable.VariableType;
 import org.dvare.util.ClassUtils;
 import org.dvare.util.DataTypeMapping;
@@ -165,10 +166,30 @@ public class ExpressionParser {
         return copy;
     }
 
+    /** Parse an argument using its token offsets relative to the enclosing rule. */
+    public Expression parseArgument(String[] tokens, int start, int end, ContextsBinding contexts)
+            throws ExpressionParseException {
+        try {
+            return parse(java.util.Arrays.copyOfRange(tokens, start, end), contexts);
+        } catch (ExpressionParseException error) {
+            throw new ExpressionParseException(error.getMessage(), error).atToken(start + error.tokenIndexOr(0));
+        }
+    }
+
     /** Consume the full rule, including a final operator such as a dangling AND. */
     private Expression parse(String[] tokens, ContextsBinding contexts) throws ExpressionParseException {
         if (tokens.length == 1 && ("true".equalsIgnoreCase(tokens[0]) || "false".equalsIgnoreCase(tokens[0]))) {
             return new BooleanExpression(tokens[0].toLowerCase(java.util.Locale.ROOT), Boolean.parseBoolean(tokens[0]));
+        }
+        // Tuple operation names can also be field names when they are used without parentheses.
+        for (int index = 0; index < tokens.length; index++) {
+            String token = tokens[index];
+            if (OperationType.isTupleCall(token) && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
+                OperationExpression.TokenType field = OperationExpression.findDataObject(token, contexts);
+                if (field.type != null) {
+                    tokens[index] = field.type + "." + field.token;
+                }
+            }
         }
         Stack<Expression> stack = new Stack<>();
         boolean previousOperand = false;
