@@ -180,14 +180,10 @@ public abstract class AggregationOperationExpression extends OperationExpression
 
             values = functionExpressionExpressionValues(instancesBinding, (Function) valueOperand);
 
-        } else if (valueOperand instanceof PairOperation) {
-
-            values = pairValues(instancesBinding, valueOperand);
-
-        } else if (valueOperand instanceof TripleOperation) {
-
-            values = tripleValues(instancesBinding, valueOperand);
-
+        } else if (valueOperand instanceof PairOperation || valueOperand instanceof TripleOperation) {
+            if (valueOperand.interpret(instancesBinding) instanceof ListLiteral rows) {
+                values = rows.getValue();
+            }
         } else if (valueOperand instanceof ConditionOperationExpression) {
             logger.error("Condition Operation Expression: " + leftOperand.toString());
         } else {
@@ -394,39 +390,6 @@ public abstract class AggregationOperationExpression extends OperationExpression
 
         return values;
     }
-
-    private List<?> pairValues(InstancesBinding instancesBinding, Expression expression)
-            throws InterpretException {
-        if (expression instanceof PairOperation || expression instanceof ListOperationExpression) {
-            OperationExpression pairOperation = (OperationExpression) expression;
-
-            Object pairResultList = pairOperation.interpret(instancesBinding);
-
-            if (pairResultList instanceof ListLiteral) {
-                ListLiteral listLiteral = (ListLiteral) pairResultList;
-                return listLiteral.getValue();
-
-            }
-        }
-        return null;
-    }
-
-    private List<?> tripleValues(InstancesBinding instancesBinding, Expression expression)
-            throws InterpretException {
-        if (expression instanceof TripleOperation || expression instanceof ListOperationExpression) {
-            OperationExpression tripleOperation = (OperationExpression) expression;
-
-            Object tripleResultList = tripleOperation.interpret(instancesBinding);
-
-            if (tripleResultList instanceof ListLiteral) {
-                ListLiteral listLiteral = (ListLiteral) tripleResultList;
-                return listLiteral.getValue();
-
-            }
-        }
-        return null;
-    }
-
 
     protected boolean isPairList(List<?> values) {
         return values.stream().allMatch(o -> o instanceof Pair);

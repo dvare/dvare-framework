@@ -17,6 +17,38 @@ import org.dvare.expression.operation.utility.*;
 import org.dvare.expression.veriable.*;
 
 public interface ExpressionVisitor<T> {
+    default T visit(TupleType expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleType");
+    }
+
+    default T visit(TupleListType expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleListType");
+    }
+
+    default T visit(TupleLiteral expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleLiteral");
+    }
+
+    default T visit(TupleVariable expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleVariable");
+    }
+
+    default T visit(TupleListOperation expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleListOperation");
+    }
+
+    default T visit(ToTuple expression) {
+        throw new UnsupportedOperationException("Visitor does not support ToTuple");
+    }
+
+    default T visit(TupleGet expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleGet");
+    }
+
+    default T visit(TupleSelect expression) {
+        throw new UnsupportedOperationException("Visitor does not support TupleSelect");
+    }
+
     // basic
     T visit(FunctionExpression f);
     T visit(NamedExpression n);

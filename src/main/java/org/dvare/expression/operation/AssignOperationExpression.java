@@ -90,6 +90,13 @@ public class AssignOperationExpression extends OperationExpression {
             pos = findNextExpression(tokens, pos + 1, stack, contexts);
             if (!stack.isEmpty()) {
                 this.rightOperand = stack.pop();
+                Expression target = leftOperand instanceof DefOperation declaration
+                        ? declaration.getLeftOperand() : leftOperand;
+                if (target instanceof VariableExpression<?> variable
+                        && variable.getType() == org.dvare.expression.datatype.TupleType.class) {
+                    contexts.getContext(variable.getOperandType()).setTupleFields(variable.getName(),
+                            org.dvare.expression.operation.list.TupleSchema.fields(rightOperand, contexts));
+                }
             }
 
 

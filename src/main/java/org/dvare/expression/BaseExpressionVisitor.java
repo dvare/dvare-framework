@@ -397,7 +397,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(FilterOperation f) {
-        return copyOperation(f, new FilterOperation(), this::setAggregationOperation);
+        FilterOperation copy = copyOperation(f, new FilterOperation(), this::setAggregationOperation);
+        copy.copyScopeFrom(f);
+        return copy;
     }
 
     @Override
@@ -437,7 +439,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(KeysOperation k) {
-        return copyOperation(k, new KeysOperation(), this::setAggregationOperation);
+        KeysOperation copy = copyOperation(k, new KeysOperation(), this::setAggregationOperation);
+        copy.copyTupleKeyTypeFrom(k);
+        return copy;
     }
 
     @Override
@@ -477,7 +481,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(SortOperation s) {
-        return copyOperation(s, new SortOperation(), this::setAggregationOperation);
+        SortOperation copy = copyOperation(s, new SortOperation(), this::setAggregationOperation);
+        copy.copyDirectionsFrom(s);
+        return copy;
     }
 
     @Override
@@ -487,7 +493,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(ValuesOperation v) {
-        return copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
+        ValuesOperation copy = copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
+        copy.copyTupleValueTypeFrom(v);
+        return copy;
     }
 
     @Override
@@ -847,6 +855,55 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     private <T extends VariableExpression<?>> T copyVariable(T source, T copy) {
         copy.setOperandType(source.getOperandType());
+        return copy;
+    }
+
+    @Override
+    public Expression visit(TupleType source) {
+        return new TupleType();
+    }
+
+    @Override
+    public Expression visit(TupleListType source) {
+        return new TupleListType();
+    }
+
+    @Override
+    public Expression visit(TupleLiteral source) {
+        return new TupleLiteral(source.getValue());
+    }
+
+    @Override
+    public Expression visit(TupleVariable source) {
+        TupleVariable copy = new TupleVariable(source.getName());
+        copy.setOperandType(source.getOperandType());
+        copy.setValue(source.getValue());
+        return copy;
+    }
+
+    @Override
+    public Expression visit(TupleGet source) {
+        return copyOperation(source, new TupleGet(), this::setChainOperation);
+    }
+
+    @Override
+    public Expression visit(ToTuple source) {
+        ToTuple copy = copyOperation(source, new ToTuple(), this::setAggregationOperation);
+        copy.copyFieldsFrom(source);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(TupleListOperation source) {
+        TupleListOperation copy = copyOperation(source, new TupleListOperation(), this::setAggregationOperation);
+        copy.copyFieldsFrom(source);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(TupleSelect source) {
+        TupleSelect copy = copyOperation(source, new TupleSelect(), this::setAggregationOperation);
+        copy.copyFieldsFrom(source);
         return copy;
     }
 

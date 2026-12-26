@@ -235,6 +235,11 @@ public class LiteralType {
                 literalExpression = new NullLiteral<>();
                 break;
             }
+            case TupleType:
+                if (value instanceof org.dvare.util.Tuple tuple) {
+                    literalExpression = new TupleLiteral(tuple);
+                }
+                break;
             case PairType: {
                 if (value instanceof Pair) {
                     literalExpression = new PairLiteral((Pair<?, ?>) value);
@@ -256,6 +261,7 @@ public class LiteralType {
             case BooleanListType:
             case DateTimeListType:
             case DateListType:
+            case TupleListType:
             case PairListType:
             case TripleListType:
             case SimpleDateListType: {
