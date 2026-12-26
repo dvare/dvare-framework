@@ -113,8 +113,8 @@ public enum OperationType {
     MAP("Map", "map"),
     SORT("Sort", "sort"),
     DISTINCT("Distinct", "distinct"),
-    GET_ITEM("GetItem", "getItem"),
-    HAS_ITEM("HasItem", "hasItem"),
+    GET_ITEM("GetItem", "getItem", "getRow"),
+    HAS_ITEM("HasItem", "hasItem", "hasRow"),
     ITEM_POSITION("ItemPosition", "itemPosition", "itemPos"),
     JOIN("Join", "join"),
 

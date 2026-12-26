@@ -41,6 +41,31 @@ class TupleWorkflowTest {
     }
 
     @Test
+    void getRowAndGetItemReturnTheSameCompleteRow() throws Exception {
+        String tuples = "TupleList(id, name, salary)";
+        Tuple expected = new Tuple(Map.of("id", 2, "name", "Ali", "salary", 5000));
+
+        for (String lookup : List.of("getItem", "getRow")) {
+            assertEquals(expected, run(tuples + " -> " + lookup + "(2)", employees));
+            assertEquals(5000, run(tuples + " -> " + lookup + "(2) -> get('salary')", employees));
+            assertNull(run(tuples + " -> " + lookup + "(5)", employees));
+            assertEquals(20, run("[10,20] -> " + lookup + "(2)", employees));
+        }
+    }
+
+    @Test
+    void hasRowAndHasItemCheckTheSameMembership() throws Exception {
+        String tuples = "TupleList(id, name)";
+        for (String membership : List.of("hasItem", "hasRow")) {
+            String present = tuples + " -> " + membership + "(toTuple(id, name))";
+            assertEquals(true, run(present, employees));
+            assertEquals(false, run(tuples + " -> filter(id > 1) -> "
+                    + membership + "(toTuple(id, name))", employees));
+            assertEquals(true, run("[10,20] -> " + membership + "(20)", employees));
+        }
+    }
+
+    @Test
     void collectsFirstTupleFieldInCurrentRowOrder() throws Exception {
         String sorted = "TupleList(id, name, salary) -> sort(salary DESC)";
         assertEquals(List.of(3, 1, 4, 2), run(sorted + " -> keys()", employees));
