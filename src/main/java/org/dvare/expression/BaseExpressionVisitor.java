@@ -493,7 +493,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(ValuesOperation v) {
-        return copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
+        ValuesOperation copy = copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
+        copy.copyTupleValueTypeFrom(v);
+        return copy;
     }
 
     @Override

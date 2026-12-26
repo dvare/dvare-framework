@@ -76,6 +76,29 @@ class TupleWorkflowTest {
     }
 
     @Test
+    void collectsLastTupleFieldInCurrentRowOrder() throws Exception {
+        String sorted = "TupleList(id, name, salary) -> sort(salary DESC)";
+        assertEquals(List.of(9500, 8000, 7000, 5000), run(sorted + " -> values()", employees));
+        assertEquals(List.of(3, 1, 4, 2), run(sorted + " -> select(name, id) -> values()", employees));
+        assertEquals(List.of(), run(sorted + " -> values()", List.of()));
+        assertEquals(29500, run("def tmp.rows:TupleListType := " + sorted + "; tmp.rows -> values() -> sum()", employees));
+    }
+
+    @Test
+    void keepsNullTupleValuesAndTheDeclaredTypeOfAnEmptyProjection() throws Exception {
+        List<Employee> rows = List.of(new Employee(5, null, 6000, "IT", true), employees.get(0));
+        assertEquals(java.util.Arrays.asList(null, "Hammad"), run("TupleList(id, name) -> values()", rows));
+
+        String rule = "TupleList(id, name) -> values() -> sum()";
+        assertEquals("", run(rule, List.of()));
+        org.dvare.expression.Expression copy = rules.compile(rule, Employee.class).getExpression()
+                .accept(new org.dvare.expression.BaseExpressionVisitor());
+        InstancesBinding data = new InstancesBinding();
+        data.addInstance("self", List.of());
+        assertEquals("", rules.getEvaluator().evaluate(new org.dvare.binding.rule.RuleBinding(copy), data));
+    }
+
+    @Test
     void retainsNullKeysAndPreservesTheKeyTypeForEmptyResults() throws Exception {
         List<Employee> rows = List.of(new Employee(1, null, 8000, "IT", true), employees.get(0));
         assertEquals(java.util.Arrays.asList(null, "Hammad"), run("TupleList(name, id) -> keys()", rows));

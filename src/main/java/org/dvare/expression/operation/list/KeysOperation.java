@@ -9,7 +9,6 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
-import org.dvare.expression.datatype.ListType;
 import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
@@ -19,7 +18,6 @@ import org.dvare.expression.operation.OperationType;
 import org.dvare.util.DataTypeMapping;
 import org.dvare.util.Pair;
 import org.dvare.util.Triple;
-import org.dvare.util.Tuple;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,9 +41,7 @@ public class KeysOperation extends ListOperationExpression {
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
         if (TupleSchema.isList(leftOperand)) {
-            tupleKeyType = TupleSchema.fields(leftOperand, contexts).values().stream().findFirst()
-                    .map(DataTypeMapping::getDataTypeClass)
-                    .orElse(null);
+            tupleKeyType = TupleFieldPosition.FIRST.declaredType(TupleSchema.fields(leftOperand, contexts).values());
         }
         return super.findNextExpression(tokens, pos, stack, contexts);
     }
@@ -60,7 +56,7 @@ public class KeysOperation extends ListOperationExpression {
         List<?> pairs = extractValues(instancesBinding, leftOperand);
 
         if (pairs != null && dataTypeExpression == TupleType.class) {
-            return extractTupleKeys(pairs);
+            return TupleFieldPosition.FIRST.project(pairs, tupleKeyType);
         }
 
         if (pairs != null && isPairList(pairs)) {
@@ -74,29 +70,6 @@ public class KeysOperation extends ListOperationExpression {
         return new NullLiteral<>();
     }
 
-
-    private ListLiteral extractTupleKeys(List<?> rows) throws InterpretException {
-        List<Object> keys = new ArrayList<>(rows.size());
-        Class<? extends DataTypeExpression> keyType = tupleKeyType;
-        for (Object row : rows) {
-            if (row == null) {
-                keys.add(null);
-                continue;
-            }
-            if (!(row instanceof Tuple tuple) || tuple.fields().isEmpty()) {
-                throw new InterpretException("keys() requires tuple rows with at least one field");
-            }
-            Object key = tuple.fields().values().iterator().next();
-            keys.add(key);
-            if (keyType == null && key != null) {
-                DataType type = DataTypeMapping.getTypeMapping(key.getClass());
-                if (type != null) {
-                    keyType = DataTypeMapping.getDataTypeClass(type);
-                }
-            }
-        }
-        return new ListLiteral(keys, keyType == null ? ListType.class : keyType);
-    }
 
     private List<Object> extractPairKeys(List<?> pairList) throws InterpretException {
         List<Object> pairKeys = new ArrayList<>();

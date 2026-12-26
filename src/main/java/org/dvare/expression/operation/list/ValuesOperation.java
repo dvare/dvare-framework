@@ -2,10 +2,14 @@ package org.dvare.expression.operation.list;
 
 import org.dvare.annotations.Operation;
 import org.dvare.binding.data.InstancesBinding;
+import org.dvare.binding.model.ContextsBinding;
+import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.datatype.DataType;
+import org.dvare.expression.datatype.DataTypeExpression;
+import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
@@ -17,6 +21,7 @@ import org.dvare.util.Triple;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 /**
  * @author Muhammad Hammad
@@ -25,10 +30,25 @@ import java.util.List;
 @Operation(type = OperationType.VALUES)
 public class ValuesOperation extends ListOperationExpression {
 
+    private Class<? extends DataTypeExpression> tupleValueType;
+
     public ValuesOperation() {
         super(OperationType.VALUES);
     }
 
+
+    @Override
+    public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
+            throws ExpressionParseException {
+        if (TupleSchema.isList(leftOperand)) {
+            tupleValueType = TupleFieldPosition.LAST.declaredType(TupleSchema.fields(leftOperand, contexts).values());
+        }
+        return super.findNextExpression(tokens, pos, stack, contexts);
+    }
+
+    public void copyTupleValueTypeFrom(ValuesOperation source) {
+        tupleValueType = source.tupleValueType;
+    }
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
@@ -37,7 +57,11 @@ public class ValuesOperation extends ListOperationExpression {
 
         if (values != null) {
 
-            if (isPairList(values)) {
+            if (dataTypeExpression == TupleType.class) {
+                ListLiteral projected = TupleFieldPosition.LAST.project(values, tupleValueType);
+                values = projected.getValue();
+                dataTypeExpression = projected.getType();
+            } else if (isPairList(values)) {
                 values = extractPairValues(values);
             } else if (isTripleList(values)) {
                 values = extractTripleValues(values);
