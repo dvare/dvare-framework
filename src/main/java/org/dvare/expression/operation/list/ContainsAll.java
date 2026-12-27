@@ -20,13 +20,13 @@ import java.util.Stack;
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.COMB_EXISTS)
-public class CombinationExists extends Match {
-    private static final Logger logger = LoggerFactory.getLogger(CombinationExists.class);
+@Operation(type = OperationType.CONTAINS_ALL)
+public class ContainsAll extends Match {
+    private static final Logger logger = LoggerFactory.getLogger(ContainsAll.class);
 
 
-    public CombinationExists() {
-        super(OperationType.COMB_EXISTS);
+    public ContainsAll() {
+        super(OperationType.CONTAINS_ALL);
     }
 
 
@@ -44,7 +44,7 @@ public class CombinationExists extends Match {
     private void computeParam(List<Expression> expressions) throws ExpressionParseException {
 
         if (expressions == null || expressions.size() != 2) {
-            String error = "Comb Exists Operation must have two parameter";
+            String error = "containsAll requires two arguments";
             logger.error(error);
             throw new ExpressionParseException(error);
 

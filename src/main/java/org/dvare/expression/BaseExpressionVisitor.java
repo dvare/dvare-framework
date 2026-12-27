@@ -381,8 +381,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
-    public Expression visit(CombinationExists ce) {
-        return copyOperation(ce, new CombinationExists(), this::setMatch);
+    public Expression visit(ContainsAll operation) {
+        return copyOperation(operation, new ContainsAll(), this::setMatch);
     }
 
     @Override
@@ -418,13 +418,13 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
-    public Expression visit(InsideCombination ic) {
-        return copyOperation(ic, new InsideCombination(), this::setMatch);
+    public Expression visit(ContainsOnly operation) {
+        return copyOperation(operation, new ContainsOnly(), this::setMatch);
     }
 
     @Override
-    public Expression visit(InsideExistsCombination iec) {
-        return copyOperation(iec, new InsideExistsCombination(), this::setMatch);
+    public Expression visit(ContainsExactly operation) {
+        return copyOperation(operation, new ContainsExactly(), this::setMatch);
     }
 
     @Override

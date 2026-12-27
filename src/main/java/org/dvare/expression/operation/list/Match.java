@@ -116,32 +116,32 @@ public class Match extends OperationExpression {
         List<?> matchParams = buildMatchParams(instancesBinding, paramsExpression);
 
 
-        Boolean insideCombination = false;
-        Boolean combinationExist = false;
+        Boolean containsOnly = false;
+        Boolean containsAll = false;
 
 
         if (expressions.size() == 2) {
 
-            combinationExist = true;  //backward compatibility
+            containsAll = true;  //backward compatibility
 
 
         } else {
             if (expressions.size() > 2) {
                 if (expressions.get(2) instanceof BooleanLiteral) {
-                    insideCombination = ((BooleanLiteral) expressions.get(2)).getValue();
+                    containsOnly = ((BooleanLiteral) expressions.get(2)).getValue();
                 }
             }
 
 
             if (expressions.size() > 3) {
                 if (expressions.get(3) instanceof BooleanLiteral) {
-                    combinationExist = ((BooleanLiteral) expressions.get(3)).getValue();
+                    containsAll = ((BooleanLiteral) expressions.get(3)).getValue();
                 }
             }
         }
 
 
-        return match(dataType, values, matchParams, insideCombination, combinationExist);
+        return match(dataType, values, matchParams, containsOnly, containsAll);
     }
 
     @Override

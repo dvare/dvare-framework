@@ -136,7 +136,7 @@ public interface ExpressionVisitor<T> {
     T visit(THEN t);
 
     // list
-    T visit(CombinationExists ce);
+    T visit(ContainsAll operation);
     T visit(DistinctOperation d);
 
     T visit(JoinOperation join);
@@ -144,8 +144,8 @@ public interface ExpressionVisitor<T> {
     T visit(First f);
     T visit(GetItem gi);
     T visit(HasItem hi);
-    T visit(InsideCombination ic);
-    T visit(InsideExistsCombination iec);
+    T visit(ContainsOnly operation);
+    T visit(ContainsExactly operation);
     T visit(IsEmpty ie);
     T visit(ItemPosition ip);
     T visit(KeysOperation k);

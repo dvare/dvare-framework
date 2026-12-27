@@ -27,9 +27,9 @@ public enum OperationType {
     FUNCTION("Function", "function", "fun"),
 
     MATCH("Match", "match"),
-    INSIDE_COMB("InsideComb", "insideComb", "containsOnly", "ContainsOnly"),
-    COMB_EXISTS("CombExists", "combExists", "containsAll", "ContainsAll"),
-    BOTH_INSIDE_EXISTS_COMB("InsideExistsComb", "insideExistsComb", "containsExactly", "ContainsExactly"),
+    CONTAINS_ONLY("containsOnly", "ContainsOnly", "insideComb", "InsideComb"),
+    CONTAINS_ALL("containsAll", "ContainsAll", "combExists", "CombExists"),
+    CONTAINS_EXACTLY("containsExactly", "ContainsExactly", "insideExistsComb", "InsideExistsComb"),
 
     DATE("Date", "date"),
     DATE_TIME("DateTime", "dateTime"),

@@ -79,15 +79,15 @@ class MatchingWorkflowTest {
 
     @Test
     void combinationAliasesKeepTheOriginalMembershipRules() throws Exception {
-        for (String name : List.of("insideComb", "containsOnly", "ContainsOnly")) {
+        for (String name : List.of("insideComb", "InsideComb", "containsOnly", "ContainsOnly")) {
             assertEquals(true, run(name + "(code, ['A','B','C'])", orders));
             assertEquals(false, run(name + "(code, ['A'])", orders));
         }
-        for (String name : List.of("combExists", "containsAll", "ContainsAll")) {
+        for (String name : List.of("combExists", "CombExists", "containsAll", "ContainsAll")) {
             assertEquals(true, run(name + "(code, ['A'])", orders));
             assertEquals(false, run(name + "(code, ['A','C'])", orders));
         }
-        for (String name : List.of("insideExistsComb", "containsExactly", "ContainsExactly")) {
+        for (String name : List.of("insideExistsComb", "InsideExistsComb", "containsExactly", "ContainsExactly")) {
             assertEquals(true, run(name + "(code, ['B','A'])", orders));
             assertEquals(false, run(name + "(code, ['A','B','C'])", orders));
             assertEquals(false, run(name + "(code, ['B'])", orders));

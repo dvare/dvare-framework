@@ -851,8 +851,8 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void copiesCombinationExists() {
-        visitMatchClass(CombinationExists.class);
+    public void copiesContainsAll() {
+        visitMatchClass(ContainsAll.class);
     }
 
     @Test
@@ -876,13 +876,13 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void copiesInsideCombination() {
-        visitMatchClass(InsideCombination.class);
+    public void copiesContainsOnly() {
+        visitMatchClass(ContainsOnly.class);
     }
 
     @Test
-    public void copiesInsideExistsCombination() {
-        visitMatchClass(InsideExistsCombination.class);
+    public void copiesContainsExactly() {
+        visitMatchClass(ContainsExactly.class);
     }
 
     @Test
