@@ -45,7 +45,7 @@ class TupleWorkflowTest {
         String tuples = "TupleList(id, name, salary)";
         Tuple expected = new Tuple(Map.of("id", 2, "name", "Ali", "salary", 5000));
 
-        for (String lookup : List.of("getItem", "getRow")) {
+        for (String lookup : List.of("GetItem", "getItem", "GetRow", "getRow")) {
             assertEquals(expected, run(tuples + " -> " + lookup + "(2)", employees));
             assertEquals(5000, run(tuples + " -> " + lookup + "(2) -> get('salary')", employees));
             assertNull(run(tuples + " -> " + lookup + "(5)", employees));
@@ -56,7 +56,7 @@ class TupleWorkflowTest {
     @Test
     void hasRowAndHasItemCheckTheSameMembership() throws Exception {
         String tuples = "TupleList(id, name)";
-        for (String membership : List.of("hasItem", "hasRow")) {
+        for (String membership : List.of("HasItem", "hasItem", "HasRow", "hasRow")) {
             String present = tuples + " -> " + membership + "(toTuple(id, name))";
             assertEquals(true, run(present, employees));
             assertEquals(false, run(tuples + " -> filter(id > 1) -> "
@@ -172,9 +172,10 @@ class TupleWorkflowTest {
 
     @Test
     void tupleCallNamesRemainUsableAsExistingFieldNames() throws Exception {
-        record Fields(Integer get, Integer select) {}
-        assertEquals(true, rules.evaluate("get = 7 and select = 5", new Fields(7, 5)));
-        assertEquals(true, rules.evaluate("7 = get", new Fields(7, 5)));
+        record Fields(Integer get, Integer select, Integer GetRow, Integer HasRow) {}
+        assertEquals(true, rules.evaluate("get = 7 and select = 5", new Fields(7, 5, 3, 2)));
+        assertEquals(true, rules.evaluate("GetRow = 3 and 2 = HasRow", new Fields(7, 5, 3, 2)));
+        assertEquals(true, rules.evaluate("7 = get", new Fields(7, 5, 3, 2)));
     }
 
     @Test

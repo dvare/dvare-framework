@@ -1,83 +1,17 @@
 package org.dvare.expression.operation.list;
 
 import org.dvare.annotations.Operation;
-import org.dvare.binding.data.InstancesBinding;
-import org.dvare.binding.model.ContextsBinding;
-import org.dvare.exceptions.parser.ExpressionParseException;
-import org.dvare.exceptions.interpreter.InterpretException;
-import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
-import org.dvare.expression.datatype.DataTypeExpression;
-import org.dvare.expression.datatype.TupleType;
-import org.dvare.expression.literal.ListLiteral;
-import org.dvare.expression.literal.LiteralExpression;
-import org.dvare.expression.literal.NullLiteral;
-import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationType;
-
-import java.util.List;
-import java.util.Stack;
 
 /**
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
 @Operation(type = OperationType.VALUES)
-public class ValuesOperation extends ListOperationExpression {
-
-    private Class<? extends DataTypeExpression> tupleValueType;
-
+public class ValuesOperation extends ColumnOperation {
     public ValuesOperation() {
-        super(OperationType.VALUES);
-    }
-
-
-    @Override
-    public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
-            throws ExpressionParseException {
-        if (TupleSchema.isList(leftOperand)) {
-            tupleValueType = TupleFieldPosition.LAST.declaredType(TupleSchema.fields(leftOperand, contexts).values());
-        }
-        return super.findNextExpression(tokens, pos, stack, contexts);
-    }
-
-    public void copyTupleValueTypeFrom(ValuesOperation source) {
-        tupleValueType = source.tupleValueType;
-    }
-
-    @Override
-    public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
-
-        List<?> values = extractValues(instancesBinding, leftOperand);
-
-        if (values != null) {
-
-            if (dataTypeExpression == TupleType.class) {
-                ListLiteral projected = TupleFieldPosition.LAST.project(values, tupleValueType);
-                values = projected.getValue();
-                dataTypeExpression = projected.getType();
-            } else if (isPairList(values) || isTripleList(values)) {
-                ListLiteral projected = TupleFieldPosition.LAST.projectLegacyRows(values, dataTypeExpression);
-                values = projected.getValue();
-                dataTypeExpression = projected.getType();
-            }
-
-            if (!rightOperand.isEmpty()) {
-                if (rightOperand.size() == 1) {
-                    Expression includeParam = rightOperand.get(0);
-                    values = includedFilter(includeParam, instancesBinding, values);
-
-                } else if (rightOperand.size() == 2) {
-                    Expression includeParam = rightOperand.get(0);
-                    Expression excludeParam = rightOperand.get(1);
-                    values = excludedFilter(includeParam, excludeParam, instancesBinding, values);
-                }
-            }
-
-            return new ListLiteral(values, dataTypeExpression);
-
-        }
-        return new NullLiteral<>();
+        super(OperationType.VALUES, TupleFieldPosition.LAST);
     }
 
     @Override

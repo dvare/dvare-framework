@@ -113,8 +113,8 @@ public enum OperationType {
     MAP("Map", "map"),
     SORT("Sort", "sort"),
     DISTINCT("Distinct", "distinct"),
-    GET_ITEM("GetItem", "getItem", "getRow"),
-    HAS_ITEM("HasItem", "hasItem", "hasRow"),
+    GET_ITEM("GetItem", "getItem", "GetRow", "getRow"),
+    HAS_ITEM("HasItem", "hasItem", "HasRow", "hasRow"),
     ITEM_POSITION("ItemPosition", "itemPosition", "itemPos"),
     JOIN("Join", "join"),
 
@@ -151,7 +151,8 @@ public enum OperationType {
 
     public static boolean isTupleCall(String token) {
         return TUPLE_LIST.tokens.contains(token) || TO_TUPLE.tokens.contains(token)
-                || TUPLE_GET.tokens.contains(token) || TUPLE_SELECT.tokens.contains(token);
+                || TUPLE_GET.tokens.contains(token) || TUPLE_SELECT.tokens.contains(token)
+                || GET_ITEM.tokens.contains(token) || HAS_ITEM.tokens.contains(token);
     }
 
     private final List<String> tokens = new ArrayList<>();

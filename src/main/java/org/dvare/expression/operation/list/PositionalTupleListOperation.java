@@ -9,7 +9,7 @@ import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
-import org.dvare.expression.operation.AggregationOperationExpression;
+import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationType;
 
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Stack;
 
 /** Builds fixed-width rows by taking one item from each input column. */
-abstract class PositionalTupleListOperation extends AggregationOperationExpression {
+abstract class PositionalTupleListOperation extends ListOperationExpression {
     private final int width;
     private final Class<? extends DataTypeExpression> rowType;
 

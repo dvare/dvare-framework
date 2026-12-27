@@ -13,17 +13,17 @@ import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
-import org.dvare.expression.veriable.VariableExpression;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import org.dvare.expression.operation.OperationType;
+import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.parser.ExpressionParser;
 import org.dvare.util.Tuple;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
 
 @Operation(type = OperationType.TUPLE_LIST)
@@ -66,7 +66,7 @@ public class TupleListOperation extends ListOperationExpression {
             Expression expression = parser.parseArgument(tokens, argument.start(), end, contexts);
             rightOperand.add(expression);
             collectInputContexts(expression);
-            schema.put(name, TupleSchema.typeOf(expression));
+            schema.put(name, TupleSchema.typeOf(expression, contexts));
         }
         fields = java.util.Collections.unmodifiableMap(schema);
         stack.push(this);

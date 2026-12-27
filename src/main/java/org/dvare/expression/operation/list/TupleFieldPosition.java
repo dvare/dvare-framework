@@ -1,6 +1,8 @@
 package org.dvare.expression.operation.list;
 
+import org.dvare.binding.model.ContextsBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
+import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.datatype.ListType;
@@ -18,22 +20,18 @@ import java.util.List;
 enum TupleFieldPosition {
     FIRST, MIDDLE, LAST;
 
-    Class<? extends DataTypeExpression> declaredType(Collection<DataType> types) {
-        return types.isEmpty() ? null : DataTypeMapping.getDataTypeClass(fieldAtPosition(types));
+    /** Keep the column type for projections of empty lists, such as filtered product codes. */
+    Class<? extends DataTypeExpression> declaredType(Expression source, ContextsBinding contexts) {
+        Collection<DataType> types = TupleSchema.fields(source, contexts).values();
+        if (types.isEmpty() || this == MIDDLE && types.size() != 3) {
+            return null;
+        }
+        DataType type = fieldAtPosition(types);
+        return type == null ? null : DataTypeMapping.getDataTypeClass(type);
     }
 
     ListLiteral project(List<?> rows, Class<? extends DataTypeExpression> declaredType)
             throws InterpretException {
-        return project(rows, declaredType, ListType.class);
-    }
-
-    ListLiteral projectLegacyRows(List<?> rows, Class<? extends DataTypeExpression> emptyType)
-            throws InterpretException {
-        return project(rows, null, rows.isEmpty() ? emptyType : null);
-    }
-
-    private ListLiteral project(List<?> rows, Class<? extends DataTypeExpression> declaredType,
-                                Class<? extends DataTypeExpression> fallbackType) throws InterpretException {
         List<Object> fields = new ArrayList<>(rows.size());
         Class<? extends DataTypeExpression> fieldType = declaredType;
         for (Object row : rows) {
@@ -50,7 +48,7 @@ enum TupleFieldPosition {
                 }
             }
         }
-        return new ListLiteral(fields, fieldType == null ? fallbackType : fieldType);
+        return new ListLiteral(fields, fieldType == null ? ListType.class : fieldType);
     }
 
     Object readField(Object row) throws InterpretException {
@@ -73,6 +71,9 @@ enum TupleFieldPosition {
     private <T> T fieldAtPosition(Collection<T> fields) {
         Iterator<T> iterator = fields.iterator();
         T value = iterator.next();
+        if (this == MIDDLE) {
+            return iterator.next();
+        }
         if (this == LAST) {
             while (iterator.hasNext()) {
                 value = iterator.next();

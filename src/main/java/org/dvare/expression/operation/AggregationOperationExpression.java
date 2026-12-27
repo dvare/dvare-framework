@@ -14,8 +14,6 @@ import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.LiteralType;
 import org.dvare.expression.literal.NullLiteral;
-import org.dvare.expression.operation.list.PairOperation;
-import org.dvare.expression.operation.list.TripleOperation;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.operation.utility.Function;
 import org.dvare.expression.operation.utility.LeftPriority;
@@ -180,10 +178,6 @@ public abstract class AggregationOperationExpression extends OperationExpression
 
             values = functionExpressionExpressionValues(instancesBinding, (Function) valueOperand);
 
-        } else if (valueOperand instanceof PairOperation || valueOperand instanceof TripleOperation) {
-            if (valueOperand.interpret(instancesBinding) instanceof ListLiteral rows) {
-                values = rows.getValue();
-            }
         } else if (valueOperand instanceof ConditionOperationExpression) {
             logger.error("Condition Operation Expression: " + leftOperand.toString());
         } else {

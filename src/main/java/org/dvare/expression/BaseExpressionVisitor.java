@@ -440,7 +440,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(KeysOperation k) {
         KeysOperation copy = copyOperation(k, new KeysOperation(), this::setAggregationOperation);
-        copy.copyTupleKeyTypeFrom(k);
+        copy.copyFieldTypeFrom(k);
         return copy;
     }
 
@@ -451,7 +451,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(MapOperation m) {
-        return copyOperation(m, new MapOperation(), this::setAggregationOperation);
+        MapOperation copy = copyOperation(m, new MapOperation(), this::setAggregationOperation);
+        copy.copyScopeFrom(m);
+        return copy;
     }
 
     @Override
@@ -461,7 +463,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(MiddlesOperation m) {
-        return copyOperation(m, new MiddlesOperation(), this::setAggregationOperation);
+        MiddlesOperation copy = copyOperation(m, new MiddlesOperation(), this::setAggregationOperation);
+        copy.copyFieldTypeFrom(m);
+        return copy;
     }
 
     @Override
@@ -494,7 +498,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(ValuesOperation v) {
         ValuesOperation copy = copyOperation(v, new ValuesOperation(), this::setAggregationOperation);
-        copy.copyTupleValueTypeFrom(v);
+        copy.copyFieldTypeFrom(v);
         return copy;
     }
 
