@@ -36,6 +36,8 @@ public class ListLiteral extends LiteralExpression<List<?>> {
                     return StringListType.class;
                 case BooleanType:
                     return BooleanListType.class;
+                case TupleType:
+                    return TupleListType.class;
                 case PairType:
                     return PairListType.class;
                 case TripleType:

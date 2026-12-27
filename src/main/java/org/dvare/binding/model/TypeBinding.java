@@ -12,12 +12,25 @@ import java.util.Map;
  */
 public class TypeBinding extends LinkedHashMap<String, Object> {
 
+    private final Map<String, Map<String, DataType>> tupleFields = new LinkedHashMap<>();
+
+    public Map<String, DataType> getTupleFields(String name) {
+        return tupleFields.getOrDefault(name, Map.of());
+    }
+
+    public void setTupleFields(String name, Map<String, DataType> fields) {
+        tupleFields.put(name, fields);
+    }
+
     public TypeBinding() {
     }
 
     public TypeBinding(Map<String, Object> types) {
         if (types != null) {
             putAll(types);
+            if (types instanceof TypeBinding binding) {
+                tupleFields.putAll(binding.tupleFields);
+            }
         }
     }
 

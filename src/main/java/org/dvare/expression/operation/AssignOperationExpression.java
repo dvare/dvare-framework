@@ -13,8 +13,12 @@ import org.dvare.exceptions.parser.IllegalPropertyException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.datatype.DataType;
+import org.dvare.expression.datatype.PairType;
+import org.dvare.expression.datatype.TripleType;
+import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
+import org.dvare.expression.operation.list.TupleSchema;
 import org.dvare.expression.operation.utility.DefOperation;
 import org.dvare.expression.operation.utility.EndForAll;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
@@ -90,6 +94,14 @@ public class AssignOperationExpression extends OperationExpression {
             pos = findNextExpression(tokens, pos + 1, stack, contexts);
             if (!stack.isEmpty()) {
                 this.rightOperand = stack.pop();
+                Expression target = leftOperand instanceof DefOperation declaration
+                        ? declaration.getLeftOperand() : leftOperand;
+                if (target instanceof VariableExpression<?> variable
+                        && (variable.getType() == TupleType.class || variable.getType() == PairType.class
+                        || variable.getType() == TripleType.class)) {
+                    contexts.getContext(variable.getOperandType()).setTupleFields(variable.getName(),
+                            TupleSchema.fields(rightOperand, contexts));
+                }
             }
 
 

@@ -49,6 +49,8 @@ public class ListVariable extends VariableExpression<List<?>> {
                     return DateTimeListType.class;
                 case SimpleDateType:
                     return SimpleDateListType.class;
+                case TupleType:
+                    return TupleListType.class;
                 case PairType:
                     return PairListType.class;
                 case TripleType:

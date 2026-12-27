@@ -66,6 +66,10 @@ public class ExpressionSeparator extends OperationExpression {
 
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
+        if (pos == tokens.length - 1 && configurationRegistry.getOperation(tokens[pos]) == null) {
+            stack.push(buildExpression(tokens[pos], contexts, pos, tokens));
+            return pos;
+        }
         for (; pos < tokens.length; pos++) {
             OperationExpression op = configurationRegistry.getOperation(tokens[pos]);
             if (op != null) {

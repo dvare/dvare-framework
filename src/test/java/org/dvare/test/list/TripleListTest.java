@@ -370,6 +370,50 @@ public class TripleListTest {
     }
 
 
+    @Test
+    void sortsTripleListByFirstFieldInBothDirections() throws ExpressionParseException, InterpretException {
+        String input = "TripleList(Variable2, Variable1, Variable3)";
+
+        assertEquals(List.of(3, 2, 1), evaluateListRule(input + " -> sort(DESC) -> keys()"));
+        assertEquals(List.of(1, 2, 3), evaluateListRule(input + " -> sort(ASC) -> keys()"));
+    }
+
+    @Test
+    void keepsTripleFieldsTogetherWhenSortingDescending() throws ExpressionParseException, InterpretException {
+        String input = "TripleList(Variable2, Variable1, Variable3)";
+
+        assertEquals(List.of("42456", "42459", "42964"),
+                evaluateListRule(input + " -> sort(DESC) -> middles()"));
+        assertEquals(List.of(1.5f, 1.6f, 1.4f),
+                evaluateListRule(input + " -> sort(DESC) -> values()"));
+    }
+
+    @Test
+    void rejectsNamedSelectOnTripleList() {
+        RuleConfiguration rules = new RuleConfiguration();
+        ExpressionParseException error = assertThrows(ExpressionParseException.class,
+                () -> rules.compile("TripleList(Variable2, Variable1, Variable3) -> select(Variable1)", ListTestModel.class));
+
+        assertTrue(error.getMessage().contains("select expects a tuple list"), error::getMessage);
+    }
+
+    @Test
+    void buildsCompleteTripleRowsWhenColumnsHaveDifferentLengths()
+            throws ExpressionParseException, InterpretException {
+        String input = "TripleList([1,2,3], [10,20], [4,5,6])";
+
+        assertEquals(List.of(1, 2), evaluateListRule(input + " -> keys()"));
+        assertEquals(List.of(4, 5), evaluateListRule(input + " -> values()"));
+        assertEquals(List.of(10, 20), evaluateListRule(input + " -> middles()"));
+    }
+
+    private Object evaluateListRule(String expression) throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        InstancesBinding data = new InstancesBinding();
+        data.addInstance("self", getListTestModels());
+        return rules.getEvaluator().evaluate(rules.compile(expression, ListTestModel.class), data);
+    }
+
     private List<ListTestModel> getListTestModels() {
         List<ListTestModel> dataSet = new ArrayList<>();
 

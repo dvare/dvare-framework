@@ -33,6 +33,8 @@ public class DataTypeMapping {
                 return DataType.DateListType;
             case SimpleDateType:
                 return DataType.SimpleDateListType;
+            case TupleType:
+                return DataType.TupleListType;
             case PairType:
                 return DataType.PairListType;
 
@@ -54,6 +56,9 @@ public class DataTypeMapping {
                 return BooleanType.class;
             }
 
+            case TupleType:
+            case TupleListType:
+                return TupleType.class;
             case DecimalType:
                 return DecimalType.class;
             case FloatType:
@@ -181,6 +186,10 @@ public class DataTypeMapping {
             }
 
 
+            case "Tuple":
+                return DataType.TupleType;
+            case "Tuple[]":
+                return DataType.TupleListType;
             case "Pair":
             case "PairImpl": {
                 return DataType.PairType;
@@ -256,6 +265,10 @@ public class DataTypeMapping {
             case SimpleDateListType: {
                 return Date[].class;
             }
+            case TupleType:
+                return Tuple.class;
+            case TupleListType:
+                return Tuple[].class;
             case PairType: {
                 return Pair.class;
             }

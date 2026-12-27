@@ -350,6 +350,47 @@ public class PairListTest {
     }
 
 
+    @Test
+    void sortsPairListByFirstFieldInBothDirections() throws ExpressionParseException, InterpretException {
+        String input = "PairList(Variable2, Variable1)";
+
+        assertEquals(List.of(3, 2, 1), evaluateListRule(input + " -> sort(DESC) -> keys()"));
+        assertEquals(List.of(1, 2, 3), evaluateListRule(input + " -> sort(ASC) -> keys()"));
+    }
+
+    @Test
+    void keepsPairFieldsTogetherWhenSortingDescending() throws ExpressionParseException, InterpretException {
+        String input = "PairList(Variable2, Variable1)";
+
+        assertEquals(List.of("42456", "42459", "42964"),
+                evaluateListRule(input + " -> sort(DESC) -> values()"));
+    }
+
+    @Test
+    void rejectsNamedSelectOnPairList() {
+        RuleConfiguration rules = new RuleConfiguration();
+        ExpressionParseException error = assertThrows(ExpressionParseException.class,
+                () -> rules.compile("PairList(Variable2, Variable1) -> select(Variable1)", ListTestModel.class));
+
+        assertTrue(error.getMessage().contains("select expects a tuple list"), error::getMessage);
+    }
+
+    @Test
+    void buildsCompletePairRowsWhenColumnsHaveDifferentLengths()
+            throws ExpressionParseException, InterpretException {
+        String input = "PairList([1,2,3], [4,5])";
+
+        assertEquals(List.of(1, 2), evaluateListRule(input + " -> keys()"));
+        assertEquals(List.of(4, 5), evaluateListRule(input + " -> values()"));
+    }
+
+    private Object evaluateListRule(String expression) throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        InstancesBinding data = new InstancesBinding();
+        data.addInstance("self", getListTestModels());
+        return rules.getEvaluator().evaluate(rules.compile(expression, ListTestModel.class), data);
+    }
+
     private List<ListTestModel> getListTestModels() {
         List<ListTestModel> dataSet = new ArrayList<>();
 

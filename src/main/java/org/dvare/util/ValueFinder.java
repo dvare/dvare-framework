@@ -19,7 +19,14 @@ public class ValueFinder {
         }
         if (object instanceof DataRow) {
             DataRow dataRow = (DataRow) object;
-            return dataRow.getValue(name);
+            if (dataRow.getData().containsKey(name)) {
+                return dataRow.getValue(name);
+            }
+            int separator = name.indexOf('.');
+            if (separator >= 0 && dataRow.getValue(name.substring(0, separator)) instanceof Tuple tuple) {
+                return tuple.fields().get(name.substring(separator + 1));
+            }
+            return null;
         } else {
 
 

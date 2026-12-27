@@ -58,6 +58,7 @@ public class ExpressionTokenizer {
         private boolean expectingOperand = true;
         private boolean inDateArguments;
         private boolean pendingArrow;
+        private final java.util.Deque<Boolean> commaScopes = new java.util.ArrayDeque<>();
 
         /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
         private Scanner(String expression) {
@@ -144,6 +145,10 @@ public class ExpressionTokenizer {
 
         /** Consumes a separator such as {@code ->} without adding it to the token list. */
         private void skipSeparator() {
+            if (current() == ',' && Boolean.TRUE.equals(commaScopes.peek())) {
+                tokens.add(",");
+                expectingOperand = true;
+            }
             pendingArrow = current() != ',';
             position += current() == ',' ? 1 : 2;
             expectingOperand = true;
@@ -250,9 +255,17 @@ public class ExpressionTokenizer {
         /** Consumes an operator and updates the context, for example entering date arguments at {@code date(}. */
         private void readOperator(String operator) {
             if ("(".equals(operator)) {
+                String previous = tokens.isEmpty() ? "" : tokens.get(tokens.size() - 1);
+                commaScopes.push(java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
+                        "select", "sort", "Sort").contains(previous));
                 inDateArguments = followsDateFunction();
             } else if (")".equals(operator)) {
+                commaScopes.poll();
                 inDateArguments = false;
+            } else if ("[".equals(operator)) {
+                commaScopes.push(false);
+            } else if ("]".equals(operator)) {
+                commaScopes.poll();
             }
             tokens.add(operator);
             position += operator.length();

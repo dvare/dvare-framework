@@ -108,6 +108,12 @@ public class VariableType {
                 variableExpression = new ListVariable(name, SimpleDateType.class);
                 break;
             }
+            case TupleType:
+                variableExpression = new TupleVariable(name);
+                break;
+            case TupleListType:
+                variableExpression = new ListVariable(name, org.dvare.expression.datatype.TupleType.class);
+                break;
             case PairType: {
                 variableExpression = new PairVariable(name);
                 break;
@@ -189,6 +195,15 @@ public class VariableType {
                     setStringValue(variable, value);
                     break;
                 }
+                case TupleType:
+                    if (variable instanceof TupleVariable tuple && value instanceof org.dvare.util.Tuple row) {
+                        tuple.setValue(row);
+                    } else if (variable instanceof ListVariable list && value instanceof List<?> rows) {
+                        list.setValue(rows);
+                    } else {
+                        throw new IllegalPropertyValueException("Expected tuple for " + variable.getName());
+                    }
+                    break;
                 case PairType: {
                     setPaitTypeValue(variable, value);
                     break;

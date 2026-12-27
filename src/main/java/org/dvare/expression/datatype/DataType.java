@@ -9,5 +9,5 @@ public enum DataType {
 
     IntegerType, FloatType, DecimalType, StringType, BooleanType, DateTimeType, SimpleDateType, DateType, PairType, TripleType, NullType, RegexType, UnknownType,
     ListType, IntegerListType, FloatListType, StringListType, BooleanListType, DateTimeListType, DateListType,
-    PairListType, TripleListType, SimpleDateListType;
+    PairListType, TripleListType, SimpleDateListType, TupleType, TupleListType;
 }
