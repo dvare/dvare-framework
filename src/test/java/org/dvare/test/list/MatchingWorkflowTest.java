@@ -44,6 +44,16 @@ class MatchingWorkflowTest {
     }
 
     @Test
+    void selectsOneColumnOrReordersMultipleFields() throws Exception {
+        assertEquals("A", run("def tmp.order:TupleType := toTuple(code, units); tmp.order -> get('code')", orders));
+        assertEquals(1, run("def tmp.orders:TupleListType := TupleList(code, units); "
+                + "tmp.orders -> getRow(2) -> get('units')", orders));
+        assertEquals(List.of("A", "B", "A"), run("TupleList(code, units) -> select(units, code) -> values()", orders));
+        assertEquals(List.of(6, 2, 4), run("def tmp.orders:TupleListType := TupleList(code, units); "
+                + "collect tmp.orders row | row.units * 2 endCollect", orders));
+    }
+
+    @Test
     void comparesListParametersByMembershipInBothDirections() throws Exception {
         String allowed = "def tmp.codes:StringListType := ['A','B','C']; ";
         assertEquals(true, run(allowed + "insideComb(code, tmp.codes)", orders));
