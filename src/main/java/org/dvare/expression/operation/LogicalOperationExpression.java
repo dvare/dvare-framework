@@ -8,6 +8,7 @@ import org.dvare.expression.operation.flow.ELSE;
 import org.dvare.expression.operation.flow.ENDIF;
 import org.dvare.expression.operation.flow.THEN;
 import org.dvare.expression.operation.utility.EndForAll;
+import org.dvare.expression.operation.utility.EndForEach;
 import org.dvare.expression.operation.utility.RightPriority;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,7 +60,7 @@ public abstract class LogicalOperationExpression extends OperationExpression {
                 // A single literal before another binary operator completes this operand.
                 boolean nextBinary = op instanceof LogicalOperationExpression
                         && op.getOperationType() != OperationType.NOT && pos == oldPos + 1;
-                if (nextBinary || op instanceof RightPriority || op instanceof EndForAll
+                if (nextBinary || op instanceof RightPriority || op instanceof EndForAll || op instanceof EndForEach
                         || op instanceof THEN || op instanceof ELSE || op instanceof ENDIF) {
                     checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
                     return pos - 1;

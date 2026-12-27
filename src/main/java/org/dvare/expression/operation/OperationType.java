@@ -103,10 +103,10 @@ public enum OperationType {
     ELSE("ELSE", "else"),
     ENDIF("ENDIF", "endif"),
 
-    FORALL("forAll", "ForAll"),
-    END_FORALL("endForAll", "EndForAll"),
-    FOREACH("forEach", "ForEach"),
-    END_FOREACH("endForEach", "EndForEach"),
+    FORALL("allMatch", "AllMatch"),
+    END_FORALL("endAllMatch", "EndAllMatch"),
+    FOREACH("collect", "Collect"),
+    END_FOREACH("endCollect", "EndCollect"),
 
     VALUES("Values", "values", "rights"),
     FILTER("Filter", "filter"),

@@ -67,7 +67,7 @@ public class CombinationExists extends Match {
 
         Expression valueParam = expressions.get(0);
         List<?> values = buildValues(instancesBinding, valueParam);
-        DataType dataType = toDataType(dataTypeExpression);
+        DataType dataType = dataTypeExpression == null ? null : toDataType(dataTypeExpression);
 
         /*match params*/
         Expression paramsExpression = expressions.get(1);

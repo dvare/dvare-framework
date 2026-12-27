@@ -14,13 +14,14 @@ import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.operation.utility.LeftPriority;
 import org.dvare.expression.operation.utility.RightPriority;
-import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.util.TrimString;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Stack;
 import java.util.StringJoiner;
 
@@ -107,7 +108,7 @@ public class Match extends OperationExpression {
 
         Expression valueParam = expressions.get(0);
         List<?> values = buildValues(instancesBinding, valueParam);
-        DataType dataType = toDataType(dataTypeExpression);
+        DataType dataType = dataTypeExpression == null ? null : toDataType(dataTypeExpression);
 
 
         /*match params*/
@@ -167,215 +168,38 @@ public class Match extends OperationExpression {
     }
 
 
-    protected List<?> buildMatchParams(InstancesBinding instancesBinding, Expression paramsExpression) throws InterpretException {
-        List matchParams = null;
-        if (paramsExpression instanceof LiteralExpression) {
-            matchParams = buildMatchParams((LiteralExpression<?>) paramsExpression);
-
-
-        } else if (paramsExpression instanceof OperationExpression) {
-            OperationExpression operationExpression = (OperationExpression) paramsExpression;
-            LiteralExpression<?> interpret = operationExpression.interpret(instancesBinding);
-
-            matchParams = buildMatchParams(interpret);
-
-        } else if (paramsExpression instanceof VariableExpression) {
-            VariableExpression<?> variableExpression = (VariableExpression<?>) paramsExpression;
-            LiteralExpression<?> literalExpression = variableExpression.interpret(instancesBinding);
-            matchParams = new ArrayList<>();
-            matchParams.add(literalExpression.getValue());
-
+    protected List<?> buildMatchParams(InstancesBinding instances, Expression parameter) throws InterpretException {
+        LiteralExpression<?> result = parameter.interpret(instances);
+        if (result instanceof ListLiteral list) {
+            return list.getValue();
         }
-        return matchParams;
+        return result instanceof NullLiteral ? List.of() : List.of(result.getValue());
     }
 
-
-    protected LiteralExpression<?> match(DataType dataType, List<?> values, List<?> matchParams, Boolean insideCombination, Boolean combinationExist) throws InterpretException {
-
-        if (dataType != null && matchParams != null && values != null) {
-
-            if (matchParams.isEmpty() && values.isEmpty()) {
-                return LiteralType.getLiteralExpression(true, BooleanType.class);
-            }
-
-
-            switch (dataType) {
-                case StringType: {
-
-
-                    List<String> stringValues = (List<String>) values;
-                    List<String> matchParamsStringValues = (List<String>) matchParams;
-
-
-                    if (insideCombination && combinationExist) {
-                        boolean result = insideCombinationString(stringValues, matchParamsStringValues) &&
-                                combinationExistString(stringValues, matchParamsStringValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-
-                    } else if (insideCombination) {
-                        boolean result = insideCombinationString(stringValues, matchParamsStringValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    } else if (combinationExist) {
-                        boolean result = combinationExistString(stringValues, matchParamsStringValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    }
-
-
-                }
-
-
-                case IntegerType: {
-
-
-                    List<Integer> integerValues = (List<Integer>) values;
-
-
-                    List<Integer> matchParamsIntegerValues = (List<Integer>) matchParams;
-
-                    if (insideCombination && combinationExist) {
-                        boolean result = insideCombinationInteger(integerValues, matchParamsIntegerValues) &&
-                                integerValues.containsAll(matchParamsIntegerValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    } else if (insideCombination) {
-                        boolean result = insideCombinationInteger(integerValues, matchParamsIntegerValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    } else if (combinationExist) {
-                        boolean result = integerValues.containsAll(matchParamsIntegerValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    }
-
-
-                }
-
-                case FloatType: {
-                    List<Float> floatValues = (List<Float>) values;
-
-                    List<Float> matchParamsFloatValues = (List<Float>) matchParams;
-
-                    if (insideCombination && combinationExist) {
-                        boolean result = insideCombinationFloat(floatValues, matchParamsFloatValues) &&
-                                floatValues.containsAll(matchParamsFloatValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    } else if (insideCombination) {
-                        boolean result = insideCombinationFloat(floatValues, matchParamsFloatValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    } else if (combinationExist) {
-                        boolean result = floatValues.containsAll(matchParamsFloatValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    }
-
-                }
-
-                default: {
-
-
-                    List<Object> objectValues = (List<Object>) values;
-                    List<Object> matchParamsValues = (List<Object>) matchParams;
-
-                    if (insideCombination && combinationExist) {
-                        return LiteralType.getLiteralExpression(
-                                insideCombination(objectValues, matchParamsValues)
-                                        && objectValues.containsAll(matchParamsValues), BooleanType.class);
-                    } else if (insideCombination) {
-                        return LiteralType.getLiteralExpression(
-                                insideCombination(objectValues, matchParamsValues), BooleanType.class);
-                    } else if (combinationExist) {
-
-                        boolean result = objectValues.containsAll(matchParamsValues);
-                        return LiteralType.getLiteralExpression(result, BooleanType.class);
-                    }
-
-
-                }
-            }
+    /** Check allowed and required values independently. Repeated values count once. */
+    protected LiteralExpression<?> match(DataType type, List<?> values, List<?> parameters,
+                                         Boolean inside, Boolean exists) throws InterpretException {
+        if (values == null || parameters == null) {
+            return new BooleanLiteral(false);
         }
-        return LiteralType.getLiteralExpression(false, BooleanType.class);
+        if (values.isEmpty() && parameters.isEmpty()) {
+            return new BooleanLiteral(true);
+        }
+        Set<Object> actual = distinctValues(values);
+        Set<Object> expected = distinctValues(parameters);
+        boolean matches = (inside || exists)
+                && (!inside || expected.containsAll(actual))
+                && (!exists || actual.containsAll(expected));
+        return new BooleanLiteral(matches);
     }
 
-
-    private Boolean insideCombinationString(List<String> stringValues, List<String> matchParamsStringValues)
-            throws InterpretException {
-
-        for (String value : stringValues) {
-            value = TrimString.trim(value);
-            if (!matchParamsStringValues.contains(value)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private Boolean combinationExistString(List<String> stringValues, List<String> matchParamsStringValues)
-            throws InterpretException {
-
-        List<String> stringValuesTrimed = new ArrayList<>();
-        for (String value : stringValues) {
-            if (value != null) {
-                stringValuesTrimed.add(TrimString.trim(value));
-            } else {
-                stringValuesTrimed.add(null);
-            }
-        }
-
-        List<String> matchParamsStringValuesTrimed = new ArrayList<>();
-        for (String value : matchParamsStringValues) {
-            if (value != null) {
-                matchParamsStringValuesTrimed.add(TrimString.trim(value));
-            } else {
-                matchParamsStringValuesTrimed.add(null);
-            }
-        }
-
-        return stringValuesTrimed.containsAll(matchParamsStringValuesTrimed);
-
-    }
-
-    private Boolean insideCombination(List<?> values, List<?> matchParamsBValues) throws InterpretException {
+    private Set<Object> distinctValues(List<?> values) {
+        Set<Object> result = new HashSet<>();
         for (Object value : values) {
-
-            if (!matchParamsBValues.contains(value)) {
-                return false;
-            }
+            result.add(value instanceof String text ? TrimString.trim(text) : value);
         }
-        return true;
-
+        return result;
     }
-
-    private Boolean insideCombinationInteger(List<Integer> integerValues, List<Integer> matchParamsIntegerValues) throws InterpretException {
-        for (Integer value : integerValues) {
-            if (!matchParamsIntegerValues.contains(value)) {
-                return false;
-            }
-        }
-        return true;
-
-    }
-
-    private Boolean insideCombinationFloat(List<Float> floatValues, List<Float> matchParamsFloatValues) throws InterpretException {
-        for (Float value : floatValues) {
-            if (!matchParamsFloatValues.contains(value)) {
-                return false;
-            }
-        }
-        return true;
-
-    }
-
-
-    private List<?> buildMatchParams(LiteralExpression<?> literalExpression) {
-        List matchParams = new ArrayList<>();
-        if (literalExpression instanceof ListLiteral) {
-            ListLiteral listLiteral = (ListLiteral) literalExpression;
-            if (listLiteral.getValue() != null) {
-                matchParams = listLiteral.getValue();
-            }
-        } else if (!(literalExpression instanceof NullLiteral)) {
-            matchParams.add(literalExpression.getValue());
-        }
-
-        return matchParams;
-    }
-
 
     @Override
     public String toString() {
@@ -393,21 +217,4 @@ public class Match extends OperationExpression {
     public void setLeftListOperand(List<Expression> leftOperand) {
         this.leftOperand = leftOperand;
     }
-
-
-   /* public static void main(String[] args) throws Exception {
-
-        Match match = new Match();
-
-
-        List messages = Arrays.asList("H",null, null,"V");
-        List params=Arrays.asList("H","V", null);
-
-        LiteralExpression result = match.match(DataType.StringType,messages ,params , false);
-        LiteralExpression result2 = match.match(DataType.StringType, messages,params, true);
-
-
-        System.out.println(match.toBoolean(result) && match.toBoolean(result2));
-
-    }*/
 }

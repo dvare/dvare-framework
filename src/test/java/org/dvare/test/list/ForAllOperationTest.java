@@ -29,7 +29,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endForAll";
+        String exp = "allMatch self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endAllMatch";
 
 
         TypeBinding typeBinding = ExpressionParser.translate(ForEachOperation.class);
@@ -73,7 +73,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "not forAll self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endForAll";
+        String exp = "not allMatch self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endAllMatch";
 
 
         TypeBinding typeBinding = ExpressionParser.translate(ForEachOperation.class);
@@ -114,7 +114,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll variable value:StringType | variable.value between [80,90] endForAll";
+        String exp = "allMatch variable value:StringType | variable.value between [80,90] endAllMatch";
 
 
         ContextsBinding contexts = new ContextsBinding();
@@ -133,7 +133,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll Variable1 value:StringType | Variable1.value in ['D81','D45F','D89'] endForAll";
+        String exp = "allMatch Variable1 value:StringType | Variable1.value in ['D81','D45F','D89'] endAllMatch";
 
 
         ContextsBinding contexts = new ContextsBinding();
@@ -168,7 +168,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll Variable1 tmp.value:StringType | tmp.value in ['D81','D45F','D89'] endForAll";
+        String exp = "allMatch Variable1 tmp.value:StringType | tmp.value in ['D81','D45F','D89'] endAllMatch";
 
 
         ContextsBinding contexts = new ContextsBinding();

@@ -26,7 +26,7 @@ public class ForEachOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forEach self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() endForEach  = [81,85,89]";
+        String exp = "collect self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() endCollect  = [81,85,89]";
 
 
         TypeBinding typeBinding = ExpressionParser.translate(ForEachOperation.class);
@@ -68,8 +68,8 @@ public class ForEachOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forEach Variable1 value:StringType | " +
-                "Variable1.value->substring(2,2)->toInteger() endForEach  = [81,45,89]";
+        String exp = "collect Variable1 value:StringType | " +
+                "Variable1.value->substring(2,2)->toInteger() endCollect  = [81,45,89]";
 
 
         ContextsBinding contexts = new ContextsBinding();
@@ -104,8 +104,8 @@ public class ForEachOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forEach Variable1 tmp.value:StringType | " +
-                "tmp.value->substring(2,2)->toInteger() endForEach  = [81,45,89]";
+        String exp = "collect Variable1 tmp.value:StringType | " +
+                "tmp.value->substring(2,2)->toInteger() endCollect  = [81,45,89]";
 
 
         ContextsBinding contexts = new ContextsBinding();
