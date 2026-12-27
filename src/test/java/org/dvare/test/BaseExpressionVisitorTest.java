@@ -462,7 +462,7 @@ public class BaseExpressionVisitorTest {
 
     @Test
     public void copiesIterationOperationExpression() {
-        IterationOperationExpression o = new IterationOperationExpression(OperationType.FORALL);
+        IterationOperationExpression o = new IterationOperationExpression(OperationType.ALL_MATCH);
         visitIterationOperationExpression(o);
     }
 
@@ -1368,16 +1368,6 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void copiesEndForAll() {
-        visitIterationOperationExpression(new EndForAll());
-    }
-
-    @Test
-    public void copiesEndForEach() {
-        visitIterationOperationExpression(new EndForEach());
-    }
-
-    @Test
     public void copiesExpressionSeparator() {
         BooleanVariable ol = new BooleanVariable("B", true);
         StringVariable or = new StringVariable("S", "val");
@@ -1407,13 +1397,23 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void copiesForAll() {
-        visitIterationOperationExpression(new ForAll());
+    public void copiesAllMatch() {
+        visitIterationOperationExpression(new AllMatch());
     }
 
     @Test
-    public void copiesForEach() {
-        visitIterationOperationExpression(new ForEach());
+    public void copiesAnyMatch() {
+        visitIterationOperationExpression(new AnyMatch());
+    }
+
+    @Test
+    public void copiesNoneMatch() {
+        visitIterationOperationExpression(new NoneMatch());
+    }
+
+    @Test
+    public void copiesCollect() {
+        visitIterationOperationExpression(new Collect());
     }
 
     private String trimCollapseWhiteSpace(String s) {

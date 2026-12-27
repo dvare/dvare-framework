@@ -795,28 +795,28 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
-    public Expression visit(EndForAll efa) {
-        return copyOperation(efa, new EndForAll(), this::setIterationOperation);
-    }
-
-    @Override
-    public Expression visit(EndForEach efe) {
-        return copyOperation(efe, new EndForEach(), this::setIterationOperation);
-    }
-
-    @Override
     public Expression visit(ExpressionSeparator es) {
         return copyOperation(es, new ExpressionSeparator(), this::setLeftRightOperandNotNull);
     }
 
     @Override
-    public Expression visit(ForAll fa) {
-        return copyOperation(fa, new ForAll(), this::setIterationOperation);
+    public Expression visit(AllMatch fa) {
+        return copyOperation(fa, new AllMatch(), this::setIterationOperation);
     }
 
     @Override
-    public Expression visit(ForEach fe) {
-        return copyOperation(fe, new ForEach(), this::setIterationOperation);
+    public Expression visit(AnyMatch fa) {
+        return copyOperation(fa, new AnyMatch(), this::setIterationOperation);
+    }
+
+    @Override
+    public Expression visit(NoneMatch fa) {
+        return copyOperation(fa, new NoneMatch(), this::setIterationOperation);
+    }
+
+    @Override
+    public Expression visit(Collect fe) {
+        return copyOperation(fe, new Collect(), this::setIterationOperation);
     }
 
     @Override
@@ -985,6 +985,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     protected void setIterationOperation(IterationOperationExpression o, IterationOperationExpression n) {
+        n.copyScopeFrom(o);
+        setAggregationOperation(o, n);
         n.setElementType(o.getElementType());
         if (o.getReferenceContext() != null) {
             n.setReferenceContext(o.getReferenceContext().accept(this));
@@ -992,7 +994,9 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
         if (o.getDerivedContext() != null) {
             n.setDerivedContext((NamedExpression) o.getDerivedContext().accept(this));
         }
-        setLeftRightOperandNotNull(o, n);
+        if (o.getRightOperand() != null) {
+            n.setRightOperand(o.getRightOperand().accept(this));
+        }
     }
 
     protected List<Expression> transformedList(List<Expression> l) {

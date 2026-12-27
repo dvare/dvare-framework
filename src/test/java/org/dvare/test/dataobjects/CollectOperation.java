@@ -1,6 +1,6 @@
 package org.dvare.test.dataobjects;
 
-public class ForEachOperation {
+public class CollectOperation {
     public String Variable1;
     public Integer Variable2;
 

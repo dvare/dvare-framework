@@ -3,28 +3,31 @@ package org.dvare.expression.operation;
 import org.dvare.binding.data.DataRow;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.model.ContextsBinding;
-import org.dvare.exceptions.interpreter.InterpretException;
-import org.dvare.expression.literal.ListLiteral;
-import org.dvare.expression.literal.LiteralExpression;
-import org.dvare.expression.operation.list.ValuesOperation;
-import org.dvare.expression.veriable.ListVariable;
-import org.dvare.parser.ExpressionParser;
-import org.dvare.util.Tuple;
 import org.dvare.binding.model.TypeBinding;
+import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.NamedExpression;
 import org.dvare.expression.datatype.DataType;
+import org.dvare.expression.literal.BooleanLiteral;
+import org.dvare.expression.literal.ListLiteral;
+import org.dvare.expression.literal.LiteralExpression;
+import org.dvare.expression.literal.NullLiteral;
+import org.dvare.expression.operation.list.RowOperation;
+import org.dvare.expression.operation.list.ValuesOperation;
+import org.dvare.expression.veriable.ListVariable;
 import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.expression.veriable.VariableType;
+import org.dvare.parser.ExpressionParser;
+import org.dvare.util.Tuple;
 import org.dvare.util.TypeFinder;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Stack;
 
-public class IterationOperationExpression extends OperationExpression {
+public class IterationOperationExpression extends RowOperation {
 
     protected Expression referenceContext;
     protected NamedExpression derivedContext;
@@ -46,11 +49,15 @@ public class IterationOperationExpression extends OperationExpression {
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
-        int start = pos + 1;
-        boolean implicit = start + 1 < tokens.length && "|".equals(tokens[start + 1]);
+        int end = closingParenthesis(tokens, pos + 1);
+        int start = pos + 2;
+        boolean implicit = start + 1 < end && "|".equals(tokens[start + 1]);
         int alias = implicit ? start : start + 1;
-        if (alias + 1 >= tokens.length || !"|".equals(tokens[alias + 1])) {
-            throw new ExpressionParseException("Expected a row name followed by |").atToken(start);
+        if (alias + 1 >= end || !"|".equals(tokens[alias + 1]) || "let".equalsIgnoreCase(tokens[start])) {
+            if (pos == 0 || start >= end) {
+                throw new ExpressionParseException("Expected a row name followed by |").atToken(start);
+            }
+            return super.parse(tokens, pos, stack, contexts);
         }
         String source = implicit ? "self" : tokens[start];
         String name = tokens[alias];
@@ -63,8 +70,8 @@ public class IterationOperationExpression extends OperationExpression {
         } else {
             bindVariable(source, name, local, start);
         }
-        int end = findNextExpression(tokens, alias + 2, stack, local);
-        leftOperand = stack.pop();
+        leftOperand = new ExpressionParser(configurationRegistry).parseArgument(tokens, alias + 2, end, local);
+        resultType = inferredType(leftOperand, local);
         stack.push(this);
         return end;
     }
@@ -106,23 +113,25 @@ public class IterationOperationExpression extends OperationExpression {
     }
 
     @Override
-    public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
-            throws ExpressionParseException {
-        int depth = 0;
-        for (int index = pos; index < tokens.length; index++) {
-            String token = tokens[index];
-            if (OperationType.FORALL.getTokens().contains(token) || OperationType.FOREACH.getTokens().contains(token)) {
-                depth++;
-            } else if (OperationType.END_FORALL.getTokens().contains(token)
-                    || OperationType.END_FOREACH.getTokens().contains(token)) {
-                if (depth == 0) {
-                    stack.push(new ExpressionParser(configurationRegistry).parseArgument(tokens, pos, index, contexts));
-                    return index;
-                }
-                depth--;
+    public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
+        List<?> values = referenceContext == null ? extractValues(instances, leftOperand) : items(instances);
+        if (values == null) {
+            return operationType == OperationType.COLLECT ? new NullLiteral<>() : new BooleanLiteral(false);
+        }
+        Evaluation body = referenceContext == null ? evaluator(instances) : item -> evaluateItem(instances, item);
+        if (operationType == OperationType.COLLECT) {
+            return mappedValues(values, body, true);
+        }
+        for (Object value : values) {
+            boolean matches = ListItemExpression.isMatch(body.evaluate(value));
+            if (operationType == OperationType.ALL_MATCH && !matches) {
+                return new BooleanLiteral(false);
+            }
+            if (operationType != OperationType.ALL_MATCH && matches) {
+                return new BooleanLiteral(operationType == OperationType.ANY_MATCH);
             }
         }
-        throw new ExpressionParseException("Missing iteration terminator").atToken(tokens.length);
+        return new BooleanLiteral(operationType != OperationType.ANY_MATCH);
     }
 
     /** Read complete rows, including pair, triple and tuple list elements. */
@@ -175,12 +184,13 @@ public class IterationOperationExpression extends OperationExpression {
         this.derivedContext = derivedContext;
     }
 
-    /** Preserve the loop header and terminator, e.g. {@code allMatch self row | true endAllMatch}. */
     @Override
     public String toString() {
+        if (referenceContext == null) {
+            return super.toString();
+        }
         String type = elementType == null ? "" : ":" + elementType;
-        OperationType end = operationType == OperationType.FORALL ? OperationType.END_FORALL : OperationType.END_FOREACH;
-        return getSymbols().get(0) + " " + referenceContext + " " + derivedContext + type
-                + " | " + leftOperand + " " + end.getTokens().get(0);
+        String source = "self".equals(referenceContext.toString()) ? "" : referenceContext + ", ";
+        return getSymbols().get(0) + "(" + source + derivedContext + type + " | " + leftOperand.toString().trim() + ")";
     }
 }

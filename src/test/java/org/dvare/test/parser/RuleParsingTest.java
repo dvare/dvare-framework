@@ -79,8 +79,8 @@ public class RuleParsingTest {
         roundTrip("IF false THEN 1 ELSE IF true THEN 2 ELSE 3 ENDIF", 2);
         roundTrip("def tmp.qty:IntegerType := 4 ; tmp.qty + 1", 5);
         roundTrip("invoke(Variable1#substring, 0, 2)", "AB");
-        roundTrip("collect row | row.Variable2 * 2 endCollect", List.of(4));
-        roundTrip("allMatch self row | row.Variable2 > 0 endAllMatch", true);
+        roundTrip("collect(row | row.Variable2 * 2)", List.of(4));
+        roundTrip("allMatch(self, row | row.Variable2 > 0)", true);
         roundTrip("(date(12-05-2016, dd-MM-yyyy) - date(12-05-1990, dd-MM-yyyy)) = date(01-01-0026, dd-MM-yyyy)", true);
         roundTrip("dateTime(12-05-2016-15:30:00, dd-MM-yyyy-HH:mm:ss)", LocalDateTime.of(2016, 5, 12, 15, 30));
     }

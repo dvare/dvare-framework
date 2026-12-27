@@ -29,17 +29,17 @@ class MatchingWorkflowTest {
 
     @Test
     void matchesAndCollectsUsingALocalRowName() throws Exception {
-        assertEquals(false, run("allMatch row | row.units > 1 endAllMatch", orders));
-        assertEquals(true, run("allMatch row | row.units > 1 endAllMatch", List.of()));
-        assertEquals(List.of(6, 2, 4), run("collect row | row.units * 2 endCollect", orders));
-        assertEquals(List.of(), run("collect row | row.code endCollect", List.of()));
+        assertEquals(false, run("allMatch(row | row.units > 1)", orders));
+        assertEquals(true, run("allMatch(row | row.units > 1)", List.of()));
+        assertEquals(List.of(6, 2, 4), run("collect(row | row.units * 2)", orders));
+        assertEquals(List.of(), run("collect(row | row.code)", List.of()));
     }
 
     @Test
     void iteratesCompleteTupleRowsAndProjectsFields() throws Exception {
         String rows = "def tmp.rows:TupleListType := TupleList(code, units); ";
-        assertEquals(List.of("A", "B", "A"), run(rows + "collect tmp.rows row | row.code endCollect", orders));
-        assertEquals(true, run(rows + "allMatch tmp.rows row | row.units > 0 endAllMatch", orders));
+        assertEquals(List.of("A", "B", "A"), run(rows + "collect(tmp.rows, row | row.code)", orders));
+        assertEquals(true, run(rows + "allMatch(tmp.rows, row | row.units > 0)", orders));
         assertEquals(List.of(3, 1, 2), run(rows + "tmp.rows -> select(units)", orders));
     }
 
@@ -50,7 +50,7 @@ class MatchingWorkflowTest {
                 + "tmp.orders -> getRow(2) -> get('units')", orders));
         assertEquals(List.of("A", "B", "A"), run("TupleList(code, units) -> select(units, code) -> values()", orders));
         assertEquals(List.of(6, 2, 4), run("def tmp.orders:TupleListType := TupleList(code, units); "
-                + "collect tmp.orders row | row.units * 2 endCollect", orders));
+                + "collect(tmp.orders, row | row.units * 2)", orders));
     }
 
     @Test
@@ -64,9 +64,41 @@ class MatchingWorkflowTest {
     }
 
     @Test
-    void rejectsRetiredSyntaxAndMismatchedTerminators() {
+    void supportsAllThreePredicatesAndCollectionOnChains() throws Exception {
+        String rows = "TupleList(code, units) -> filter(units > 1) -> ";
+        assertEquals(true, run(rows + "allMatch(units < 4)", orders));
+        assertEquals(true, run(rows + "anyMatch(units = 2)", orders));
+        assertEquals(true, run(rows + "noneMatch(units = 1)", orders));
+        assertEquals(List.of(6, 4), run(rows + "collect(units * 2)", orders));
+        assertEquals(10, run(rows + "collect(units * 2) -> sum()", orders));
+        assertEquals(false, run("anyMatch(row | row.units > 2)", List.of()));
+        assertEquals(true, run("noneMatch(row | row.units > 2)", List.of()));
+        assertEquals(false, run("noneMatch(row | row.units = 1)", orders));
+        assertEquals(true, run("anyMatch(row | row.units = 1)", orders));
+    }
+
+    @Test
+    void combinationAliasesKeepTheOriginalMembershipRules() throws Exception {
+        for (String name : List.of("insideComb", "containsOnly", "ContainsOnly")) {
+            assertEquals(true, run(name + "(code, ['A','B','C'])", orders));
+            assertEquals(false, run(name + "(code, ['A'])", orders));
+        }
+        for (String name : List.of("combExists", "containsAll", "ContainsAll")) {
+            assertEquals(true, run(name + "(code, ['A'])", orders));
+            assertEquals(false, run(name + "(code, ['A','C'])", orders));
+        }
+        for (String name : List.of("insideExistsComb", "containsExactly", "ContainsExactly")) {
+            assertEquals(true, run(name + "(code, ['B','A'])", orders));
+            assertEquals(false, run(name + "(code, ['A','B','C'])", orders));
+            assertEquals(false, run(name + "(code, ['B'])", orders));
+        }
+    }
+
+    @Test
+    void rejectsRetiredSyntaxAndIncompleteScopes() {
         for (String rule : List.of("forAll self row | true endForAll", "forEach self row | row.code endForEach",
-                "allMatch row | true endCollect", "collect row | endCollect")) {
+                "allMatch row | true endAllMatch", "collect row | row.code endCollect",
+                "anyMatch(row | true", "noneMatch(row | )", "collect()")) {
             assertThrows(ExpressionParseException.class, () -> rules.compile(rule, Order.class));
         }
     }

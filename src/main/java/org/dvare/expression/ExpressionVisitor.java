@@ -225,11 +225,13 @@ public interface ExpressionVisitor<T> {
     T visit(DateOperation d);
     T visit(DateTimeOperation dt);
     T visit(DefOperation d);
-    T visit(EndForAll efa);
-    T visit(EndForEach efe);
     T visit(ExpressionSeparator es);
-    T visit(ForAll fa);
-    T visit(ForEach fe);
+    T visit(AllMatch fa);
+
+    T visit(AnyMatch fa);
+
+    T visit(NoneMatch fa);
+    T visit(Collect fe);
     T visit(Function f);
     T visit(Invoke i);
     T visit(LeftPriority lp);
