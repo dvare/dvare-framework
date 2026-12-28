@@ -102,4 +102,13 @@ class MatchingWorkflowTest {
             assertThrows(ExpressionParseException.class, () -> rules.compile(rule, Order.class));
         }
     }
+
+    @Test
+    void rejectsNonBooleanPredicatesAndInvalidMatchFlagsDuringCompilation() {
+        for (String rule : List.of("allMatch(row | row.units)", "anyMatch(row | row.code)",
+                "noneMatch(row | row.units * 2)", "TupleList(code, units) -> filter(units)",
+                "match(code, ['A'], 'invalid')", "match(code, ['A'], false, true, false)")) {
+            assertThrows(ExpressionParseException.class, () -> rules.compile(rule, Order.class), rule);
+        }
+    }
 }

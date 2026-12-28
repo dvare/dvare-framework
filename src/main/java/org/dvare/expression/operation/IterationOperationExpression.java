@@ -72,6 +72,7 @@ public class IterationOperationExpression extends RowOperation {
         }
         leftOperand = new ExpressionParser(configurationRegistry).parseArgument(tokens, alias + 2, end, local);
         resultType = inferredType(leftOperand, local);
+        validatePredicate(alias + 2);
         stack.push(this);
         return end;
     }

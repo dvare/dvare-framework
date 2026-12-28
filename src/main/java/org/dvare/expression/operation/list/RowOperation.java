@@ -69,7 +69,21 @@ public abstract class RowOperation extends ListOperationExpression {
         Expression argument = parser.parseArgument(tokens, start, call.end(), local);
         rightOperand.add(argument);
         resultType = TupleSchema.inferredType(argument, local);
+        validatePredicate(start);
         return call.end();
+    }
+
+    /** Reject a known non-boolean predicate such as filter(units) during parsing. */
+    protected void validatePredicate(int token) throws ExpressionParseException {
+        boolean predicate = switch (operationType) {
+            case FILTER, ALL_MATCH, ANY_MATCH, NONE_MATCH -> true;
+            default -> false;
+        };
+        if (predicate && resultType != null && resultType != DataType.BooleanType
+                && resultType != DataType.NullType) {
+            throw new ExpressionParseException(getSymbols().get(0) + " predicate must return a boolean")
+                    .atToken(token);
+        }
     }
 
     /** Bind an explicit positional row, for example {@code let p:PairType | p -> getValue()}. */
