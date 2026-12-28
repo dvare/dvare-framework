@@ -89,6 +89,13 @@ public class RuleParsingTest {
     }
 
     @Test
+    void printsArithmeticSymbolsAndReadableGroups() throws Exception {
+        String rule = "(1 + 2) * 3";
+        assertEquals(rule, config.getParser().fromString(rule, types).toString());
+        roundTrip(rule, 9);
+    }
+
+    @Test
     void retainsBoundFunctionInstance() throws Exception {
         Offset offset = new Offset(3);
         FunctionBinding binding = new FunctionBinding("addOffset", offset, IntegerType.class);

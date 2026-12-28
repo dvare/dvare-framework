@@ -223,22 +223,10 @@ public abstract class OperationExpression extends Expression {
 
     @Override
     public String toString() {
-        StringBuilder toStringBuilder = new StringBuilder();
-
-        if (leftOperand != null) {
-            toStringBuilder.append(leftOperand.toString());
-            toStringBuilder.append(" ");
-        }
-
-        toStringBuilder.append(operationType.getTokens().get(0));
-        toStringBuilder.append(" ");
-
-        if (rightOperand != null) {
-            toStringBuilder.append(rightOperand.toString());
-            toStringBuilder.append(" ");
-        }
-
-        return toStringBuilder.toString();
+        String token = getSymbols().get(0);
+        String left = leftOperand == null ? "" : leftOperand.toString().trim() + " ";
+        String right = rightOperand == null ? "" : " " + rightOperand.toString().trim();
+        return left + token + right;
     }
 
     public Expression getLeftOperand() {
