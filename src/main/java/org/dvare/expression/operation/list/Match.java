@@ -47,6 +47,9 @@ public class Match extends OperationExpression {
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contextss) throws ExpressionParseException {
 
+        if (pos + 1 >= tokens.length || !"(".equals(tokens[pos + 1])) {
+            throw new ExpressionParseException("Expected ( after match").atToken(pos + 1);
+        }
         pos = findNextExpression(tokens, pos + 1, stack, contextss);
 
         computeParam(leftOperand);
@@ -58,12 +61,14 @@ public class Match extends OperationExpression {
     private void computeParam(List<Expression> expressions) throws ExpressionParseException {
 
 
-        if (expressions == null || expressions.size() < 2) {
-            String error = "Match Operation minimum two parameter";
-            logger.error(error);
-            throw new ExpressionParseException(error);
+        if (expressions == null || expressions.size() < 2 || expressions.size() > 4) {
+            throw new ExpressionParseException("match expects two values and up to two boolean flags");
         }
-
+        for (int index = 2; index < expressions.size(); index++) {
+            if (!(expressions.get(index) instanceof BooleanLiteral)) {
+                throw new ExpressionParseException("match flags must be boolean literals");
+            }
+        }
 
         if (logger.isDebugEnabled()) {
             logger.debug("OperationExpression Call Expression : {}", getClass().getSimpleName());
@@ -92,7 +97,7 @@ public class Match extends OperationExpression {
 
             }
         }
-        return pos;
+        throw new ExpressionParseException("Expected )").atToken(tokens.length);
     }
 
 
