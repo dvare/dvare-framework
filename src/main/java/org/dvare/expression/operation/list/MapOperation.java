@@ -5,15 +5,10 @@ import org.dvare.binding.data.InstancesBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
-import org.dvare.expression.datatype.DataTypeExpression;
-import org.dvare.expression.datatype.ListType;
-import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.OperationType;
-import org.dvare.util.DataTypeMapping;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -36,18 +31,7 @@ public class MapOperation extends RowOperation {
         if (values == null) {
             return new NullLiteral<>();
         }
-        Evaluation mapping = evaluator(instances);
-        Class<? extends DataTypeExpression> type = resultType == null
-                ? ListType.class : DataTypeMapping.getDataTypeClass(resultType);
-        List<Object> results = new ArrayList<>(values.size());
-        for (Object value : values) {
-            LiteralExpression<?> result = mapping.evaluate(value);
-            if (!(result instanceof NullLiteral)) {
-                type = result.getType();
-            }
-            results.add(result.getValue());
-        }
-        return new ListLiteral(results, type);
+        return mappedValues(values, evaluator(instances), false);
     }
 
     @Override

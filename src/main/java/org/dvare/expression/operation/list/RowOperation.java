@@ -7,23 +7,30 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.DataType;
+import org.dvare.expression.datatype.DataTypeExpression;
+import org.dvare.expression.datatype.ListType;
+import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
+import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.ListItemExpression;
 import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.parser.ExpressionParser;
+import org.dvare.util.DataTypeMapping;
 import org.dvare.util.Tuple;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
 /** Shared argument parsing for map and filter, including named tuple fields. */
-abstract class RowOperation extends ListOperationExpression {
+public abstract class RowOperation extends ListOperationExpression {
     private String tupleScope;
     private String itemName;
     private DataType itemType;
     protected DataType resultType;
 
-    RowOperation(OperationType operation) {
+    protected RowOperation(OperationType operation) {
         super(operation);
     }
 
@@ -98,6 +105,31 @@ abstract class RowOperation extends ListOperationExpression {
             }
             return expression.interpret(TupleSchema.rowData(instances, tuple, tupleScope));
         };
+    }
+
+    protected static int closingParenthesis(String[] tokens, int opening) throws ExpressionParseException {
+        return TupleArguments.read(tokens, opening).end();
+    }
+
+    protected static DataType inferredType(Expression expression, ContextsBinding contexts) {
+        return TupleSchema.inferredType(expression, contexts);
+    }
+
+    /** Map preserves null entries. Collect skips missing results. */
+    protected ListLiteral mappedValues(List<?> values, Evaluation mapping, boolean skipNulls) throws InterpretException {
+        Class<? extends DataTypeExpression> type = resultType == null
+                ? ListType.class : DataTypeMapping.getDataTypeClass(resultType);
+        List<Object> results = new ArrayList<>(values.size());
+        for (Object value : values) {
+            LiteralExpression<?> result = mapping.evaluate(value);
+            if (!(result instanceof NullLiteral)) {
+                type = result.getType();
+            }
+            if (!skipNulls || result.getValue() != null) {
+                results.add(result.getValue());
+            }
+        }
+        return new ListLiteral(results, type);
     }
 
     @FunctionalInterface

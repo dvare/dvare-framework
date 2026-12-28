@@ -10,7 +10,7 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.parser.ExpressionParser;
-import org.dvare.test.dataobjects.ForEachOperation;
+import org.dvare.test.dataobjects.CollectOperation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -21,18 +21,18 @@ import java.util.Arrays;
 import java.util.List;
 
 
-public class ForAllOperationTest {
-    private static final Logger logger = LoggerFactory.getLogger(ForAllOperationTest.class);
+public class AllMatchOperationTest {
+    private static final Logger logger = LoggerFactory.getLogger(AllMatchOperationTest.class);
 
     @Test
     public void checksRangeForEveryRow() throws ExpressionParseException, InterpretException {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endForAll";
+        String exp = "allMatch(self, selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90])";
 
 
-        TypeBinding typeBinding = ExpressionParser.translate(ForEachOperation.class);
+        TypeBinding typeBinding = ExpressionParser.translate(CollectOperation.class);
         ContextsBinding contexts = new ContextsBinding();
         contexts.addContext("self", typeBinding);
 
@@ -43,18 +43,18 @@ public class ForAllOperationTest {
         RuleBinding rule = new RuleBinding(expression);
 
 
-        List<ForEachOperation> dataset = new ArrayList<>();
+        List<CollectOperation> dataset = new ArrayList<>();
 
 
-        ForEachOperation eachOperation1 = new ForEachOperation();
+        CollectOperation eachOperation1 = new CollectOperation();
         eachOperation1.setVariable1("D81");
         dataset.add(eachOperation1);
 
-        ForEachOperation eachOperation2 = new ForEachOperation();
+        CollectOperation eachOperation2 = new CollectOperation();
         eachOperation2.setVariable1("D85");
         dataset.add(eachOperation2);
 
-        ForEachOperation eachOperation3 = new ForEachOperation();
+        CollectOperation eachOperation3 = new CollectOperation();
         eachOperation3.setVariable1("D89");
         dataset.add(eachOperation3);
 
@@ -73,10 +73,10 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "not forAll self selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90] endForAll";
+        String exp = "not allMatch(self, selfInstance | selfInstance.Variable1->substring(2,2)->toInteger() between [80,90])";
 
 
-        TypeBinding typeBinding = ExpressionParser.translate(ForEachOperation.class);
+        TypeBinding typeBinding = ExpressionParser.translate(CollectOperation.class);
         ContextsBinding contexts = new ContextsBinding();
         contexts.addContext("self", typeBinding);
 
@@ -84,18 +84,18 @@ public class ForAllOperationTest {
         RuleBinding rule = new RuleBinding(expression);
 
 
-        List<ForEachOperation> dataSet = new ArrayList<>();
+        List<CollectOperation> dataSet = new ArrayList<>();
 
 
-        ForEachOperation eachOperation1 = new ForEachOperation();
+        CollectOperation eachOperation1 = new CollectOperation();
         eachOperation1.setVariable1("D81");
         dataSet.add(eachOperation1);
 
-        ForEachOperation eachOperation2 = new ForEachOperation();
+        CollectOperation eachOperation2 = new CollectOperation();
         eachOperation2.setVariable1("D45F");
         dataSet.add(eachOperation2);
 
-        ForEachOperation eachOperation3 = new ForEachOperation();
+        CollectOperation eachOperation3 = new CollectOperation();
         eachOperation3.setVariable1("D89");
         dataSet.add(eachOperation3);
 
@@ -114,7 +114,7 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll variable value:StringType | variable.value between [80,90] endForAll";
+        String exp = "allMatch(variable, value:StringType | variable.value between [80,90])";
 
 
         ContextsBinding contexts = new ContextsBinding();
@@ -133,24 +133,24 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll Variable1 value:StringType | Variable1.value in ['D81','D45F','D89'] endForAll";
+        String exp = "allMatch(Variable1, value:StringType | Variable1.value in ['D81','D45F','D89'])";
 
 
         ContextsBinding contexts = new ContextsBinding();
-        contexts.addContext("self", ExpressionParser.translate(ForEachOperation.class));
+        contexts.addContext("self", ExpressionParser.translate(CollectOperation.class));
 
         Expression expression = factory.getParser().fromString(exp, contexts);
 
 
-        ForEachOperation eachOperation1 = new ForEachOperation();
+        CollectOperation eachOperation1 = new CollectOperation();
         eachOperation1.setVariable1("D81");
 
 
-        ForEachOperation eachOperation2 = new ForEachOperation();
+        CollectOperation eachOperation2 = new CollectOperation();
         eachOperation2.setVariable1("D45F");
 
 
-        ForEachOperation eachOperation3 = new ForEachOperation();
+        CollectOperation eachOperation3 = new CollectOperation();
         eachOperation3.setVariable1("D89");
 
 
@@ -168,24 +168,24 @@ public class ForAllOperationTest {
 
         RuleConfiguration factory = new RuleConfiguration();
 
-        String exp = "forAll Variable1 tmp.value:StringType | tmp.value in ['D81','D45F','D89'] endForAll";
+        String exp = "allMatch(Variable1, tmp.value:StringType | tmp.value in ['D81','D45F','D89'])";
 
 
         ContextsBinding contexts = new ContextsBinding();
-        contexts.addContext("self", ExpressionParser.translate(ForEachOperation.class));
+        contexts.addContext("self", ExpressionParser.translate(CollectOperation.class));
 
         Expression expression = factory.getParser().fromString(exp, contexts);
 
 
-        ForEachOperation eachOperation1 = new ForEachOperation();
+        CollectOperation eachOperation1 = new CollectOperation();
         eachOperation1.setVariable1("D81");
 
 
-        ForEachOperation eachOperation2 = new ForEachOperation();
+        CollectOperation eachOperation2 = new CollectOperation();
         eachOperation2.setVariable1("D45F");
 
 
-        ForEachOperation eachOperation3 = new ForEachOperation();
+        CollectOperation eachOperation3 = new CollectOperation();
         eachOperation3.setVariable1("D89");
 
 

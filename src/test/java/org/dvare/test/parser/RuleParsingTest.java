@@ -65,7 +65,7 @@ public class RuleParsingTest {
             row.setVariable1("ABC");
             row.setVariable2(2);
             InstancesBinding data = new InstancesBinding();
-            data.addInstance("self", rule.startsWith("for") ? List.of(row) : row);
+            data.addInstance("self", expression instanceof org.dvare.expression.operation.IterationOperationExpression ? List.of(row) : row);
             assertEquals(expected, config.getEvaluator().evaluate(new RuleBinding(expression), data), rule);
         }
     }
@@ -79,7 +79,11 @@ public class RuleParsingTest {
         roundTrip("IF false THEN 1 ELSE IF true THEN 2 ELSE 3 ENDIF", 2);
         roundTrip("def tmp.qty:IntegerType := 4 ; tmp.qty + 1", 5);
         roundTrip("invoke(Variable1#substring, 0, 2)", "AB");
-        roundTrip("forAll self row | row.Variable2 > 0 endForAll", true);
+        roundTrip("insideComb([1,2], [1,2,3])", true);
+        roundTrip("combExists([1,2], [1])", true);
+        roundTrip("insideExistsComb([1,2], [2,1])", true);
+        roundTrip("collect(row | row.Variable2 * 2)", List.of(4));
+        roundTrip("allMatch(self, row | row.Variable2 > 0)", true);
         roundTrip("(date(12-05-2016, dd-MM-yyyy) - date(12-05-1990, dd-MM-yyyy)) = date(01-01-0026, dd-MM-yyyy)", true);
         roundTrip("dateTime(12-05-2016-15:30:00, dd-MM-yyyy-HH:mm:ss)", LocalDateTime.of(2016, 5, 12, 15, 30));
     }

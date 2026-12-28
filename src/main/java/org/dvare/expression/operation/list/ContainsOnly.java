@@ -20,13 +20,13 @@ import java.util.Stack;
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.BOTH_INSIDE_EXISTS_COMB)
-public class InsideExistsCombination extends Match {
-    private static final Logger logger = LoggerFactory.getLogger(InsideExistsCombination.class);
+@Operation(type = OperationType.CONTAINS_ONLY)
+public class ContainsOnly extends Match {
+    private static final Logger logger = LoggerFactory.getLogger(ContainsOnly.class);
 
 
-    public InsideExistsCombination() {
-        super(OperationType.BOTH_INSIDE_EXISTS_COMB);
+    public ContainsOnly() {
+        super(OperationType.CONTAINS_ONLY);
     }
 
 
@@ -44,7 +44,7 @@ public class InsideExistsCombination extends Match {
     private void computeParam(List<Expression> expressions) throws ExpressionParseException {
 
         if (expressions == null || expressions.size() != 2) {
-            String error = "InsideComb Operation must have two parameter";
+            String error = "containsOnly requires two arguments";
             logger.error(error);
             throw new ExpressionParseException(error);
 
@@ -71,14 +71,14 @@ public class InsideExistsCombination extends Match {
 
         Expression valueParam = expressions.get(0);
         List<?> values = buildValues(instancesBinding, valueParam);
-        DataType dataType = toDataType(dataTypeExpression);
+        DataType dataType = dataTypeExpression == null ? null : toDataType(dataTypeExpression);
 
         /*match params*/
         Expression paramsExpression = expressions.get(1);
         List<?> matchParams = buildMatchParams(instancesBinding, paramsExpression);
 
 
-        return match(dataType, values, matchParams, true, true);
+        return match(dataType, values, matchParams, true, false);
     }
 
     @Override

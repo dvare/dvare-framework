@@ -18,7 +18,7 @@ final class RuleSyntax {
             LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, IN, NOT_IN, BETWEEN, ADD, SUBTRACT, MUL, DIVIDE,
             POWER, MIN, MAX, ASSIGN, TERNARY);
     private static final EnumSet<OperationType> NEEDS_VALUE = EnumSet.of(IF, THEN, ELSE, NOT, DEF, LET);
-    private static final EnumSet<OperationType> CLOSERS = EnumSet.of(RIGHT_END, LIST_END, ENDIF, END_FORALL, END_FOREACH);
+    private static final EnumSet<OperationType> CLOSERS = EnumSet.of(RIGHT_END, LIST_END, ENDIF);
 
     static {
         for (OperationType type : OperationType.values()) {
@@ -57,10 +57,6 @@ final class RuleSyntax {
                 expected.push(ENDIF);
             } else if (type == ELSE && expected.peek() != ENDIF) {
                 throw new ExpressionParseException("Unexpected ELSE").atToken(i);
-            } else if (type == FORALL) {
-                expected.push(END_FORALL);
-            } else if (type == FOREACH) {
-                expected.push(END_FOREACH);
             } else if (CLOSERS.contains(type) && expected.poll() != type) {
                 throw new ExpressionParseException("Unexpected " + tokens[i]).atToken(i);
             }

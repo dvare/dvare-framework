@@ -20,7 +20,6 @@ import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.list.TupleSchema;
 import org.dvare.expression.operation.utility.DefOperation;
-import org.dvare.expression.operation.utility.EndForAll;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.veriable.*;
 import org.dvare.parser.ExpressionTokenizer;
@@ -126,7 +125,7 @@ public class AssignOperationExpression extends OperationExpression {
             OperationExpression op = configurationRegistry.getOperation(token);
             if (op != null) {
                 if (op instanceof ExpressionSeparator || op instanceof ConditionOperationExpression ||
-                        op instanceof EndForAll || op instanceof DefOperation) {
+                        op instanceof DefOperation) {
                     return pos - 1;
                 }
                 pos = op.parseAt(tokens, pos, stack, contexts);
