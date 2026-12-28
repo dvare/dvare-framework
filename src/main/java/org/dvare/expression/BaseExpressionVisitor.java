@@ -385,6 +385,26 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(ContainsAny operation) {
+        return copyOperation(operation, new ContainsAny(), this::setMatch);
+    }
+
+    @Override
+    public Expression visit(ContainsNone operation) {
+        return copyOperation(operation, new ContainsNone(), this::setMatch);
+    }
+
+    @Override
+    public Expression visit(TakeOperation operation) {
+        return copyOperation(operation, new TakeOperation(), this::setAggregationOperation);
+    }
+
+    @Override
+    public Expression visit(SkipOperation operation) {
+        return copyOperation(operation, new SkipOperation(), this::setAggregationOperation);
+    }
+
+    @Override
     public Expression visit(DistinctOperation d) {
         return copyOperation(d, new DistinctOperation(), this::setLeftOperandNotNull);
     }
