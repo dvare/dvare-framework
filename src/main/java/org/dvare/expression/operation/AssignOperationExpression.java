@@ -56,7 +56,8 @@ public class AssignOperationExpression extends OperationExpression {
                         TypeFinder.findType(tokenType.token, contexts.getContext(tokenType.type)) != null) {
                     TypeBinding typeBinding = contexts.getContext(tokenType.type);
                     DataType variableType = TypeFinder.findType(tokenType.token, typeBinding);
-                    this.leftOperand = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type);
+                    this.leftOperand = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type,
+                            contexts, configurationRegistry);
 
                 }
             } else {
@@ -76,7 +77,7 @@ public class AssignOperationExpression extends OperationExpression {
                     stack.push(this.leftOperand);
 
                     this.leftOperand = VariableType.getVariableExpression(
-                            tokenType.token, variableType, tokenType.type);
+                            tokenType.token, variableType, tokenType.type, contexts, configurationRegistry);
 
 
                 } else {

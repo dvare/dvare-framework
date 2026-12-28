@@ -34,7 +34,7 @@ public class TripleListTest {
 
         assertNotNull(expression);
 
-        assertEquals(expression.toString().trim(), "Triple(self.Variable1, self.Variable2, self.Variable3)");
+        assertEquals(expression.toString().trim(), "Triple(Variable1, Variable2, Variable3)");
     }
 
     @Test
