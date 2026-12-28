@@ -89,6 +89,19 @@ public class RuleParsingTest {
     }
 
     @Test
+    void respectsOperatorPrecedenceAndExplicitGrouping() throws Exception {
+        roundTrip("1 + 2 * 3", 7);
+        roundTrip("(1 + 2) * 3", 9);
+        roundTrip("8 / 2 * 2", 8);
+        roundTrip("2 ^ 3 ^ 2", 512);
+        roundTrip("5 = 1 + 2 * 2", true);
+        roundTrip("true or false and false", true);
+        roundTrip("(true or false) and false", false);
+        roundTrip("not 1 = 2 and false", false);
+        roundTrip("IF 1 + 2 * 3 = 7 THEN 10 ELSE 20 ENDIF", 10);
+    }
+
+    @Test
     void retainsBoundFunctionInstance() throws Exception {
         Offset offset = new Offset(3);
         FunctionBinding binding = new FunctionBinding("addOffset", offset, IntegerType.class);

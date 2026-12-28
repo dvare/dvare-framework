@@ -127,7 +127,7 @@ public class DefTest {
         contexts.addContext("data", ExpressionParser.translate(validationTypes));
 
         //Expression aggregate = factory.getParser().fromString("def temp.variable:IntegerType :=  10 * (data.V1->first()) ; self.A0 := temp.variable", aggregationTypes, validationTypes);
-        Expression aggregate = factory.getParser().fromString("def temp.variable:IntegerType :=  10 * data.V1->first() * data.V2->first() - 100  / 10 * self.A0" +
+        Expression aggregate = factory.getParser().fromString("def temp.variable:IntegerType := (10 * data.V1->first() * data.V2->first() - 100) / 10 * self.A0" +
                 " self.A0 := temp.variable", contexts);
 
         RuleBinding rule = new RuleBinding(aggregate);

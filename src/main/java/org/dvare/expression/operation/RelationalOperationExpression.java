@@ -80,7 +80,11 @@ public abstract class RelationalOperationExpression extends OperationExpression 
             while (pos + 1 < tokens.length) {
               OperationExpression nextOpp = configurationRegistry.getOperation(tokens[pos + 1]);
               if (nextOpp instanceof ChainOperationExpression
-                      || nextOpp instanceof AggregationOperationExpression) {
+                      || nextOpp instanceof AggregationOperationExpression
+                      || (nextOpp instanceof ArithmeticOperationExpression
+                          && (nextOpp.getOperationType().precedence() > operationType.precedence()
+                              || operationType == OperationType.POWER
+                                  && nextOpp.getOperationType() == OperationType.POWER))) {
                 stack.push(expression);
                 pos = nextOpp.parseAt(tokens, pos + 1, stack, contexts);
                 expression = stack.pop();
@@ -207,7 +211,7 @@ public abstract class RelationalOperationExpression extends OperationExpression 
   public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
           throws ExpressionParseException {
 
-    if (pos - 1 >= 0 && tokens.length >= pos + 1) {
+    if (pos - 1 >= 0 && tokens.length > pos + 1) {
 
       pos = parseOperands(tokens, pos, stack, contexts);
 

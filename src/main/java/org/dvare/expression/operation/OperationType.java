@@ -147,6 +147,21 @@ public enum OperationType {
     TUPLE_SELECT("select"),
     MIDDLES("Middles", "middles");
 
+    /** Higher numbers bind more tightly, as multiplication does in 1 + 2 * 3. */
+    int precedence() {
+        return switch (this) {
+            case IMPLIES -> 1;
+            case OR -> 2;
+            case AND -> 3;
+            case NOT -> 4;
+            case EQUAL, NOT_EQUAL, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, IN, NOT_IN, BETWEEN -> 5;
+            case ADD, SUBTRACT -> 6;
+            case MUL, DIVIDE -> 7;
+            case POWER -> 8;
+            default -> 0;
+        };
+    }
+
     public static boolean isTupleCall(String token) {
         return TUPLE_LIST.tokens.contains(token) || TO_TUPLE.tokens.contains(token)
                 || TUPLE_GET.tokens.contains(token) || TUPLE_SELECT.tokens.contains(token)
