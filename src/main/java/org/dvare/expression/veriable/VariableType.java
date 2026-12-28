@@ -2,6 +2,8 @@ package org.dvare.expression.veriable;
 
 
 import org.dvare.annotations.Type;
+import org.dvare.binding.model.ContextsBinding;
+import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.interpreter.IllegalPropertyValueException;
 import org.dvare.exceptions.parser.IllegalPropertyException;
 import org.dvare.expression.datatype.*;
@@ -20,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * @author Muhammad Hammad
@@ -28,6 +32,7 @@ import java.util.List;
 
 public class VariableType {
     private static final Logger logger = LoggerFactory.getLogger(VariableType.class);
+    private static final Set<String> RESERVED_FIELD_NAMES = Set.of("self", "true", "false", "null", "as", "asc", "desc");
 
 
     public static VariableExpression<?> getVariableExpression(String name, DataType type, String operandType) throws IllegalPropertyException {
@@ -36,6 +41,18 @@ public class VariableType {
         return variableExpression;
     }
 
+
+    /** Allow units to print without self when it is a simple field in the only context. */
+    public static VariableExpression<?> getVariableExpression(String name, DataType type, String operandType,
+            ContextsBinding contexts, ConfigurationRegistry registry) throws IllegalPropertyException {
+        VariableExpression<?> expression = getVariableExpression(name, type, operandType);
+        if ("self".equals(operandType) && contexts.getContexts().size() == 1
+                && name.matches("[a-zA-Z_][a-zA-Z_0-9]*") && !registry.isOperationSymbol(name)
+                && !RESERVED_FIELD_NAMES.contains(name.toLowerCase(Locale.ROOT))) {
+            expression.setImplicitSelf(true);
+        }
+        return expression;
+    }
 
     public static VariableExpression<?> getVariableExpression(String name, DataType type) throws IllegalPropertyException {
         VariableExpression<?> variableExpression;

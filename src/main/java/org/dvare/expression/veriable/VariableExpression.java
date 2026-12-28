@@ -19,6 +19,7 @@ public abstract class VariableExpression<T> extends Expression {
     protected Class<? extends DataTypeExpression> type;
     protected String operandType;
     protected T value;
+    private boolean implicitSelf;
 
 
     VariableExpression(String name, Class<? extends DataTypeExpression> type) {
@@ -47,15 +48,18 @@ public abstract class VariableExpression<T> extends Expression {
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder();
-
-
-        if (operandType != null) {
-            stringBuilder.append(operandType);
-            stringBuilder.append(".");
+        if (operandType == null || (implicitSelf && "self".equals(operandType))) {
+            return name;
         }
-        stringBuilder.append(name);
-        return stringBuilder.toString();
+        return operandType + "." + name;
+    }
+
+    public boolean hasImplicitSelf() {
+        return implicitSelf;
+    }
+
+    public void setImplicitSelf(boolean implicitSelf) {
+        this.implicitSelf = implicitSelf;
     }
 
     public String getName() {

@@ -224,6 +224,6 @@ public class ExpressionParser {
             return LiteralType.getLiteralExpression(token);
         }
         DataType type = TypeFinder.findType(name.token, contexts.getContext(name.type));
-        return VariableType.getVariableExpression(name.token, type, name.type);
+        return VariableType.getVariableExpression(name.token, type, name.type, contexts, configurationRegistry);
     }
 }

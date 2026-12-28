@@ -45,6 +45,10 @@ public final class ConfigurationRegistry {
         functions.put(binding.getMethodName(), binding.copy());
     }
 
+    public boolean isOperationSymbol(String symbol) {
+        return operations.containsKey(symbol);
+    }
+
     public OperationExpression getOperation(String symbol) {
         Class<? extends OperationExpression> type = operations.get(symbol);
         if (type == null) {

@@ -67,7 +67,8 @@ public abstract class RelationalOperationExpression extends OperationExpression 
       TypeBinding typeBinding = contexts.getContext(tokenType.type);
       DataType variableType = TypeFinder.findType(tokenType.token, typeBinding);
       expression = VariableType
-              .getVariableExpression(tokenType.token, variableType, tokenType.type);
+              .getVariableExpression(tokenType.token, variableType, tokenType.type,
+                      contexts, configurationRegistry);
     } else {
       try {
         expression = LiteralType.getLiteralExpression(tokenType.token);

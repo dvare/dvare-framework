@@ -236,8 +236,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
         if (l.getValue() != null) {
             n.setValue(new ArrayList<>(l.getValue()));
         }
-        n.setOperandType(l.getOperandType());
-        return n;
+        return copyVariable(l, n);
     }
 
     @Override
@@ -859,6 +858,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     private <T extends VariableExpression<?>> T copyVariable(T source, T copy) {
         copy.setOperandType(source.getOperandType());
+        copy.setImplicitSelf(source.hasImplicitSelf());
         return copy;
     }
 
@@ -880,9 +880,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(TupleVariable source) {
         TupleVariable copy = new TupleVariable(source.getName());
-        copy.setOperandType(source.getOperandType());
         copy.setValue(source.getValue());
-        return copy;
+        return copyVariable(source, copy);
     }
 
     @Override

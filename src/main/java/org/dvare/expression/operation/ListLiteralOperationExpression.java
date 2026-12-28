@@ -81,7 +81,8 @@ public class ListLiteralOperationExpression extends OperationExpression {
             } else if (tokenType.type != null && contexts.getContext(tokenType.type) != null && TypeFinder.findType(tokenType.token, contexts.getContext(tokenType.type)) != null) {
                 TypeBinding typeBinding = contexts.getContext(tokenType.type);
                 DataType variableType = TypeFinder.findType(tokenType.token, typeBinding);
-                expression = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type);
+                expression = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type,
+                        contexts, configurationRegistry);
             } else {
                 expression = LiteralType.getLiteralExpression(tokenType.token, pos, tokens);
 

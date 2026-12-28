@@ -35,7 +35,7 @@ public class PairListTest {
 
         assertNotNull(expression);
 
-        assertEquals(expression.toString().trim(), "Pair(self.Variable1, self.Variable2)");
+        assertEquals(expression.toString().trim(), "Pair(Variable1, Variable2)");
     }
 
     @Test

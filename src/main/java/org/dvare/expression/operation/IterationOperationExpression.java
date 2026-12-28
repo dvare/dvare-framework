@@ -86,7 +86,7 @@ public class IterationOperationExpression extends RowOperation {
         }
         TypeBinding binding = local.getContext(token.type);
         DataType type = TypeFinder.findType(token.token, binding);
-        referenceContext = VariableType.getVariableExpression(token.token, type, token.type);
+        referenceContext = VariableType.getVariableExpression(token.token, type, token.type, local, configurationRegistry);
         String[] parts = declaration.split(":", 2);
         derivedContext = new NamedExpression(parts[0]);
         if (type == DataType.TupleListType && parts.length == 1) {

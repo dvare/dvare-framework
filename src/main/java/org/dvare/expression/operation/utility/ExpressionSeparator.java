@@ -40,7 +40,8 @@ public class ExpressionSeparator extends OperationExpression {
                     != null) {
                 TypeBinding typeBinding = contexts.getContext(tokenType.type);
                 DataType variableType = TypeFinder.findType(tokenType.token, typeBinding);
-                left = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type);
+                left = VariableType.getVariableExpression(tokenType.token, variableType, tokenType.type,
+                        contexts, configurationRegistry);
             }
 
 
