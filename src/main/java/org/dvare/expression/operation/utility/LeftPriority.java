@@ -68,25 +68,8 @@ public class LeftPriority extends OperationExpression {
 
     @Override
     public String toString() {
-        StringBuilder toStringBuilder = new StringBuilder();
-
-        // left parenthesis
-        toStringBuilder.append(operationType.getTokens().get(0));
-        toStringBuilder.append(" ");
-
-        // parenthesis content
-        if (leftOperand != null) {
-            toStringBuilder.append(leftOperand.toString());
-            toStringBuilder.append(" ");
-        }
-
-        // right parenthesis
-        if (rightOperand != null) {
-            toStringBuilder.append(rightOperand.toString());
-            toStringBuilder.append(" ");
-        }
-
-        return toStringBuilder.toString();
+        String contents = leftOperand == null ? "" : leftOperand.toString().trim();
+        return "(" + contents + ")";
     }
 
     @Override

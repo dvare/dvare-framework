@@ -1,7 +1,5 @@
 package org.dvare.expression.operation;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -26,7 +24,7 @@ public enum OperationType {
     INVOKE("Invoke", "invoke"),
     FUNCTION("Function", "function", "fun"),
 
-    MATCH("Match", "match"),
+    MATCH("match", "Match"),
     CONTAINS_ONLY("containsOnly", "ContainsOnly", "insideComb", "InsideComb"),
     CONTAINS_ALL("containsAll", "ContainsAll", "combExists", "CombExists"),
     CONTAINS_EXACTLY("containsExactly", "ContainsExactly", "insideExistsComb", "InsideExistsComb"),
@@ -35,7 +33,7 @@ public enum OperationType {
     DATE_TIME("DateTime", "dateTime"),
     TO_DAY("today"),
 
-    POWER("Pow", "pow", "^"),
+    POWER("^", "Pow", "pow"),
     NOT("not", "NOT", "Not", "!"),
     AND("and", "AND", "And", "&&"),
     OR("or", "OR", "||"),
@@ -50,10 +48,10 @@ public enum OperationType {
     IN("in", "IN", "In"),
     NOT_IN("notIn", "NOTIN", "NotIn"),
     BETWEEN("between", "Between"),
-    MUL("Mul", "mul", "*"),
-    DIVIDE("Div", "div", "/"),
-    ADD("Add", "add", "+"),
-    SUBTRACT("Sub", "sub", "-"),
+    MUL("*", "Mul", "mul"),
+    DIVIDE("/", "Div", "div"),
+    ADD("+", "Add", "add"),
+    SUBTRACT("-", "Sub", "sub"),
     MAX("Max", "max"),
     MIN("Min", "min"),
 
@@ -109,8 +107,8 @@ public enum OperationType {
     COLLECT("collect", "Collect"),
 
     VALUES("Values", "values", "rights"),
-    FILTER("Filter", "filter"),
-    MAP("Map", "map"),
+    FILTER("filter", "Filter"),
+    MAP("map", "Map"),
     SORT("Sort", "sort"),
     DISTINCT("Distinct", "distinct"),
     GET_ITEM("GetItem", "getItem", "GetRow", "getRow"),
@@ -155,10 +153,10 @@ public enum OperationType {
                 || GET_ITEM.tokens.contains(token) || HAS_ITEM.tokens.contains(token);
     }
 
-    private final List<String> tokens = new ArrayList<>();
+    private final List<String> tokens;
 
     OperationType(String... tokens) {
-        this.tokens.addAll(Arrays.asList(tokens));
+        this.tokens = List.of(tokens);
     }
 
     public List<String> getTokens() {

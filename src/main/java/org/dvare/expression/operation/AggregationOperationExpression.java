@@ -398,7 +398,7 @@ public abstract class AggregationOperationExpression extends OperationExpression
         StringBuilder toStringBuilder = new StringBuilder();
 
         if (leftOperand != null) {
-            toStringBuilder.append(leftOperand.toString());
+            toStringBuilder.append(leftOperand.toString().trim());
             toStringBuilder.append(" -> ");
         }
 
@@ -410,7 +410,7 @@ public abstract class AggregationOperationExpression extends OperationExpression
             Iterator<Expression> expressionIterator = rightOperand.iterator();
             while (expressionIterator.hasNext()) {
                 Expression expression = expressionIterator.next();
-                toStringBuilder.append(expression.toString());
+                toStringBuilder.append(expression.toString().trim());
                 if (expressionIterator.hasNext()) {
                     toStringBuilder.append(", ");
                 }
@@ -423,7 +423,7 @@ public abstract class AggregationOperationExpression extends OperationExpression
             toStringBuilder.append(" ");
         }
 
-        return toStringBuilder.toString();
+        return toStringBuilder.toString().trim();
     }
 
 
