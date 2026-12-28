@@ -13,6 +13,7 @@ import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.operation.utility.LeftPriority;
 import org.dvare.expression.operation.utility.RightPriority;
+import org.dvare.parser.ExpressionParser;
 import org.dvare.util.TrimString;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -132,6 +133,35 @@ public class Match extends OperationExpression {
         }
         stack.push(this);
         return end;
+    }
+
+    /** Parse two separate expressions, as in containsAny(code, ['A']). */
+    protected int parseOverlap(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
+            throws ExpressionParseException {
+        TupleArguments.Call call = TupleArguments.read(tokens, pos + 1);
+        if (call.arguments().size() != 2) {
+            throw new ExpressionParseException(getSymbols().get(0) + " requires two arguments").atToken(call.end());
+        }
+        ExpressionParser parser = new ExpressionParser(configurationRegistry);
+        leftOperand = new ArrayList<>();
+        for (TupleArguments.Argument argument : call.arguments()) {
+            leftOperand.add(parser.parseArgument(tokens, argument.start(), argument.end(), contexts));
+        }
+        stack.push(this);
+        return call.end();
+    }
+
+    /** Check whether any normalized input value appears among the expected values. */
+    protected LiteralExpression<?> interpretOverlap(InstancesBinding instances, boolean expectedOverlap)
+            throws InterpretException {
+        List<?> values = buildValues(instances, leftOperand.get(0));
+        List<?> parameters = buildMatchParams(instances, leftOperand.get(1));
+        if (values == null) {
+            return new BooleanLiteral(false);
+        }
+        Set<Object> actual = distinctValues(values);
+        boolean overlaps = distinctValues(parameters).stream().anyMatch(actual::contains);
+        return new BooleanLiteral(overlaps == expectedOverlap);
     }
 
     @Override

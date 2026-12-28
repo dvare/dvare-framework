@@ -5,18 +5,18 @@ import org.dvare.exceptions.parser.ExpressionParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-final class TupleArguments {
+public final class TupleArguments {
     private TupleArguments() {}
 
-    record Argument(int start, int end) {
+    public record Argument(int start, int end) {
         int size() {
             return end - start;
         }
     }
 
-    record Call(List<Argument> arguments, int end) {}
+    public record Call(List<Argument> arguments, int end) {}
 
-    static Call read(String[] tokens, int opening) throws ExpressionParseException {
+    public static Call read(String[] tokens, int opening) throws ExpressionParseException {
         if (opening >= tokens.length || !"(".equals(tokens[opening])) {
             throw new ExpressionParseException("Expected (").atToken(opening);
         }

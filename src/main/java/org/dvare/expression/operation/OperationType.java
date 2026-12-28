@@ -25,6 +25,8 @@ public enum OperationType {
     FUNCTION("Function", "function", "fun"),
 
     MATCH("match", "Match"),
+    CONTAINS_ANY("containsAny"),
+    CONTAINS_NONE("containsNone"),
     CONTAINS_ONLY("containsOnly", "ContainsOnly", "insideComb", "InsideComb"),
     CONTAINS_ALL("containsAll", "ContainsAll", "combExists", "CombExists"),
     CONTAINS_EXACTLY("containsExactly", "ContainsExactly", "insideExistsComb", "InsideExistsComb"),
@@ -110,6 +112,8 @@ public enum OperationType {
     FILTER("filter", "Filter"),
     MAP("map", "Map"),
     SORT("Sort", "sort"),
+    TAKE("take"),
+    SKIP("skip"),
     DISTINCT("Distinct", "distinct"),
     GET_ITEM("GetItem", "getItem", "GetRow", "getRow"),
     HAS_ITEM("HasItem", "hasItem", "HasRow", "hasRow"),

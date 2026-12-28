@@ -138,6 +138,8 @@ public interface ExpressionVisitor<T> {
     // list
     T visit(ContainsAll operation);
     T visit(DistinctOperation d);
+    T visit(TakeOperation operation);
+    T visit(SkipOperation operation);
 
     T visit(JoinOperation join);
     T visit(FilterOperation f);
@@ -145,6 +147,8 @@ public interface ExpressionVisitor<T> {
     T visit(GetItem gi);
     T visit(HasItem hi);
     T visit(ContainsOnly operation);
+    T visit(ContainsAny operation);
+    T visit(ContainsNone operation);
     T visit(ContainsExactly operation);
     T visit(IsEmpty ie);
     T visit(ItemPosition ip);

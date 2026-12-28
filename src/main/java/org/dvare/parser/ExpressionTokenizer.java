@@ -257,7 +257,8 @@ public class ExpressionTokenizer {
             if ("(".equals(operator)) {
                 String previous = tokens.isEmpty() ? "" : tokens.get(tokens.size() - 1);
                 commaScopes.push(java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
-                        "select", "sort", "Sort").contains(previous));
+                        "select", "sort", "Sort", "take", "skip",
+                        "containsAny", "containsNone", "coalesce", "Coalesce").contains(previous));
                 inDateArguments = followsDateFunction();
             } else if (")".equals(operator)) {
                 commaScopes.poll();
