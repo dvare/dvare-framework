@@ -7,7 +7,6 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.ExpressionVisitor;
-import org.dvare.expression.datatype.BooleanType;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.literal.*;
 import org.dvare.expression.operation.OperationExpression;
@@ -97,51 +96,37 @@ public class Match extends OperationExpression {
 
 
     @Override
-    public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
+    public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
+        boolean only = flag(2);
+        boolean all = leftOperand.size() == 2 || flag(3);
+        return interpretMembership(instances, only, all);
+    }
 
+    private boolean flag(int index) {
+        return leftOperand.size() > index && leftOperand.get(index) instanceof BooleanLiteral flag
+                && Boolean.TRUE.equals(flag.getValue());
+    }
 
-        List<Expression> expressions = this.leftOperand;
+    /** Evaluate both membership arguments with the current instance bindings. */
+    protected LiteralExpression<?> interpretMembership(InstancesBinding instances, boolean only, boolean all)
+            throws InterpretException {
+        List<?> values = buildValues(instances, leftOperand.get(0));
+        List<?> parameters = buildMatchParams(instances, leftOperand.get(1));
+        return match(null, values, parameters, only, all);
+    }
 
-
-
-        /* values to match */
-
-        Expression valueParam = expressions.get(0);
-        List<?> values = buildValues(instancesBinding, valueParam);
-        DataType dataType = dataTypeExpression == null ? null : toDataType(dataTypeExpression);
-
-
-        /*match params*/
-        Expression paramsExpression = expressions.get(1);
-        List<?> matchParams = buildMatchParams(instancesBinding, paramsExpression);
-
-
-        Boolean containsOnly = false;
-        Boolean containsAll = false;
-
-
-        if (expressions.size() == 2) {
-
-            containsAll = true;  //backward compatibility
-
-
-        } else {
-            if (expressions.size() > 2) {
-                if (expressions.get(2) instanceof BooleanLiteral) {
-                    containsOnly = ((BooleanLiteral) expressions.get(2)).getValue();
-                }
-            }
-
-
-            if (expressions.size() > 3) {
-                if (expressions.get(3) instanceof BooleanLiteral) {
-                    containsAll = ((BooleanLiteral) expressions.get(3)).getValue();
-                }
-            }
+    /** Parse a two-argument membership call such as containsAll(code, ['A']). */
+    protected int parseMembership(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
+            throws ExpressionParseException {
+        if (pos + 1 >= tokens.length || !"(".equals(tokens[pos + 1])) {
+            throw new ExpressionParseException("Expected ( after " + getSymbols().get(0)).atToken(pos + 1);
         }
-
-
-        return match(dataType, values, matchParams, containsOnly, containsAll);
+        int end = findNextExpression(tokens, pos + 1, stack, contexts);
+        if (leftOperand == null || leftOperand.size() != 2) {
+            throw new ExpressionParseException(getSymbols().get(0) + " requires two arguments").atToken(end);
+        }
+        stack.push(this);
+        return end;
     }
 
     @Override
@@ -157,14 +142,7 @@ public class Match extends OperationExpression {
 
         Object interpret = operationExpression.interpret(instancesBinding);
 
-        if (interpret instanceof ListLiteral) {
-
-            ListLiteral listLiteral = (ListLiteral) interpret;
-            dataTypeExpression = listLiteral.getType();
-            return listLiteral.getValue();
-        }
-
-        return null;
+        return interpret instanceof ListLiteral list ? list.getValue() : null;
     }
 
 
