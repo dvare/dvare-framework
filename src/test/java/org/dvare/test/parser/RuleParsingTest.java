@@ -15,7 +15,10 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class RuleParsingTest {
     private final RuleConfiguration config = new RuleConfiguration();
@@ -27,10 +30,12 @@ public class RuleParsingTest {
 
     /** Check the original source offset, including skipped comments and whitespace. */
     private void failsAt(String rule, int position) {
-        ExpressionParseException error = assertThrows(ExpressionParseException.class,
-                () -> config.getParser().fromString(rule, types), rule);
-        assertEquals(position, error.getPosition(), error.getMessage());
-        assertTrue(error.getMessage().contains("position " + position));
+        assertThatThrownBy(() -> config.getParser().fromString(rule, types))
+                .as("compiling rule %s", rule)
+                .isInstanceOfSatisfying(ExpressionParseException.class, error -> {
+                    assertThat(error.getPosition()).as(error.getMessage()).isEqualTo(position);
+                    assertThat(error).hasMessageContaining("position " + position);
+                });
     }
 
     @Test
