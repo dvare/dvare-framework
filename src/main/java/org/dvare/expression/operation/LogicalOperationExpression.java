@@ -7,6 +7,7 @@ import org.dvare.expression.Expression;
 import org.dvare.expression.operation.flow.ELSE;
 import org.dvare.expression.operation.flow.ENDIF;
 import org.dvare.expression.operation.flow.THEN;
+import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.operation.utility.RightPriority;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,40 +46,34 @@ public abstract class LogicalOperationExpression extends OperationExpression {
 
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
-        int oldPos = pos;
+        int start = pos;
+        boolean hasOperand = false;
         for (; pos < tokens.length; pos++) {
             String token = tokens[pos];
-
-            OperationExpression op = configurationRegistry.getOperation(token);
-            if (op == null && pos > oldPos) {
-                throw new ExpressionParseException("Unexpected token " + token).atToken(pos);
+            OperationExpression next = configurationRegistry.getOperation(token);
+            if (next instanceof RightPriority || next instanceof THEN || next instanceof ELSE
+                    || next instanceof ENDIF || next instanceof ExpressionSeparator
+                    || next instanceof ListLiteralOperationENDExpression) {
+                break;
             }
-            if (op != null) {
-
-                // A single literal before another binary operator completes this operand.
-                boolean nextBinary = op instanceof LogicalOperationExpression
-                        && op.getOperationType() != OperationType.NOT && pos == oldPos + 1;
-                if (nextBinary || op instanceof RightPriority
-                        || op instanceof THEN || op instanceof ELSE || op instanceof ENDIF) {
-                    checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
-                    return pos - 1;
-                }
-
-                pos = op.parseAt(tokens, pos, stack, contexts);
-
-                if (pos + 1 < tokens.length) {
-                    OperationExpression testOp = configurationRegistry.getOperation(tokens[pos + 1]);
-                    if (testOp instanceof LogicalOperationExpression) {
-                        return pos;
-                    }
-                }
+            if (next instanceof LogicalOperationExpression && next.getOperationType() != OperationType.NOT
+                    && next.getOperationType().precedence() <= operationType.precedence()) {
+                break;
             }
+            if (next == null) {
+                if (hasOperand) {
+                    throw new ExpressionParseException("Unexpected token " + token).atToken(pos);
+                }
+                stack.push(buildExpression(token, contexts, pos, tokens));
+            } else {
+                pos = next.parseAt(tokens, pos, stack, contexts);
+            }
+            hasOperand = true;
         }
-
-        // reached end of the tokens and only one token was left that was not an OperationExpression
-        checkSingleNonOperationExpression(tokens, oldPos, pos, stack, contexts);
-
-        return pos;
+        if (!hasOperand) {
+            throw new ExpressionParseException("Expected a boolean operand").atToken(start);
+        }
+        return pos - 1;
     }
 
 }
