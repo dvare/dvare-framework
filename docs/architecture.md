@@ -137,4 +137,8 @@ public class ManualTypes {
 
 For a compact schema, `ContextsBinding.addContext` also accepts a string such as `"minimumUnits:IntegerType, enabled:BooleanType"` or a `Map<String, String>` with the exact `DataType` names as values. For a single manually defined `self` context, pass a `TypeBinding` directly to `configuration.getParser().fromString(source, types)` and evaluate the returned expression through a `RuleBinding`.
 
-See the [language reference](https://dvare.github.io/#type-operations) for more rules and expected results.
+## Related guides
+
+- [Inspect and copy rules with a visitor](expression-visitor.md)
+- [Call Java functions from rules and load them at runtime](java-functions.md)
+- [Language reference](https://dvare.github.io/#type-operations)
