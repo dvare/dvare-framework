@@ -116,6 +116,11 @@ public interface ExpressionVisitor<T> {
     T visit(Mean m);
     T visit(Median m);
     T visit(Minimum m);
+    T visit(Count operation);
+    T visit(Shortest operation);
+    T visit(Longest operation);
+    T visit(WeightedMean operation);
+    T visit(GroupBy operation);
     T visit(Mode m);
     T visit(Sum s);
 

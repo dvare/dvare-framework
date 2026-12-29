@@ -48,6 +48,9 @@ public final class TupleSchema {
         if (source instanceof TupleSelect select) {
             return select.getFields();
         }
+        if (source instanceof GroupBy groups) {
+            return groups.getFields();
+        }
         if (source instanceof VariableExpression<?> variable) {
             TypeBinding binding = contexts.getContext(variable.getOperandType());
             return binding == null ? Map.of() : binding.getTupleFields(variable.getName());
@@ -116,11 +119,11 @@ public final class TupleSchema {
                     return DataType.PairType;
                 case TO_TRIPLE:
                     return DataType.TripleType;
-                case TO_STRING, TO_UPPER_CASE, TO_LOWER_CASE, TRIM, SUBSTRING, PREPEND, APPEND, REPLACE:
+                case TO_STRING, SHORTEST, LONGEST, TO_UPPER_CASE, TO_LOWER_CASE, TRIM, SUBSTRING, PREPEND, APPEND, REPLACE:
                     return DataType.StringType;
-                case TO_INTEGER, LENGTH, GET_YEAR:
+                case TO_INTEGER, LENGTH, GET_YEAR, COUNT:
                     return DataType.IntegerType;
-                case TO_DECIMAL, ROUND:
+                case TO_DECIMAL, ROUND, WEIGHTED_MEAN:
                     return DataType.DecimalType;
                 case EQUAL, NOT_EQUAL, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL, IN, NOT_IN, BETWEEN,
                         AND, OR, NOT, IMPLIES, TO_Boolean, IS_BLANK, IS_NULL, CONTAINS, STARTS_WITH, ENDS_WITH:
@@ -162,7 +165,7 @@ public final class TupleSchema {
         if (source instanceof ToTuple) {
             return false;
         }
-        if (source instanceof TupleListOperation) {
+        if (source instanceof TupleListOperation || source instanceof GroupBy) {
             return true;
         }
         if (source instanceof TupleSelect select) {

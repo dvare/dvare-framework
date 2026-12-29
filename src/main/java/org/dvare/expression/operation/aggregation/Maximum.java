@@ -5,13 +5,14 @@ import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.operation.OperationType;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * @author Muhammad Hammad
  * @since 2016-06-30
  */
-@Operation(type = OperationType.MAXIMUM, dataTypes = {DataType.FloatType, DataType.IntegerType})
+@Operation(type = OperationType.MAXIMUM, dataTypes = {DataType.FloatType, DataType.IntegerType, DataType.DecimalType})
 public class Maximum extends NumericAggregation {
     public Maximum() {
         super(OperationType.MAXIMUM);
@@ -20,6 +21,11 @@ public class Maximum extends NumericAggregation {
     @Override
     double calculate(List<Number> numbers) {
         return numbers.stream().mapToDouble(Number::doubleValue).max().getAsDouble();
+    }
+
+    @Override
+    BigDecimal calculateDecimal(List<BigDecimal> numbers) {
+        return numbers.stream().max(BigDecimal::compareTo).orElseThrow();
     }
 
     @Override

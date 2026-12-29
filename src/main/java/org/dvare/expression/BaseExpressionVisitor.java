@@ -310,6 +310,35 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(Count operation) {
+        return copyOperation(operation, new Count(), this::setAggregationOperation);
+    }
+
+    @Override
+    public Expression visit(Shortest operation) {
+        return copyOperation(operation, new Shortest(), this::setAggregationOperation);
+    }
+
+    @Override
+    public Expression visit(Longest operation) {
+        return copyOperation(operation, new Longest(), this::setAggregationOperation);
+    }
+
+    @Override
+    public Expression visit(WeightedMean operation) {
+        WeightedMean copy = copyOperation(operation, new WeightedMean(), this::setAggregationOperation);
+        copy.copyFieldsFrom(operation);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(GroupBy operation) {
+        GroupBy copy = copyOperation(operation, new GroupBy(), this::setAggregationOperation);
+        copy.copyFieldsFrom(operation);
+        return copy;
+    }
+
+    @Override
     public Expression visit(Mode m) {
         return copyOperation(m, new Mode(), this::setAggregationOperation);
     }

@@ -131,6 +131,11 @@ public enum OperationType {
     MEAN("Mean", "mean", "Avg", "avg"),
     MEDIAN("Median", "median"),
     MODE("Mode", "mode"),
+    COUNT("count"),
+    SHORTEST("shortest"),
+    LONGEST("longest"),
+    WEIGHTED_MEAN("weightedMean"),
+    GROUP_BY("groupBy"),
     SUM("Sum", "sum"),
 
 
@@ -170,6 +175,13 @@ public enum OperationType {
         return TUPLE_LIST.tokens.contains(token) || TO_TUPLE.tokens.contains(token)
                 || TUPLE_GET.tokens.contains(token) || TUPLE_SELECT.tokens.contains(token)
                 || GET_ITEM.tokens.contains(token) || HAS_ITEM.tokens.contains(token);
+    }
+
+    /** Recognize call names that may also be used as field names. */
+    public static boolean isCallOrField(String token) {
+        return isTupleCall(token) || COUNT.tokens.contains(token) || SHORTEST.tokens.contains(token)
+                || LONGEST.tokens.contains(token) || WEIGHTED_MEAN.tokens.contains(token)
+                || GROUP_BY.tokens.contains(token);
     }
 
     private final List<String> tokens;
