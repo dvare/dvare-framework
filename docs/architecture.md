@@ -139,6 +139,7 @@ For a compact schema, `ContextsBinding.addContext` also accepts a string such as
 
 ## Related guides
 
+- [Find operations by data type](operations-by-type.md)
 - [Inspect and copy rules with a visitor](expression-visitor.md)
 - [Call Java functions from rules and load them at runtime](java-functions.md)
 - [Language reference](https://dvare.github.io/#type-operations)

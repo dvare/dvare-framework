@@ -43,7 +43,7 @@ flowchart LR
     D --> F["Rule result"]
 ```
 
-The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings.
+The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax.
 
 ## License
 
