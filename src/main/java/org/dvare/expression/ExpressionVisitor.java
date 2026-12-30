@@ -146,10 +146,6 @@ public interface ExpressionVisitor<T> {
     T visit(TakeOperation operation);
     T visit(SkipOperation operation);
 
-    default T visit(DropNulls source) {
-        throw new UnsupportedOperationException("Visitor does not support DropNulls");
-    }
-
     T visit(JoinOperation join);
     T visit(FilterOperation f);
     T visit(First f);
@@ -159,6 +155,11 @@ public interface ExpressionVisitor<T> {
     T visit(ContainsAny operation);
     T visit(ContainsNone operation);
     T visit(ContainsExactly operation);
+
+    default T visit(DropNulls source) {
+        throw new UnsupportedOperationException("Visitor does not support DropNulls");
+    }
+
     T visit(IsEmpty ie);
     T visit(ItemPosition ip);
     T visit(KeysOperation k);
