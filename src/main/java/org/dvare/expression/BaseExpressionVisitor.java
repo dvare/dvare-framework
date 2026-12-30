@@ -285,6 +285,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(IntegerRange source) {
+        return copyOperation(source, new IntegerRange(), this::setAggregationOperation);
+    }
+
+    @Override
     public Expression visit(ListLiteralOperationExpression ll) {
         return copyOperation(ll, new ListLiteralOperationExpression(), this::setListLiteralOperation);
     }

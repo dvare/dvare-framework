@@ -159,6 +159,8 @@ public abstract class AggregationOperationExpression extends OperationExpression
 
             }
 
+        } else if (valueOperand instanceof LeftPriority group) {
+            values = extractValues(instancesBinding, group.getLeftOperand());
         } else if (valueOperand instanceof LiteralExpression) {
 
             values = literalExpressionValues((LiteralExpression<?>) valueOperand);

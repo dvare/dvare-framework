@@ -109,6 +109,10 @@ public interface ExpressionVisitor<T> {
     T visit(CompositeOperationExpression c);
     T visit(IterationOperationExpression i);
     T visit(ListLiteralOperationENDExpression lle);
+    default T visit(IntegerRange source) {
+        throw new UnsupportedOperationException("Visitor does not support IntegerRange");
+    }
+
     T visit(ListLiteralOperationExpression ll);
 
     // aggregation

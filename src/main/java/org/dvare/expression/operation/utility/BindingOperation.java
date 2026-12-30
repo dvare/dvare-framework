@@ -101,6 +101,9 @@ public class BindingOperation extends OperationExpression {
         if (value instanceof BooleanExpression) {
             return DataType.BooleanType;
         }
+        if (value instanceof org.dvare.expression.operation.list.IntegerRange) {
+            return DataType.IntegerListType;
+        }
         if (value instanceof ListVariable list) {
             return toDataType(list.getListType());
         }
