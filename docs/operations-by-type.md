@@ -3,9 +3,9 @@
 Unmarked examples use Dvare Framework 4.0. Preview sections link to the framework changes required to run those rules.
 
 - **Values:** [Numbers](#numbers) · [Text and regex](#text-and-regex) · [Booleans](#booleans) · [Dates and times](#dates-and-times) · [Null](#null)
-- **Collections:** [Lists](#lists) · [List matching](#list-matching) · [Batches](#batches)
-- **Rules** · [Decisions](#decisions) · [Local variables](#local-variables) · [Shared operations](#shared-operations)
-- **Rows:** [Pairs](#pairs) · [Triples](#triples) · [Named tuples](#named-tuples)
+- **Collections:** [Integer ranges](#integer-ranges) · [Lists](#lists) · [List matching](#list-matching) · [Batches](#batches)
+- **Rules** · [Decisions](#decisions) · [Local variables](#local-variables) · [Functions](#functions) · [Rule inspection](#rule-inspection) · [Diagnostics](#diagnostics) · [Shared operations](#shared-operations)
+- **Rows:** [Pairs](#pairs) · [Triples](#triples) · [Named tuples](#named-tuples) · [Field aggregations](#field-aggregations)
 
 Rules that use fields take their inputs from the [sample orders](#sample-orders). See the [language reference](https://dvare.github.io/#type-operations) for more examples and aliases.
 
@@ -134,6 +134,17 @@ Without `ELSE`, a miss returns `false` for `IF` and `null` for `CASE`. See [IF v
 
 For the nested property example, the customer has a missing address. The fallback runs only when the left side is null.
 
+## Integer ranges
+
+[Preview #102](https://github.com/dvare/dvare-framework/pull/102) · Both integer endpoints are included. Ranges step by one in either direction and can contain up to 1,000,000 values.
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Use a field as the upper bound | `1..units` | `[1, 2, 3]` |
+| Count down | `3..1` | `[3, 2, 1]` |
+| Sum a range | `(1..100) -> sum()` | `5050` |
+| Check membership | `units IN 1..3` | `true` |
+
 ## Lists
 
 Use list operations on literals, list fields, or columns from a batch.
@@ -222,6 +233,21 @@ Here `x` is the current literal list item. Searches return the whole item or `nu
 
 To get a **whole row**, use `getRow(n)`, `getItem(n)`, `first()`, or `last()`. To get a **column**, use `select(field)`. Selecting several fields returns a tuple list with those fields.
 
+## Field aggregations
+
+[Preview #101](https://github.com/dvare/dvare-framework/pull/101) · Use all three sample orders. Pairs and triples accept positional names such as `right` or a unique source field name. Named tuples use column names.
+
+`minBy` and `maxBy` skip nulls and return the first winning row. `distinctBy` keeps the first row for each key. `countBy` returns rows with `key` and `count` in first-seen order. Integer means truncate the fractional part.
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Sum units | `Pair(code,units) -> sumBy(units)` | `6` |
+| Average units | `Triple(code,units,price) -> meanBy(middle)` | `2` |
+| Find the most expensive order | `TupleList(code,price) -> maxBy(price) -> get('code')` | `'B34'` |
+| Find the smallest order | `Pair(code,units) -> minBy(right) -> getLeft()` | `'B34'` |
+| Keep the first order per code | `TupleList(code,units) -> distinctBy(code) -> select(units)` | `[3, 1]` |
+| Count orders per code | `TupleList(code,units) -> countBy(code) -> select(count)` | `[2, 1]` |
+
 ## Shared operations
 
 Use `def` to declare a temporary field, `:=` to assign it, and `;` to sequence expressions. See [Rule contexts](rule-contexts.md) for binding names and types, and [Java functions](java-functions.md) for `function` / `fun`. Use `invoke` to call a method on a value. `invoke(code#substring, 0, 1)` → `'A'`
@@ -250,6 +276,37 @@ total
 ```
 
 Use `def` or `let` interchangeably. Separate statements with `;`. Each initializer runs once per evaluation and can use earlier variables. The last expression supplies the result. To change an existing variable, use `:=` without repeating the declaration.
+
+## Functions
+
+[Preview #100](https://github.com/dvare/dvare-framework/pull/100) · Declare typed parameters before the final expression. Each call has its own parameter values. A function can call earlier declarations. Recursive calls and forward references are unsupported.
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Double the quantity | `FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION twice(units)` | `6` |
+| Calculate a fee | `FUNCTION fee(n:IntegerType) IF n >= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION fee(units)` | `5` |
+
+## Rule inspection
+
+[Preview #104](https://github.com/dvare/dvare-framework/pull/104) · Inspect a compiled rule without supplying order values or invoking functions. For the `twice` rule above, the parameter `n` stays local.
+
+```java
+ExpressionInfo info = expression.inspect();
+info.variables();  // [units]
+info.functions();  // [twice]
+info.operations(); // [FUNCTION, MUL]
+info.returnType(); // IntegerType
+```
+
+The result includes branches that may never run. An unresolved return type appears as `UnknownType`.
+
+## Diagnostics
+
+[Preview #103](https://github.com/dvare/dvare-framework/pull/103) · For the sample orders, `TupleList(code,units) -> sort(unts DESC)` fails at position 30 (counting from zero). The parser lists the available fields and suggests a close match when it is unambiguous.
+
+> Unknown field 'unts'. Did you mean 'units'? Available fields: code, units at position 30
+
+After correcting the field, `TupleList(code,units) -> sort(units DESC) -> select(units)` → `[3, 2, 1]`.
 
 ## Sample orders
 
