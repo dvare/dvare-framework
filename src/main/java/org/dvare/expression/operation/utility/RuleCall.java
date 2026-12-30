@@ -72,7 +72,10 @@ public final class RuleCall extends ChainOperationExpression {
         }
         InstancesBinding local = new InstancesBinding();
         local.addInstance("self", arguments);
-        return definition.body().interpret(local);
+        // Visitor copies may share a body with mutable variable nodes.
+        synchronized (definition.body()) {
+            return definition.body().interpret(local);
+        }
     }
 
     @Override

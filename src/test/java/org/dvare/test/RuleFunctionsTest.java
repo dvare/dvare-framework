@@ -32,6 +32,7 @@ class RuleFunctionsTest {
                 + "FUNCTION combine(a:IntegerType,b:IntegerType) a + b ENDFUNCTION ";
         assertEquals(13, run(prefix + "combine(twice(units), twice(3) + 1)"));
         assertEquals(9, run(prefix + "units + twice(units)"));
+        assertEquals(6, run(prefix + "def result := twice(units); result"));
         assertEquals(7, run("FUNCTION lucky() 7 ENDFUNCTION lucky()"));
     }
 
@@ -46,6 +47,19 @@ class RuleFunctionsTest {
         assertEquals(10, parsed.interpret(data).getValue());
         assertFalse(rules.getConfigurationRegistry().isOperationSymbol("fee"));
         assertEquals(5, run(rule));
+    }
+
+    @Test
+    void appliesDecimalDiscountWithoutMixingNumericTypes() throws Exception {
+        String rule = """
+                FUNCTION discount(amount:DecimalType)
+                  IF amount >= ('1000' -> toDecimal())
+                  THEN amount * ('0.10' -> toDecimal())
+                  ELSE ('0' -> toDecimal()) ENDIF
+                ENDFUNCTION
+                discount('1200' -> toDecimal())
+                """;
+        assertEquals(new java.math.BigDecimal("120.00"), run(rule));
     }
 
     @Test
