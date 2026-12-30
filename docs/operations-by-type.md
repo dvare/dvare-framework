@@ -1,9 +1,10 @@
 # Operations by data type
 
-A quick reference for Dvare Framework 4.0. Jump to the type your rule receives.
+Unmarked examples use Dvare Framework 4.0. Preview sections link to the framework changes required to run those rules.
 
 - **Values:** [Numbers](#numbers) · [Text and regex](#text-and-regex) · [Booleans](#booleans) · [Dates and times](#dates-and-times) · [Null](#null)
 - **Collections:** [Lists](#lists) · [List matching](#list-matching) · [Batches](#batches)
+- **Rules** · [Decisions](#decisions) · [Local variables](#local-variables) · [Shared operations](#shared-operations)
 - **Rows:** [Pairs](#pairs) · [Triples](#triples) · [Named tuples](#named-tuples)
 
 Rules that use fields take their inputs from the [sample orders](#sample-orders). See the [language reference](https://dvare.github.io/#type-operations) for more examples and aliases.
@@ -33,11 +34,58 @@ For `StringType`:
 
 For `RegexType`, use a pattern literal in a string comparison. `code = {A.*}` → `true`
 
+**Preview · [PR #94](https://github.com/dvare/dvare-framework/pull/94)**
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Capitalize the first letter | `'hello world' -> capitalize()` | `'Hello world'` |
+| Capitalize each word | `'hello world' -> titleCase()` | `'Hello World'` |
+| Count words | `'one  two three' -> wordCount()` | `3` |
+| Repeat text | `'ab' -> repeat(3)` | `'ababab'` |
+| Pad to a minimum width | `'42' -> padLeft(5,'0')` | `'00042'` |
+| Match a whole string | `'abc123' -> matches('[a-z]+[0-9]+')` | `true` |
+| Read the prefix | `'A12-US' -> substringBefore('-')` | `'A12'` |
+| Read the suffix | `'A12-US' -> substringAfter('-')` | `'US'` |
+
+Both substring operations return the original text if the delimiter is absent. `matches` checks the entire string against a Java regex.
+
 ## Booleans
 
 For `BooleanType`, use `not`, `and`, `or`, `implies`, equality, or membership. Boolean results can drive `IF … THEN … ELSE … ENDIF` or `?:`.
 
 `units >= 2 and code -> startsWith('A')` → `true`
+
+## Decisions
+
+**Preview · [PR #96](https://github.com/dvare/dvare-framework/pull/96)**
+
+With `units = 3` and `code = 'A12'`, these rules select the first matching result.
+
+**Choose by condition** → `'medium'`
+
+```text
+CASE
+  WHEN units >= 5 THEN 'large'
+  WHEN units >= 2 THEN 'medium'
+  ELSE 'small'
+END
+```
+
+**Choose by value** → `'priority'`
+
+```text
+CASE code WHEN 'A12' THEN 'priority' ELSE 'standard' END
+```
+
+**Choose within a branch** → `10`
+
+```text
+CASE WHEN units > 1 THEN
+  CASE code WHEN 'A12' THEN 10 ELSE 5 END
+ELSE 0 END
+```
+
+Without `ELSE`, a miss returns `null`.
 
 ## Dates and times
 
@@ -57,6 +105,19 @@ For `BooleanType`, use `not`, `and`, `or`, `implies`, equality, or membership. B
 `NullType` represents a missing value. Check it with `isNull()` or choose a fallback with `coalesce(value, fallback)`.
 
 `coalesce(null, 'Default')` → `'Default'`
+
+**Preview · [PR #98](https://github.com/dvare/dvare-framework/pull/98)**
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Choose a fallback | `null ?? 5` | `5` |
+| Read a nested field safely | `customer?.address?.city ?? 'Unknown'` | `'Unknown'` |
+| Remove missing items | `[1,null,1,2] -> dropNulls()` | `[1, 1, 2]` |
+| Check a missing value | `isNull(null)` | `true` |
+| Check whitespace | `isBlank('   ')` | `true` |
+| Check an empty list | `isEmpty([])` | `true` |
+
+For the nested property example, the customer has a missing address. The fallback runs only when the left side is null.
 
 ## Lists
 
@@ -79,6 +140,21 @@ Positions start at 1. `ListType` is the general list type. Use a typed list for 
 | `DateListType`, `DateTimeListType`, `SimpleDateListType` | Positions and equality-based membership | `[date(12-05-2016, dd-MM-yyyy), date(13-05-2016, dd-MM-yyyy)] -> first()` → `2016-05-12` |
 
 Integer mean and median truncate fractions.
+
+**Preview · [PR #95](https://github.com/dvare/dvare-framework/pull/95)**
+
+| Operation | Rule | Result |
+| --- | --- | --- |
+| Find the first match | `[1,2,3] -> findFirst(x > 1)` | `2` |
+| Find the last match | `[1,2,3] -> findLast(x > 1)` | `3` |
+| Split by a condition | `[1,2,3] -> partition(x > 1)` | `[[2, 3], [1]]` |
+| Remove one level of nesting | `[[1,2],[],[3,4]] -> flatten()` | `[1, 2, 3, 4]` |
+| Reverse the order | `[1,2,3] -> reverse()` | `[3, 2, 1]` |
+| Find a position | `[10,20,30] -> indexOf(20)` | `2` |
+| Test a literal list | `[1,2,3] -> anyMatch(x > 2)` | `true` |
+| Exclude matches | `[1,2,3] -> noneMatch(x < 0)` | `true` |
+
+Here `x` is the current literal list item. Searches return the whole item or `null`. `indexOf` is a one-based alias for `itemPosition` and returns 0 on a miss. `partition` keeps matching items first and preserves order within each group.
 
 ## List matching
 
@@ -136,6 +212,29 @@ To get a **whole row**, use `getRow(n)`, `getItem(n)`, `first()`, or `last()`. T
 Use `def` to declare a temporary field, `:=` to assign it, and `;` to sequence expressions. See [Rule contexts](rule-contexts.md) for binding names and types, and [Java functions](java-functions.md) for `function` / `fun`. Use `invoke` to call a method on a value. `invoke(code#substring, 0, 1)` → `'A'`
 
 `UnknownType` represents an unresolved type. Supply a concrete [type binding](rule-contexts.md) when the parser needs one.
+
+## Local variables
+
+**Preview · [PR #97](https://github.com/dvare/dvare-framework/pull/97)**
+
+Both examples use `units = 3`.
+
+**Reuse a calculated value** → `33`
+
+```text
+LET total := units * 10
+LET fee := total / 10
+RETURN total + fee
+```
+
+**Specify a local type** → `30`
+
+```text
+LET total:IntegerType := units * 10
+RETURN total
+```
+
+Start the rule with `LET`. Each initializer runs once per evaluation and can refer to previous declarations. Use a type annotation when inference needs help.
 
 ## Sample orders
 
