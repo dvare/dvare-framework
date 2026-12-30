@@ -59,33 +59,48 @@ For `BooleanType`, use `not`, `and`, `or`, `implies`, equality, or membership. B
 
 **Preview · [PR #96](https://github.com/dvare/dvare-framework/pull/96)**
 
-With `units = 3` and `code = 'A12'`, these rules select the first matching result.
+Use `IF` for a yes-or-no decision, `CASE WHEN` for ordered conditions and `CASE value` to compare one expression with several alternatives. Both forms can assign variables. Only the selected branch runs.
 
-**Choose by condition** → `'medium'`
+These examples use `units = 3` and `code = 'A12'`.
+
+**Choose a size with IF** → `'medium'`
+
+```text
+IF units >= 5 THEN 'large'
+ELSE IF units >= 2 THEN 'medium'
+ELSE 'small'
+ENDIF
+```
+
+**Choose the same size with CASE WHEN** → `'medium'`
 
 ```text
 CASE
   WHEN units >= 5 THEN 'large'
   WHEN units >= 2 THEN 'medium'
   ELSE 'small'
-END
+ENDCASE
 ```
 
 **Choose by value** → `'priority'`
 
 ```text
-CASE code WHEN 'A12' THEN 'priority' ELSE 'standard' END
+CASE code
+  WHEN 'A12' THEN 'priority'
+  WHEN 'B34' THEN 'express'
+  ELSE 'standard'
+ENDCASE
 ```
 
 **Choose within a branch** → `10`
 
 ```text
 CASE WHEN units > 1 THEN
-  CASE code WHEN 'A12' THEN 10 ELSE 5 END
-ELSE 0 END
+  CASE code WHEN 'A12' THEN 10 ELSE 5 ENDCASE
+ELSE 0 ENDCASE
 ```
 
-Without `ELSE`, a miss returns `null`.
+Without `ELSE`, a miss returns `false` for `IF` and `null` for `CASE`. See [IF vs CASE](https://dvare.github.io/#preview-decisions) for assignment examples.
 
 ## Dates and times
 
