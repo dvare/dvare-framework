@@ -24,6 +24,17 @@ public class Coalesce extends ValueOperation {
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
+        if ("??".equals(tokens[pos])) {
+            if (stack.empty()) {
+                throw new ExpressionParseException("Expected a value before ??").atToken(pos);
+            }
+            leftOperand = stack.pop();
+            int end = fallbackEnd(tokens, pos + 1);
+            ExpressionParser parser = new ExpressionParser(configurationRegistry);
+            rightOperand.add(parser.parseArgument(tokens, pos + 1, end, contexts));
+            stack.push(this);
+            return end - 1;
+        }
         TupleArguments.Call call = TupleArguments.read(tokens, pos + 1);
         if (call.arguments().size() != 2) {
             return super.parse(tokens, pos, stack, contexts);
@@ -36,6 +47,24 @@ public class Coalesce extends ValueOperation {
         rightOperand.add(parser.parseArgument(tokens, fallback.start(), fallback.end(), contexts));
         stack.push(this);
         return call.end();
+    }
+
+    /** Stop at the enclosing argument or statement boundary, preserving nested calls. */
+    private int fallbackEnd(String[] tokens, int start) {
+        int depth = 0;
+        for (int i = start; i < tokens.length; i++) {
+            String token = tokens[i];
+            if (depth == 0 && java.util.Set.of(")", "]", ",", ";", "THEN", "ELSE", "ENDIF",
+                    "then", "else", "endif").contains(token)) {
+                return i;
+            }
+            if ("(".equals(token) || "[".equals(token)) {
+                depth++;
+            } else if (")".equals(token) || "]".equals(token)) {
+                depth--;
+            }
+        }
+        return tokens.length;
     }
 
     @Override

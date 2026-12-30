@@ -107,6 +107,9 @@ public class ExpressionParser {
                         typeBinding.addTypes(name, field.getType());
                     }
 
+                } else if (!field.getType().isPrimitive() && !field.getType().getName().startsWith("java.")
+                        && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    typeBinding.addTypes(name, field.getType());
                 }
 
             }
@@ -184,6 +187,15 @@ public class ExpressionParser {
         // Some operation names can also be field names when they are used without parentheses.
         for (int index = 0; index < tokens.length; index++) {
             String token = tokens[index];
+            if (token.contains("?.") && !token.startsWith("'") && !token.startsWith("{")) {
+                int separator = token.indexOf("?.");
+                String root = token.substring(0, separator);
+                if (contexts.getContext(root) != null) {
+                    tokens[index] = root + "." + token.substring(separator + 2);
+                } else if (!root.contains(".")) {
+                    tokens[index] = "self." + token;
+                }
+            }
             if (OperationType.isCallOrField(token) && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
                 OperationExpression.TokenType field = OperationExpression.findDataObject(token, contexts);
                 if (field.type != null) {

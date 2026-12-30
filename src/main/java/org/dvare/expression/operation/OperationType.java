@@ -79,7 +79,7 @@ public enum OperationType {
 
     LENGTH("Length", "length"),
     IS_NULL("isNull", "IsNull"),
-    COALESCE("coalesce", "Coalesce"),
+    COALESCE("coalesce", "Coalesce", "??"),
     IS_BLANK("isBlank", "IsBlank"),
     TO_UPPER_CASE("toUpperCase", "ToUpperCase"),
     TO_LOWER_CASE("toLowerCase", "ToLowerCase"),
@@ -137,6 +137,7 @@ public enum OperationType {
     LAST("Last", "last"),
     SIZE("Size", "size"),
     NOT_EMPTY("notEmpty", "NotEMPTY"),
+    DROP_NULLS("dropNulls"),
     IS_EMPTY("isEmpty", "ISEMPTY"),
 
     MAXIMUM("Maximum", "maximum"),

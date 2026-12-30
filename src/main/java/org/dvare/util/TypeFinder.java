@@ -14,6 +14,12 @@ import java.util.Iterator;
  */
 public class TypeFinder {
     public static DataType findType(String name, TypeBinding typeBinding) {
+        if (name.contains("?.")) {
+            if (!name.matches("[a-zA-Z_][a-zA-Z_0-9]*(?:[?]?[.][a-zA-Z_][a-zA-Z_0-9]*)+")) {
+                return null;
+            }
+            name = name.replace("?.", ".");
+        }
         DataType variableType = null;
         int separator = name.indexOf('.');
         if (separator >= 0 && typeBinding.getDataType(name.substring(0, separator)) == DataType.TupleType) {
@@ -37,6 +43,8 @@ public class TypeFinder {
                     } else if (newType instanceof Class) {
 
                         childType = ExpressionParser.translate((Class<?>) newType);
+                    } else {
+                        return null;
                     }
 
 
