@@ -185,6 +185,11 @@ public enum OperationType {
         };
     }
 
+    /** Accept the initial preview spelling END while printing ENDCASE consistently. */
+    public static boolean closesCase(String token) {
+        return "ENDCASE".equals(token) || "END".equals(token);
+    }
+
     public static boolean isTupleCall(String token) {
         return TUPLE_LIST.tokens.contains(token) || TO_TUPLE.tokens.contains(token)
                 || TUPLE_GET.tokens.contains(token) || TUPLE_SELECT.tokens.contains(token)

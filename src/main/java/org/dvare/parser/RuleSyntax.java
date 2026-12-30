@@ -47,10 +47,10 @@ final class RuleSyntax {
                 expected.push(LIST_END);
             } else if (type == CASE) {
                 expected.push(CASE);
-            } else if (expected.peek() == CASE && "END".equals(tokens[i])) {
+            } else if (expected.peek() == CASE && OperationType.closesCase(tokens[i])) {
                 expected.pop();
             } else if (type == IF) {
-                if (previous == ELSE) {
+                if (previous == ELSE && expected.peek() == ENDIF) {
                     expected.pop();
                 }
                 expected.push(THEN);
@@ -70,7 +70,7 @@ final class RuleSyntax {
             throw new ExpressionParseException("Expected a value after " + tokens[tokens.length - 1]).atToken(tokens.length);
         }
         if (!expected.isEmpty()) {
-            String closing = expected.peek() == CASE ? "END" : expected.peek().getTokens().get(0);
+            String closing = expected.peek() == CASE ? "ENDCASE" : expected.peek().getTokens().get(0);
             throw new ExpressionParseException("Expected " + closing).atToken(tokens.length);
         }
     }

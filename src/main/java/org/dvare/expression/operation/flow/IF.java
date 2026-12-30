@@ -14,6 +14,7 @@ import org.dvare.expression.operation.LogicalOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
 
+import java.util.List;
 import java.util.Stack;
 
 @Operation(type = OperationType.IF)
@@ -68,13 +69,8 @@ public class IF extends ConditionOperationExpression {
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
 
-        Boolean result = toBoolean(condition.interpret(instancesBinding));
-        if (result) {
-            return thenOperand.interpret(instancesBinding);
-        } else if (elseOperand != null) {
-            return elseOperand.interpret(instancesBinding);
-        }
-        return new BooleanLiteral(result);
+        Expression fallback = elseOperand == null ? new BooleanLiteral(false) : elseOperand;
+        return BranchEvaluator.evaluate(instancesBinding, List.of(condition, thenOperand), this::toBoolean, fallback);
     }
 
     @Override

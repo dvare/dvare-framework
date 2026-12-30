@@ -14,6 +14,8 @@ import org.dvare.expression.operation.ListItemExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.parser.ExpressionParser;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Objects;
 import java.util.Stack;
 
@@ -23,7 +25,7 @@ public class CaseExpression extends ChainOperationExpression {
         super(OperationType.CASE);
     }
 
-    /** Parse CASE [value] WHEN test THEN result ... [ELSE fallback] END. */
+    /** Parse CASE [value] WHEN test THEN result ... [ELSE fallback] ENDCASE. */
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
             throws ExpressionParseException {
@@ -53,8 +55,8 @@ public class CaseExpression extends ChainOperationExpression {
             rightOperand.add(parser.parseArgument(tokens, cursor + 1, end, contexts));
             cursor = end;
         }
-        if (!"END".equals(tokens[cursor])) {
-            throw new ExpressionParseException("Expected END").atToken(cursor);
+        if (!OperationType.closesCase(tokens[cursor])) {
+            throw new ExpressionParseException("Expected ENDCASE").atToken(cursor);
         }
         stack.push(this);
         return cursor;
@@ -62,36 +64,38 @@ public class CaseExpression extends ChainOperationExpression {
 
     /** Find the next branch boundary outside nested CASE and IF expressions. */
     private int delimiter(String[] tokens, int start) throws ExpressionParseException {
-        int depth = 0;
+        Deque<OperationType> nested = new ArrayDeque<>();
         for (int i = start; i < tokens.length; i++) {
             String token = tokens[i];
-            if (depth == 0 && ("WHEN".equals(token) || "THEN".equalsIgnoreCase(token)
-                    || "ELSE".equalsIgnoreCase(token) || "END".equals(token))) {
+            if (nested.isEmpty() && ("WHEN".equals(token) || "THEN".equalsIgnoreCase(token)
+                    || "ELSE".equalsIgnoreCase(token) || OperationType.closesCase(token))) {
                 return i;
             }
-            if ("CASE".equals(token) || "IF".equalsIgnoreCase(token)) {
-                depth++;
-            } else if ("END".equals(token) || "ENDIF".equalsIgnoreCase(token)) {
-                depth--;
+            if ("CASE".equals(token)) {
+                nested.push(OperationType.CASE);
+            } else if ("IF".equalsIgnoreCase(token)) {
+                boolean elseIf = nested.peek() == OperationType.IF && "ELSE".equalsIgnoreCase(tokens[i - 1]);
+                if (!elseIf) {
+                    nested.push(OperationType.IF);
+                }
+            } else if (OperationType.closesCase(token) || "ENDIF".equalsIgnoreCase(token)) {
+                nested.pop();
             }
         }
-        throw new ExpressionParseException("Expected END").atToken(tokens.length);
+        throw new ExpressionParseException("Expected ENDCASE").atToken(tokens.length);
     }
 
     /** Evaluate the optional selector once and only the selected result. */
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
-        Object selector = leftOperand == null ? null : leftOperand.interpret(instances).getValue();
-        int i = 0;
-        for (; i + 1 < rightOperand.size(); i += 2) {
-            LiteralExpression<?> test = rightOperand.get(i).interpret(instances);
-            boolean matches = leftOperand == null ? ListItemExpression.isMatch(test)
-                    : Objects.equals(selector, test.getValue());
-            if (matches) {
-                return rightOperand.get(i + 1).interpret(instances);
-            }
+        Expression fallback = rightOperand.size() % 2 == 0
+                ? new NullLiteral<>() : rightOperand.get(rightOperand.size() - 1);
+        if (leftOperand == null) {
+            return BranchEvaluator.evaluate(instances, rightOperand, ListItemExpression::isMatch, fallback);
         }
-        return i < rightOperand.size() ? rightOperand.get(i).interpret(instances) : new NullLiteral<>();
+        Object selector = leftOperand.interpret(instances).getValue();
+        return BranchEvaluator.evaluate(instances, rightOperand,
+                test -> Objects.equals(selector, test.getValue()), fallback);
     }
 
     @Override
@@ -107,7 +111,7 @@ public class CaseExpression extends ChainOperationExpression {
         if (i < rightOperand.size()) {
             text.append(" ELSE ").append(rightOperand.get(i));
         }
-        return text.append(" END").toString();
+        return text.append(" ENDCASE").toString();
     }
 
     @Override
