@@ -394,6 +394,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(CaseExpression source) {
+        return copyOperation(source, new CaseExpression(), this::setChainOperation);
+    }
+
+    @Override
     public Expression visit(IF i) {
         return copyOperation(i, new IF(), this::setConditionOperation);
     }

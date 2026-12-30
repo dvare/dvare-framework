@@ -133,6 +133,10 @@ public interface ExpressionVisitor<T> {
     T visit(Power p);
     T visit(Subtract s);
 
+    default T visit(CaseExpression source) {
+        throw new UnsupportedOperationException("Visitor does not support CaseExpression");
+    }
+
     // flow
     T visit(ELSE e);
     T visit(ENDIF e);

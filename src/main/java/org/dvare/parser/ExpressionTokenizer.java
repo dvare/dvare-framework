@@ -286,7 +286,7 @@ public class ExpressionTokenizer {
         private void readIdentifier() {
             String word = readBareToken();
             tokens.add(word);
-            expectingOperand = KEYWORDS.contains(word) || ":".equals(word);
+            expectingOperand = KEYWORDS.contains(word) || "WHEN".equals(word) || ":".equals(word);
         }
 
         /** Reads unquoted text such as {@code self.age} up to the next token boundary. */

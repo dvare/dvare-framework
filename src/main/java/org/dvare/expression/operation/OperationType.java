@@ -98,6 +98,7 @@ public enum OperationType {
 
 
     TERNARY("?"),
+    CASE("CASE"),
     IF("IF", "if"),
     THEN("THEN", "then"),
     ELSE("ELSE", "else"),
