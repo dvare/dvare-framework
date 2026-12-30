@@ -7,7 +7,7 @@ import org.dvare.expression.ExpressionVisitor;
 import org.dvare.expression.datatype.IntegerType;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.LiteralType;
-import org.dvare.expression.operation.AggregationOperationExpression;
+import org.dvare.expression.operation.NoArgumentAggregation;
 import org.dvare.expression.operation.OperationType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +19,7 @@ import java.util.List;
  * @since 2016-06-30
  */
 @Operation(type = OperationType.SIZE)
-public class SizeOperation extends AggregationOperationExpression {
+public class SizeOperation extends NoArgumentAggregation {
     static Logger logger = LoggerFactory.getLogger(SizeOperation.class);
 
 

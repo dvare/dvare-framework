@@ -181,10 +181,10 @@ public class ExpressionParser {
         if (tokens.length == 1 && ("true".equalsIgnoreCase(tokens[0]) || "false".equalsIgnoreCase(tokens[0]))) {
             return new BooleanExpression(tokens[0].toLowerCase(java.util.Locale.ROOT), Boolean.parseBoolean(tokens[0]));
         }
-        // Tuple operation names can also be field names when they are used without parentheses.
+        // Some operation names can also be field names when they are used without parentheses.
         for (int index = 0; index < tokens.length; index++) {
             String token = tokens[index];
-            if (OperationType.isTupleCall(token) && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
+            if (OperationType.isCallOrField(token) && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
                 OperationExpression.TokenType field = OperationExpression.findDataObject(token, contexts);
                 if (field.type != null) {
                     tokens[index] = field.type + "." + field.token;
