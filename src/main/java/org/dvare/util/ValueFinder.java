@@ -17,6 +17,11 @@ public class ValueFinder {
         if (object == null) {
             return null;
         }
+        int safe = name.indexOf("?.");
+        if (safe >= 0) {
+            Object parent = findValue(name.substring(0, safe), object);
+            return parent == null ? null : findValue(name.substring(safe + 2), parent);
+        }
         if (object instanceof DataRow) {
             DataRow dataRow = (DataRow) object;
             if (dataRow.getData().containsKey(name)) {
