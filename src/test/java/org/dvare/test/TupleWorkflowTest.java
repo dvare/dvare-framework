@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.list;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -68,26 +70,32 @@ class TupleWorkflowTest {
     @Test
     void collectsFirstTupleFieldInCurrentRowOrder() throws Exception {
         String sorted = "TupleList(id, name, salary) -> sort(salary DESC)";
-        assertEquals(List.of(3, 1, 4, 2), run(sorted + " -> keys()", employees));
-        assertEquals(List.of("Ahmed", "Hammad", "Sarah", "Ali"),
-                run(sorted + " -> select(name, id) -> keys()", employees));
-        assertEquals(List.of(), run(sorted + " -> keys()", List.of()));
+        assertThat(run(sorted + " -> keys()", employees))
+                .asInstanceOf(list(Integer.class)).containsExactly(3, 1, 4, 2);
+        assertThat(run(sorted + " -> select(name, id) -> keys()", employees))
+                .asInstanceOf(list(String.class)).containsExactly("Ahmed", "Hammad", "Sarah", "Ali");
+        assertThat(run(sorted + " -> keys()", List.of()))
+                .asInstanceOf(list(Integer.class)).isEmpty();
         assertEquals(10, run("def tmp.rows:TupleListType := " + sorted + "; tmp.rows -> keys() -> sum()", employees));
     }
 
     @Test
     void collectsLastTupleFieldInCurrentRowOrder() throws Exception {
         String sorted = "TupleList(id, name, salary) -> sort(salary DESC)";
-        assertEquals(List.of(9500, 8000, 7000, 5000), run(sorted + " -> values()", employees));
-        assertEquals(List.of(3, 1, 4, 2), run(sorted + " -> select(name, id) -> values()", employees));
-        assertEquals(List.of(), run(sorted + " -> values()", List.of()));
+        assertThat(run(sorted + " -> values()", employees))
+                .asInstanceOf(list(Integer.class)).containsExactly(9500, 8000, 7000, 5000);
+        assertThat(run(sorted + " -> select(name, id) -> values()", employees))
+                .asInstanceOf(list(Integer.class)).containsExactly(3, 1, 4, 2);
+        assertThat(run(sorted + " -> values()", List.of()))
+                .asInstanceOf(list(Integer.class)).isEmpty();
         assertEquals(29500, run("def tmp.rows:TupleListType := " + sorted + "; tmp.rows -> values() -> sum()", employees));
     }
 
     @Test
     void keepsNullTupleValuesAndTheDeclaredTypeOfAnEmptyProjection() throws Exception {
         List<Employee> rows = List.of(new Employee(5, null, 6000, "IT", true), employees.get(0));
-        assertEquals(java.util.Arrays.asList(null, "Hammad"), run("TupleList(id, name) -> values()", rows));
+        assertThat(run("TupleList(id, name) -> values()", rows))
+                .asInstanceOf(list(String.class)).containsExactly(null, "Hammad");
 
         String rule = "TupleList(id, name) -> values() -> sum()";
         assertEquals("", run(rule, List.of()));
@@ -101,7 +109,8 @@ class TupleWorkflowTest {
     @Test
     void retainsNullKeysAndPreservesTheKeyTypeForEmptyResults() throws Exception {
         List<Employee> rows = List.of(new Employee(1, null, 8000, "IT", true), employees.get(0));
-        assertEquals(java.util.Arrays.asList(null, "Hammad"), run("TupleList(name, id) -> keys()", rows));
+        assertThat(run("TupleList(name, id) -> keys()", rows))
+                .asInstanceOf(list(String.class)).containsExactly(null, "Hammad");
 
         String rule = "TupleList(name, id) -> keys() -> sum()";
         assertEquals("", run(rule, List.of()));
