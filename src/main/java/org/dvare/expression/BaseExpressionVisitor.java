@@ -271,7 +271,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(CompositeOperationExpression c) {
-        return new CompositeOperationExpression(transformedList(c.getExpressions()));
+        return new CompositeOperationExpression(transformedList(c.getExpressions()), c.hasLocalScope());
     }
 
     @Override
@@ -874,8 +874,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
-    public Expression visit(DefOperation d) {
-        return copyOperation(d, new DefOperation(), this::setLeftRightOperandNotNull);
+    public Expression visit(BindingOperation d) {
+        return copyOperation(d, new BindingOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
@@ -919,18 +919,6 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(LeftPriority lp) {
         return copyOperation(lp, new LeftPriority(), this::setLeftRightOperandNotNull);
-    }
-
-    @Override
-    public Expression visit(LocalBindings source) {
-        LocalBindings copy = copyOperation(source, new LocalBindings(), this::setChainOperation);
-        copy.copyDeclarations(source);
-        return copy;
-    }
-
-    @Override
-    public Expression visit(LetOperation l) {
-        return copyOperation(l, new LetOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override

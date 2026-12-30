@@ -11,6 +11,7 @@ import org.dvare.expression.literal.LiteralType;
 import org.dvare.expression.operation.CompositeOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
+import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.veriable.VariableType;
 import org.dvare.util.ClassUtils;
 import org.dvare.util.DataTypeMapping;
@@ -152,7 +153,12 @@ public class ExpressionParser {
         offsets.add(expr.length());
         try {
             RuleSyntax.validate(tokens);
-            return parse(tokens, localContexts(contexts));
+            ContextsBinding scope = localContexts(contexts);
+            Expression result = parse(tokens, scope);
+            if (scope.getContext(BindingOperation.LOCALS) != null) {
+                return new CompositeOperationExpression(List.of(result), true);
+            }
+            return result;
         } catch (ExpressionParseException error) {
             int index = Math.min(error.tokenIndexOr(0), tokens.length);
             throw error.atPosition(offsets.get(index));

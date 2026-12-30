@@ -1,5 +1,7 @@
 package org.dvare.test;
 
+import org.dvare.binding.model.ContextsBinding;
+import org.dvare.parser.ExpressionParser;
 import org.dvare.expression.*;
 import org.dvare.expression.datatype.*;
 import org.dvare.expression.literal.*;
@@ -1344,27 +1346,13 @@ public class BaseExpressionVisitorTest {
         visitOperationExpression(DateTimeOperation.class);
     }
 
-    private <T extends OperationExpression> T visitDefLetOperation(T o) {
-        String one = "self.V : IntegerType";
-        NamedExpression ol = new NamedExpression(one);
-        o.setLeftOperand(ol);
-
-        Expression ne = o.accept(v);
-        Assertions.assertEquals(o.getClass(), ne.getClass());
-        @SuppressWarnings("unchecked") T n = (T) ne;
-        Assertions.assertEquals(ol.getClass(), n.getLeftOperand().getClass());
-
-        NamedExpression nl = (NamedExpression) n.getLeftOperand();
-        Assertions.assertEquals(one, nl.getName());
-
-        return n;
-    }
-
     @Test
-    public void copiesDefOperation() {
-        DefOperation o = new DefOperation();
-        DefOperation n = visitDefLetOperation(o);
-        Assertions.assertEquals(o.toString(), n.toString());
+    public void copiesTypedDeclaration() throws Exception {
+        Expression source = new ExpressionParser().fromString(
+                "def tmp.V:IntegerType", new ContextsBinding());
+        Expression copy = source.accept(v);
+        Assertions.assertInstanceOf(BindingOperation.class, copy);
+        Assertions.assertEquals(source.toString(), copy.toString());
     }
 
     @Test
@@ -1469,10 +1457,10 @@ public class BaseExpressionVisitorTest {
     }
 
     @Test
-    public void copiesLetOperation() {
-        LetOperation o = new LetOperation();
-
-        LetOperation n = visitDefLetOperation(o);
+    public void copiesCollectionItemBinding() throws Exception {
+        BindingOperation o = (BindingOperation) new ExpressionParser().fromString(
+                "let V:IntegerType", new ContextsBinding());
+        BindingOperation n = (BindingOperation) o.accept(v);
 
         VariableExpression<?> ove = o.getVariableExpression();
 

@@ -5,7 +5,7 @@ import org.dvare.binding.data.InstancesBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.literal.LiteralExpression;
-import org.dvare.expression.operation.utility.LetOperation;
+import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.veriable.VariableExpression;
 
 import java.util.HashMap;
@@ -48,7 +48,7 @@ public final class ListItemExpression {
 
     /** Collect all item declarations in a compound predicate before evaluating it. */
     private void collectBindings(Expression node) {
-        if (node instanceof LetOperation let) {
+        if (node instanceof BindingOperation let) {
             bind(let.getVariableExpression());
         } else if (node instanceof OperationExpression operation) {
             collectBindings(operation.getLeftOperand());
