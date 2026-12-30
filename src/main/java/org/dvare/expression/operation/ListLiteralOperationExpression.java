@@ -42,24 +42,19 @@ public class ListLiteralOperationExpression extends OperationExpression {
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
+        int depth = 1;
         int newPos = pos;
-        List<String> listPrams = new ArrayList<>();
-        while (!tokens[newPos].equals(OperationType.LIST_END.getTokens().get(0))) {
-            String value = tokens[newPos];
-            if (!value.equals(OperationType.LIST_START.getTokens().get(0))) {
-                listPrams.add(value);
+        while (depth > 0) {
+            if (++newPos >= tokens.length) {
+                throw new ExpressionParseException("Array closing bracket not found").atToken(pos);
             }
-            newPos++;
-
-            if (newPos == tokens.length) {
-                throw new ExpressionParseException("Array Closing Bracket Not Found at " + pos);
+            if ("[".equals(tokens[newPos])) {
+                depth++;
+            } else if ("]".equals(tokens[newPos])) {
+                depth--;
             }
-
         }
-
-
-        String[] values = listPrams.toArray(new String[0]);
-
+        String[] values = java.util.Arrays.copyOfRange(tokens, pos + 1, newPos);
         Stack<Expression> localStack = new Stack<>();
 
         for (int i = 0; i < values.length; i++) {
@@ -122,7 +117,9 @@ public class ListLiteralOperationExpression extends OperationExpression {
 
                 if (literalExpression != null) {
 
-                    if (literalExpression instanceof ListLiteral) {
+                    if (expression instanceof ListLiteralOperationExpression) {
+                        values.add(literalExpression.getValue());
+                    } else if (literalExpression instanceof ListLiteral) {
                         values.addAll(((ListLiteral) literalExpression).getValue());
                     } else {
                         values.add(literalExpression.getValue());

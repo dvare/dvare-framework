@@ -58,7 +58,7 @@ public abstract class RelationalOperationExpression extends OperationExpression 
         ? null : configurationRegistry.getOperation(tokenType.token);
     if (op != null) {
 
-      pos = op.parseAt(tokens, pos + 1, stack, contexts);
+      pos = op.parseAt(tokens, op instanceof ListLiteralOperationExpression ? pos : pos + 1, stack, contexts);
 
       expression = stack.pop();
 
