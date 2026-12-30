@@ -56,7 +56,7 @@ public final class TupleSchema {
             return binding == null ? Map.of() : binding.getTupleFields(variable.getName());
         }
         if (source instanceof FilterOperation || source instanceof SortOperation || source instanceof First
-                || source instanceof Last || source instanceof GetItem || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
+                || source instanceof FindOperation || source instanceof Last || source instanceof GetItem || source instanceof Reverse || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
             return fields(((OperationExpression) source).getLeftOperand(), contexts);
         }
         return Map.of();
@@ -175,7 +175,7 @@ public final class TupleSchema {
         if (source instanceof ListVariable list) {
             return list.getType() == TupleType.class;
         }
-        if (source instanceof SortOperation || source instanceof FilterOperation || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
+        if (source instanceof Reverse || source instanceof SortOperation || source instanceof FilterOperation || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
             return isList(((OperationExpression) source).getLeftOperand());
         }
         return false;
