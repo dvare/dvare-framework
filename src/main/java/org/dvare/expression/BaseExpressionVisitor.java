@@ -23,6 +23,16 @@ import java.util.stream.Collectors;
 
 public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
+    public Expression visit(RuleProgram source) {
+        return source.copy(this);
+    }
+
+    @Override
+    public Expression visit(RuleCall source) {
+        return copyOperation(source, new RuleCall(source.definition()), this::setChainOperation);
+    }
+
+    @Override
     public Expression visit(FunctionExpression f) {
         Expression name = f.getName().accept(this);
         FunctionExpression copy = new FunctionExpression(name, f.getBinding());

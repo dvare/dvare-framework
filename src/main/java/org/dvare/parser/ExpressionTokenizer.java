@@ -58,6 +58,7 @@ public class ExpressionTokenizer {
         private boolean expectingOperand = true;
         private boolean inDateArguments;
         private boolean pendingArrow;
+        private final Set<String> ruleFunctions = new HashSet<>();
         private final java.util.Deque<Boolean> commaScopes = new java.util.ArrayDeque<>();
 
         /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
@@ -256,7 +257,10 @@ public class ExpressionTokenizer {
         private void readOperator(String operator) {
             if ("(".equals(operator)) {
                 String previous = tokens.isEmpty() ? "" : tokens.get(tokens.size() - 1);
-                commaScopes.push(java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
+                if (tokens.size() >= 2 && "FUNCTION".equals(tokens.get(tokens.size() - 2))) {
+                    ruleFunctions.add(previous);
+                }
+                commaScopes.push(ruleFunctions.contains(previous) || java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
                         "select", "sort", "Sort", "take", "skip",
                         "containsAny", "containsNone", "coalesce", "Coalesce", "weightedMean", "groupBy").contains(previous));
                 inDateArguments = followsDateFunction();

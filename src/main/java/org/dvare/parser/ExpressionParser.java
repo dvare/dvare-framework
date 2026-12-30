@@ -156,6 +156,9 @@ public class ExpressionParser {
         offsets.add(expr.length());
         try {
             RuleSyntax.validate(tokens);
+            if (tokens.length > 0 && "FUNCTION".equals(tokens[0])) {
+                return new FunctionDeclarations(configurationRegistry.child()).parse(tokens, localContexts(contexts));
+            }
             ContextsBinding scope = localContexts(contexts);
             Expression result = parse(tokens, scope);
             if (scope.getContext(BindingOperation.LOCALS) != null) {

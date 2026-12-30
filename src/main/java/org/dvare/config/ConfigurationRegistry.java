@@ -4,6 +4,8 @@ import org.dvare.annotations.ClassFinder;
 import org.dvare.annotations.Operation;
 import org.dvare.binding.function.FunctionBinding;
 import org.dvare.expression.operation.OperationExpression;
+import org.dvare.expression.RuleProgram.Definition;
+import org.dvare.expression.operation.utility.RuleCall;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +20,21 @@ public final class ConfigurationRegistry {
 
     private final Map<String, FunctionBinding> functions = new ConcurrentHashMap<>();
     private final Map<String, Class<? extends OperationExpression>> operations = new ConcurrentHashMap<>(BUILT_INS);
+
+    private final Map<String, Definition> definitions = new HashMap<>();
+
+    /** Compile declarations in a private registry so names never leak to other rules. */
+    public ConfigurationRegistry child() {
+        ConfigurationRegistry child = new ConfigurationRegistry();
+        child.operations.putAll(operations);
+        child.functions.putAll(functions);
+        child.definitions.putAll(definitions);
+        return child;
+    }
+
+    public void define(Definition definition) {
+        definitions.put(definition.name(), definition);
+    }
 
     private static Map<String, Class<? extends OperationExpression>> discoverOperations() {
         Map<String, Class<? extends OperationExpression>> result = new HashMap<>();
@@ -46,10 +63,16 @@ public final class ConfigurationRegistry {
     }
 
     public boolean isOperationSymbol(String symbol) {
-        return operations.containsKey(symbol);
+        return operations.containsKey(symbol) || definitions.containsKey(symbol);
     }
 
     public OperationExpression getOperation(String symbol) {
+        Definition definition = definitions.get(symbol);
+        if (definition != null) {
+            RuleCall call = new RuleCall(definition);
+            call.setConfigurationRegistry(this);
+            return call;
+        }
         Class<? extends OperationExpression> type = operations.get(symbol);
         if (type == null) {
             return null;
