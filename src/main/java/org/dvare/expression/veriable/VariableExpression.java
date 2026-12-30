@@ -3,6 +3,7 @@ package org.dvare.expression.veriable;
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
+import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.LiteralType;
@@ -48,7 +49,8 @@ public abstract class VariableExpression<T> extends Expression {
 
     @Override
     public String toString() {
-        if (operandType == null || (implicitSelf && "self".equals(operandType))) {
+        if (operandType == null || BindingOperation.LOCALS.equals(operandType)
+                || (implicitSelf && "self".equals(operandType))) {
             return name;
         }
         return operandType + "." + name;

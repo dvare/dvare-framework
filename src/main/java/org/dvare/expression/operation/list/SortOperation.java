@@ -73,8 +73,8 @@ public class SortOperation extends ListOperationExpression {
             if (end == argument.start() && call.arguments().size() == 1) {
                 continue;
             }
-            if (!tupleList && !"let".equalsIgnoreCase(tokens[argument.start()])) {
-                throw new ExpressionParseException("Expected a let expression or ASC/DESC").atToken(argument.start());
+            if (!tupleList && !OperationType.BINDING.getTokens().contains(tokens[argument.start()])) {
+                throw new ExpressionParseException("Expected a binding or ASC/DESC").atToken(argument.start());
             }
             rightOperand.add(parser.parseArgument(tokens, argument.start(), end, contexts));
         }

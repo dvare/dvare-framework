@@ -8,8 +8,7 @@ import java.util.List;
  */
 public enum OperationType {
 
-    DEF("Def", "def"),
-    LET("let", "Let"),
+    BINDING("def", "Def", "DEF", "let", "Let", "LET"),
     ASSIGN(":=", "assign", "update"),
 
     SEPARATOR(";", "along"),

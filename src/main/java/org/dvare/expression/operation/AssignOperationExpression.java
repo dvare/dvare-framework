@@ -19,7 +19,7 @@ import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.list.TupleSchema;
-import org.dvare.expression.operation.utility.DefOperation;
+import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.veriable.*;
 import org.dvare.parser.ExpressionTokenizer;
@@ -65,7 +65,7 @@ public class AssignOperationExpression extends OperationExpression {
             }
 
 
-            if (!(this.leftOperand instanceof VariableExpression || this.leftOperand instanceof DefOperation)) {
+            if (!(this.leftOperand instanceof VariableExpression || this.leftOperand instanceof BindingOperation)) {
 
                 TokenType tokenType = findDataObject(leftString, contexts);
                 if (tokenType.type != null && contexts.getContext(tokenType.type) != null &&
@@ -92,9 +92,15 @@ public class AssignOperationExpression extends OperationExpression {
             }
 
             pos = findNextExpression(tokens, pos + 1, stack, contexts);
+            if (stack.isEmpty() && leftOperand instanceof BindingOperation) {
+                throw new ExpressionParseException("Expected a binding value").atToken(pos);
+            }
             if (!stack.isEmpty()) {
                 this.rightOperand = stack.pop();
-                Expression target = leftOperand instanceof DefOperation declaration
+                if (leftOperand instanceof BindingOperation binding) {
+                    binding.resolveType(rightOperand, contexts);
+                }
+                Expression target = leftOperand instanceof BindingOperation declaration
                         ? declaration.getLeftOperand() : leftOperand;
                 if (target instanceof VariableExpression<?> variable
                         && (variable.getType() == TupleType.class || variable.getType() == PairType.class
@@ -126,7 +132,7 @@ public class AssignOperationExpression extends OperationExpression {
             OperationExpression op = configurationRegistry.getOperation(token);
             if (op != null) {
                 if (op instanceof ExpressionSeparator || op instanceof ConditionOperationExpression ||
-                        op instanceof DefOperation) {
+                        op instanceof BindingOperation) {
                     return pos - 1;
                 }
                 pos = op.parseAt(tokens, pos, stack, contexts);
@@ -151,8 +157,8 @@ public class AssignOperationExpression extends OperationExpression {
         VariableExpression<?> variable;
         Expression left = this.leftOperand;
 
-        if (left instanceof DefOperation) {
-            left = ((DefOperation) left).leftOperand;
+        if (left instanceof BindingOperation) {
+            left = ((BindingOperation) left).leftOperand;
         }
 
         if (left instanceof VariableExpression) {

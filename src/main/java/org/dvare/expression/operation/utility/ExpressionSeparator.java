@@ -15,6 +15,7 @@ import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.expression.veriable.VariableType;
 import org.dvare.util.TypeFinder;
+import org.dvare.parser.ExpressionParser;
 
 import java.util.Stack;
 
@@ -53,7 +54,13 @@ public class ExpressionSeparator extends OperationExpression {
         this.leftOperand = left;
 
 
-        // right side
+        if (contexts.getContext(BindingOperation.LOCALS) != null) {
+            rightOperand = new ExpressionParser(configurationRegistry)
+                    .parseArgument(tokens, pos + 1, tokens.length, contexts);
+            stack.push(this);
+            return tokens.length - 1;
+        }
+
         pos = findNextExpression(tokens, pos + 1, stack, contexts);
 
         if (!stack.isEmpty()) {
@@ -76,7 +83,7 @@ public class ExpressionSeparator extends OperationExpression {
             if (op != null) {
                 pos = op.parseAt(tokens, pos, stack, contexts);
                 Expression peek = stack.peek();
-                if (!(peek instanceof VariableExpression || peek instanceof DefOperation)) {
+                if (!(peek instanceof VariableExpression || peek instanceof BindingOperation)) {
                     return pos;
                 }
 

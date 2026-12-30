@@ -17,7 +17,7 @@ final class RuleSyntax {
     private static final EnumSet<OperationType> BINARY = EnumSet.of(AND, OR, IMPLIES, EQUAL, NOT_EQUAL,
             LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, IN, NOT_IN, BETWEEN, ADD, SUBTRACT, MUL, DIVIDE,
             POWER, MIN, MAX, ASSIGN, TERNARY);
-    private static final EnumSet<OperationType> NEEDS_VALUE = EnumSet.of(IF, THEN, ELSE, NOT, DEF, LET);
+    private static final EnumSet<OperationType> NEEDS_VALUE = EnumSet.of(IF, THEN, ELSE, NOT, BINDING);
     private static final EnumSet<OperationType> CLOSERS = EnumSet.of(RIGHT_END, LIST_END, ENDIF);
 
     static {

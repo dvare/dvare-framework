@@ -262,7 +262,7 @@ public interface ExpressionVisitor<T> {
     // utility
     T visit(DateOperation d);
     T visit(DateTimeOperation dt);
-    T visit(DefOperation d);
+    T visit(BindingOperation d);
     T visit(ExpressionSeparator es);
     T visit(AllMatch fa);
 
@@ -273,7 +273,6 @@ public interface ExpressionVisitor<T> {
     T visit(Function f);
     T visit(Invoke i);
     T visit(LeftPriority lp);
-    T visit(LetOperation l);
     T visit(PrintOperation p);
     T visit(RightPriority rp);
     T visit(Today t);
