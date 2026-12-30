@@ -109,6 +109,11 @@ public enum OperationType {
     COLLECT("collect", "Collect"),
 
     VALUES("Values", "values", "rights"),
+    FIND_FIRST("findFirst"),
+    FIND_LAST("findLast"),
+    PARTITION("partition"),
+    REVERSE("reverse"),
+    FLATTEN("flatten"),
     FILTER("filter", "Filter"),
     MAP("map", "Map"),
     SORT("Sort", "sort"),
@@ -117,7 +122,7 @@ public enum OperationType {
     DISTINCT("Distinct", "distinct"),
     GET_ITEM("GetItem", "getItem", "GetRow", "getRow"),
     HAS_ITEM("HasItem", "hasItem", "HasRow", "hasRow"),
-    ITEM_POSITION("ItemPosition", "itemPosition", "itemPos"),
+    ITEM_POSITION("ItemPosition", "itemPosition", "itemPos", "indexOf"),
     JOIN("Join", "join"),
 
     FIRST("First", "first"),

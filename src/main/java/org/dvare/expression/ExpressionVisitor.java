@@ -146,6 +146,26 @@ public interface ExpressionVisitor<T> {
     T visit(TakeOperation operation);
     T visit(SkipOperation operation);
 
+    default T visit(FindFirst source) {
+        throw new UnsupportedOperationException("Visitor does not support FindFirst");
+    }
+
+    default T visit(FindLast source) {
+        throw new UnsupportedOperationException("Visitor does not support FindLast");
+    }
+
+    default T visit(Partition source) {
+        throw new UnsupportedOperationException("Visitor does not support Partition");
+    }
+
+    default T visit(Reverse source) {
+        throw new UnsupportedOperationException("Visitor does not support Reverse");
+    }
+
+    default T visit(Flatten source) {
+        throw new UnsupportedOperationException("Visitor does not support Flatten");
+    }
+
     T visit(JoinOperation join);
     T visit(FilterOperation f);
     T visit(First f);

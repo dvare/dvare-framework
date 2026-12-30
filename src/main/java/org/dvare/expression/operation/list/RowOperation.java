@@ -60,6 +60,12 @@ public abstract class RowOperation extends ListOperationExpression {
             for (String name : contexts.getContextNames()) {
                 local.addContext(name, new TypeBinding(contexts.getContext(name)));
             }
+            if (!let && leftOperand instanceof org.dvare.expression.operation.ListLiteralOperationExpression
+                    && findDataObject("x", local).type == null) {
+                DataType element = inferredType(leftOperand, local);
+                TypeBinding items = local.getContexts().computeIfAbsent("tmp", name -> new TypeBinding());
+                items.addTypes("x", element == null ? DataType.NullType : element);
+            }
             if (scoped) {
                 bindItem(tokens, start, call.end(), local);
                 start += 3;
@@ -76,7 +82,7 @@ public abstract class RowOperation extends ListOperationExpression {
     /** Reject a known non-boolean predicate such as filter(units) during parsing. */
     protected void validatePredicate(int token) throws ExpressionParseException {
         boolean predicate = switch (operationType) {
-            case FILTER, ALL_MATCH, ANY_MATCH, NONE_MATCH -> true;
+            case FIND_FIRST, FIND_LAST, PARTITION, FILTER, ALL_MATCH, ANY_MATCH, NONE_MATCH -> true;
             default -> false;
         };
         if (predicate && resultType != null && resultType != DataType.BooleanType
