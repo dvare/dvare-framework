@@ -175,6 +175,10 @@ public interface ExpressionVisitor<T> {
     T visit(Not n);
     T visit(OR o);
 
+    default T visit(TextOperation source) {
+        throw new UnsupportedOperationException("Visitor does not support TextOperation");
+    }
+
     // predefined
     T visit(AddDays ad);
     T visit(AddMonths am);

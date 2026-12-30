@@ -119,14 +119,15 @@ public final class TupleSchema {
                     return DataType.PairType;
                 case TO_TRIPLE:
                     return DataType.TripleType;
-                case TO_STRING, SHORTEST, LONGEST, TO_UPPER_CASE, TO_LOWER_CASE, TRIM, SUBSTRING, PREPEND, APPEND, REPLACE:
+                case CAPITALIZE, TITLE_CASE, REPEAT, PAD_LEFT, SUBSTRING_BEFORE, SUBSTRING_AFTER,
+                        TO_STRING, SHORTEST, LONGEST, TO_UPPER_CASE, TO_LOWER_CASE, TRIM, SUBSTRING, PREPEND, APPEND, REPLACE:
                     return DataType.StringType;
-                case TO_INTEGER, LENGTH, GET_YEAR, COUNT:
+                case WORD_COUNT, TO_INTEGER, LENGTH, GET_YEAR, COUNT:
                     return DataType.IntegerType;
                 case TO_DECIMAL, ROUND, WEIGHTED_MEAN:
                     return DataType.DecimalType;
                 case EQUAL, NOT_EQUAL, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL, IN, NOT_IN, BETWEEN,
-                        AND, OR, NOT, IMPLIES, TO_Boolean, IS_BLANK, IS_NULL, CONTAINS, STARTS_WITH, ENDS_WITH:
+                        AND, OR, NOT, MATCHES, IMPLIES, TO_Boolean, IS_BLANK, IS_NULL, CONTAINS, STARTS_WITH, ENDS_WITH:
                     return DataType.BooleanType;
                 default:
                     if (operation instanceof ArithmeticOperationExpression) {
