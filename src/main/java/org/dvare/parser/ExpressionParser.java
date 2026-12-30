@@ -4,6 +4,7 @@ import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
 import org.dvare.config.ConfigurationRegistry;
 import org.dvare.exceptions.parser.ExpressionParseException;
+import org.dvare.exceptions.parser.IllegalLiteralException;
 import org.dvare.expression.BooleanExpression;
 import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.DataType;
@@ -187,6 +188,14 @@ public class ExpressionParser {
 
     /** Consume the full rule, including a final operator such as a dangling AND. */
     private Expression parse(String[] tokens, ContextsBinding contexts) throws ExpressionParseException {
+        try {
+            return parseTokens(tokens, contexts);
+        } catch (IllegalLiteralException error) {
+            throw NameDiagnostics.describe(error, contexts);
+        }
+    }
+
+    private Expression parseTokens(String[] tokens, ContextsBinding contexts) throws ExpressionParseException {
         if (tokens.length == 1 && ("true".equalsIgnoreCase(tokens[0]) || "false".equalsIgnoreCase(tokens[0]))) {
             return new BooleanExpression(tokens[0].toLowerCase(java.util.Locale.ROOT), Boolean.parseBoolean(tokens[0]));
         }

@@ -43,7 +43,9 @@ public class GroupBy extends ListOperationExpression {
         }
         TupleArguments.Argument argument = call.arguments().get(0);
         field = tokens[argument.start()];
-        DataType keyType = TupleSchema.fields(leftOperand, contexts).get(field);
+        Map<String, DataType> source = TupleSchema.fields(leftOperand, contexts);
+        TupleSchema.checkField(source, field, argument.start());
+        DataType keyType = source.get(field);
         if (argument.size() != 1 || keyType == null) {
             throw new ExpressionParseException("Unknown groupBy field: " + field).atToken(argument.start());
         }

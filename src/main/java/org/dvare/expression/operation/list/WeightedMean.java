@@ -47,6 +47,7 @@ public class WeightedMean extends ListOperationExpression {
     private String numericField(Map<String, DataType> fields, String[] tokens, TupleArguments.Argument argument)
             throws ExpressionParseException {
         String name = tokens[argument.start()];
+        TupleSchema.checkField(fields, name, argument.start());
         DataType type = fields.get(name);
         if (argument.size() != 1
                 || (type != DataType.DecimalType && type != DataType.IntegerType && type != DataType.FloatType)) {

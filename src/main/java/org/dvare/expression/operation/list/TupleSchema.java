@@ -20,6 +20,7 @@ import org.dvare.expression.operation.predefined.ToTriple;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.veriable.ListVariable;
 import org.dvare.expression.veriable.VariableExpression;
+import org.dvare.parser.NameDiagnostics;
 import org.dvare.util.Tuple;
 
 import java.util.HashMap;
@@ -82,7 +83,7 @@ public final class TupleSchema {
     public static void checkField(Map<String, DataType> fields, String name, int token)
             throws ExpressionParseException {
         if (!fields.isEmpty() && !fields.containsKey(name)) {
-            throw new ExpressionParseException("Unknown tuple field: " + name).atToken(token);
+            throw NameDiagnostics.unknownField(name, fields.keySet(), token);
         }
     }
 
