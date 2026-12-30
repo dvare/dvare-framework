@@ -778,6 +778,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(TextOperation source) {
+        return copyOperation(source, source.copy(), this::setChainOperation);
+    }
+
+    @Override
     public Expression visit(Trim t) {
         return copyOperation(t, new Trim(), this::setChainOperation);
     }
