@@ -271,7 +271,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(CompositeOperationExpression c) {
-        return new CompositeOperationExpression(transformedList(c.getExpressions()));
+        return new CompositeOperationExpression(transformedList(c.getExpressions()), c.hasLocalScope());
     }
 
     @Override
@@ -456,6 +456,37 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(FindFirst source) {
+        FindFirst copy = copyOperation(source, new FindFirst(), this::setAggregationOperation);
+        copy.copyScopeFrom(source);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(FindLast source) {
+        FindLast copy = copyOperation(source, new FindLast(), this::setAggregationOperation);
+        copy.copyScopeFrom(source);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(Partition source) {
+        Partition copy = copyOperation(source, new Partition(), this::setAggregationOperation);
+        copy.copyScopeFrom(source);
+        return copy;
+    }
+
+    @Override
+    public Expression visit(Reverse source) {
+        return copyOperation(source, new Reverse(), this::setAggregationOperation);
+    }
+
+    @Override
+    public Expression visit(Flatten source) {
+        return copyOperation(source, new Flatten(), this::setAggregationOperation);
+    }
+
+    @Override
     public Expression visit(First f) {
         return copyOperation(f, new First(), this::setAggregationOperation);
     }
@@ -478,6 +509,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(ContainsExactly operation) {
         return copyOperation(operation, new ContainsExactly(), this::setMatch);
+    }
+
+    @Override
+    public Expression visit(DropNulls source) {
+        return copyOperation(source, new DropNulls(), this::setAggregationOperation);
     }
 
     @Override
@@ -783,6 +819,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(TextOperation source) {
+        return copyOperation(source, source.copy(), this::setChainOperation);
+    }
+
+    @Override
     public Expression visit(Trim t) {
         return copyOperation(t, new Trim(), this::setChainOperation);
     }
@@ -843,8 +884,8 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
-    public Expression visit(DefOperation d) {
-        return copyOperation(d, new DefOperation(), this::setLeftRightOperandNotNull);
+    public Expression visit(BindingOperation d) {
+        return copyOperation(d, new BindingOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override
@@ -888,11 +929,6 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     @Override
     public Expression visit(LeftPriority lp) {
         return copyOperation(lp, new LeftPriority(), this::setLeftRightOperandNotNull);
-    }
-
-    @Override
-    public Expression visit(LetOperation l) {
-        return copyOperation(l, new LetOperation(), this::setLeftRightOperandNotNull);
     }
 
     @Override

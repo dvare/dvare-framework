@@ -42,14 +42,14 @@ public abstract class RowOperation extends ListOperationExpression {
             throw new ExpressionParseException(getSymbols().get(0) + " expects one expression").atToken(pos);
         }
         int start = call.arguments().get(0).start();
-        boolean let = "let".equalsIgnoreCase(tokens[start]);
-        boolean scoped = let && start + 2 < call.end() && "|".equals(tokens[start + 2]);
+        boolean binding = OperationType.BINDING.getTokens().contains(tokens[start]);
+        boolean scoped = binding && start + 2 < call.end() && "|".equals(tokens[start + 2]);
         ContextsBinding local;
-        if (TupleSchema.isList(leftOperand) && (!let || scoped)) {
+        if (TupleSchema.isList(leftOperand) && (!binding || scoped)) {
             tupleScope = "self";
             if (scoped) {
-                if (!tokens[start + 1].matches("[a-zA-Z_][a-zA-Z_0-9]*:TupleType") || start + 3 >= call.end()) {
-                    throw new ExpressionParseException("Expected let name:TupleType | expression").atToken(start);
+                if (!tokens[start + 1].matches("[a-zA-Z_][a-zA-Z_0-9]*(:TupleType)?") || start + 3 >= call.end()) {
+                    throw new ExpressionParseException("Expected a tuple binding followed by | and an expression").atToken(start);
                 }
                 tupleScope = tokens[start + 1].split(":", 2)[0];
                 start += 3;
@@ -59,6 +59,12 @@ public abstract class RowOperation extends ListOperationExpression {
             local = new ContextsBinding();
             for (String name : contexts.getContextNames()) {
                 local.addContext(name, new TypeBinding(contexts.getContext(name)));
+            }
+            if (!binding && leftOperand instanceof org.dvare.expression.operation.ListLiteralOperationExpression
+                    && findDataObject("x", local).type == null) {
+                DataType element = inferredType(leftOperand, local);
+                TypeBinding items = local.getContexts().computeIfAbsent("tmp", name -> new TypeBinding());
+                items.addTypes("x", element == null ? DataType.NullType : element);
             }
             if (scoped) {
                 bindItem(tokens, start, call.end(), local);
@@ -76,7 +82,7 @@ public abstract class RowOperation extends ListOperationExpression {
     /** Reject a known non-boolean predicate such as filter(units) during parsing. */
     protected void validatePredicate(int token) throws ExpressionParseException {
         boolean predicate = switch (operationType) {
-            case FILTER, ALL_MATCH, ANY_MATCH, NONE_MATCH -> true;
+            case FIND_FIRST, FIND_LAST, PARTITION, FILTER, ALL_MATCH, ANY_MATCH, NONE_MATCH -> true;
             default -> false;
         };
         if (predicate && resultType != null && resultType != DataType.BooleanType
@@ -86,15 +92,18 @@ public abstract class RowOperation extends ListOperationExpression {
         }
     }
 
-    /** Bind an explicit positional row, for example {@code let p:PairType | p -> getValue()}. */
+    /** Bind an item such as {@code let n | n > 0} using its declared or inferred type. */
     private void bindItem(String[] tokens, int start, int end, ContextsBinding local) throws ExpressionParseException {
         String declaration = tokens[start + 1];
-        if (!declaration.matches("[a-zA-Z_][a-zA-Z_0-9]*:(PairType|TripleType)") || start + 3 >= end) {
-            throw new ExpressionParseException("Expected a pair or triple item declaration").atToken(start + 1);
-        }
         String[] parts = declaration.split(":", 2);
+        if (!parts[0].matches("[a-zA-Z_][a-zA-Z_0-9]*") || start + 3 >= end) {
+            throw new ExpressionParseException("Expected an item binding and an expression").atToken(start + 1);
+        }
         itemName = parts[0];
-        itemType = DataType.valueOf(parts[1]);
+        itemType = parts.length == 2 ? DataType.valueOf(parts[1]) : inferredType(leftOperand, local);
+        if (itemType == null || itemType == DataType.NullType) {
+            throw new ExpressionParseException("Specify an item type for " + itemName).atToken(start + 1);
+        }
         TypeBinding items = local.getContexts().computeIfAbsent("tmp", name -> new TypeBinding());
         items.addTypes(itemName, itemType);
         items.setTupleFields(itemName, TupleSchema.fields(leftOperand, local));

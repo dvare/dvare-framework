@@ -8,8 +8,7 @@ import java.util.List;
  */
 public enum OperationType {
 
-    DEF("Def", "def"),
-    LET("let", "Let"),
+    BINDING("def", "Def", "DEF", "let", "Let", "LET"),
     ASSIGN(":=", "assign", "update"),
 
     SEPARATOR(";", "along"),
@@ -79,7 +78,7 @@ public enum OperationType {
 
     LENGTH("Length", "length"),
     IS_NULL("isNull", "IsNull"),
-    COALESCE("coalesce", "Coalesce"),
+    COALESCE("coalesce", "Coalesce", "??"),
     IS_BLANK("isBlank", "IsBlank"),
     TO_UPPER_CASE("toUpperCase", "ToUpperCase"),
     TO_LOWER_CASE("toLowerCase", "ToLowerCase"),
@@ -89,6 +88,14 @@ public enum OperationType {
     ROUND("round", "Round"),
     ABS("abs", "Abs"),
     TRIM("Trim", "trim"),
+    CAPITALIZE("capitalize"),
+    TITLE_CASE("titleCase"),
+    WORD_COUNT("wordCount"),
+    REPEAT("repeat"),
+    PAD_LEFT("padLeft"),
+    MATCHES("matches"),
+    SUBSTRING_BEFORE("substringBefore"),
+    SUBSTRING_AFTER("substringAfter"),
     SUBSTRING("substring", "Substring"),
     APPEND("append", "Append"),
     PREPEND("prepend", "Prepend"),
@@ -110,6 +117,11 @@ public enum OperationType {
     COLLECT("collect", "Collect"),
 
     VALUES("Values", "values", "rights"),
+    FIND_FIRST("findFirst"),
+    FIND_LAST("findLast"),
+    PARTITION("partition"),
+    REVERSE("reverse"),
+    FLATTEN("flatten"),
     FILTER("filter", "Filter"),
     MAP("map", "Map"),
     SORT("Sort", "sort"),
@@ -118,13 +130,14 @@ public enum OperationType {
     DISTINCT("Distinct", "distinct"),
     GET_ITEM("GetItem", "getItem", "GetRow", "getRow"),
     HAS_ITEM("HasItem", "hasItem", "HasRow", "hasRow"),
-    ITEM_POSITION("ItemPosition", "itemPosition", "itemPos"),
+    ITEM_POSITION("ItemPosition", "itemPosition", "itemPos", "indexOf"),
     JOIN("Join", "join"),
 
     FIRST("First", "first"),
     LAST("Last", "last"),
     SIZE("Size", "size"),
     NOT_EMPTY("notEmpty", "NotEMPTY"),
+    DROP_NULLS("dropNulls"),
     IS_EMPTY("isEmpty", "ISEMPTY"),
 
     MAXIMUM("Maximum", "maximum"),

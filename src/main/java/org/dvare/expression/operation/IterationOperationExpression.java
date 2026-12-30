@@ -53,7 +53,7 @@ public class IterationOperationExpression extends RowOperation {
         int start = pos + 2;
         boolean implicit = start + 1 < end && "|".equals(tokens[start + 1]);
         int alias = implicit ? start : start + 1;
-        if (alias + 1 >= end || !"|".equals(tokens[alias + 1]) || "let".equalsIgnoreCase(tokens[start])) {
+        if (alias + 1 >= end || !"|".equals(tokens[alias + 1]) || OperationType.BINDING.getTokens().contains(tokens[start])) {
             if (pos == 0 || start >= end) {
                 throw new ExpressionParseException("Expected a row name followed by |").atToken(start);
             }

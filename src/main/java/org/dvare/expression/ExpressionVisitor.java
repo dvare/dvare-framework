@@ -150,6 +150,26 @@ public interface ExpressionVisitor<T> {
     T visit(TakeOperation operation);
     T visit(SkipOperation operation);
 
+    default T visit(FindFirst source) {
+        throw new UnsupportedOperationException("Visitor does not support FindFirst");
+    }
+
+    default T visit(FindLast source) {
+        throw new UnsupportedOperationException("Visitor does not support FindLast");
+    }
+
+    default T visit(Partition source) {
+        throw new UnsupportedOperationException("Visitor does not support Partition");
+    }
+
+    default T visit(Reverse source) {
+        throw new UnsupportedOperationException("Visitor does not support Reverse");
+    }
+
+    default T visit(Flatten source) {
+        throw new UnsupportedOperationException("Visitor does not support Flatten");
+    }
+
     T visit(JoinOperation join);
     T visit(FilterOperation f);
     T visit(First f);
@@ -159,6 +179,11 @@ public interface ExpressionVisitor<T> {
     T visit(ContainsAny operation);
     T visit(ContainsNone operation);
     T visit(ContainsExactly operation);
+
+    default T visit(DropNulls source) {
+        throw new UnsupportedOperationException("Visitor does not support DropNulls");
+    }
+
     T visit(IsEmpty ie);
     T visit(ItemPosition ip);
     T visit(KeysOperation k);
@@ -178,6 +203,10 @@ public interface ExpressionVisitor<T> {
     T visit(Implies i);
     T visit(Not n);
     T visit(OR o);
+
+    default T visit(TextOperation source) {
+        throw new UnsupportedOperationException("Visitor does not support TextOperation");
+    }
 
     // predefined
     T visit(AddDays ad);
@@ -237,7 +266,7 @@ public interface ExpressionVisitor<T> {
     // utility
     T visit(DateOperation d);
     T visit(DateTimeOperation dt);
-    T visit(DefOperation d);
+    T visit(BindingOperation d);
     T visit(ExpressionSeparator es);
     T visit(AllMatch fa);
 
@@ -248,7 +277,6 @@ public interface ExpressionVisitor<T> {
     T visit(Function f);
     T visit(Invoke i);
     T visit(LeftPriority lp);
-    T visit(LetOperation l);
     T visit(PrintOperation p);
     T visit(RightPriority rp);
     T visit(Today t);
