@@ -30,6 +30,21 @@ public class CodeExample {
 }
 ```
 
+## Architecture
+
+Dvare parses rules into an expression tree, then evaluates that tree against Java data.
+
+```mermaid
+flowchart LR
+    A["Rule text + model types"] --> B["Tokenizer and parser"]
+    B --> C["RuleBinding with expression tree"]
+    C --> D["RuleEvaluator"]
+    E["Java object or batch"] --> D
+    D --> F["Rule result"]
+```
+
+The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax.
+
 ## License
 
 Dvare Framework is released under the [MIT License](LICENSE).
