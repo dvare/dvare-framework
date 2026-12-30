@@ -311,7 +311,7 @@ public class ExpressionTokenizer {
             if (inDateArguments && (current() == '-' || current() == '/')) {
                 return false;
             }
-            return peekOperator() != null;
+            return !startsWith("?.") && peekOperator() != null;
         }
     }
 

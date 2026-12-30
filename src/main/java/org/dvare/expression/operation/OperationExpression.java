@@ -12,6 +12,8 @@ import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.exceptions.parser.IllegalPropertyException;
 import org.dvare.exceptions.parser.IllegalValueException;
 import org.dvare.expression.Expression;
+import org.dvare.expression.operation.list.TupleArguments;
+import org.dvare.parser.ExpressionParser;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.DataTypeExpression;
 import org.dvare.expression.literal.LiteralExpression;
@@ -119,6 +121,18 @@ public abstract class OperationExpression extends Expression {
         try {
             if (pos >= tokens.length) {
                 throw new ExpressionParseException("Expected operand").atToken(tokens.length);
+            }
+            if (stack.isEmpty() && (operationType == OperationType.IS_NULL || operationType == OperationType.IS_BLANK
+                    || operationType == OperationType.IS_EMPTY)
+                    && pos + 2 < tokens.length && "(".equals(tokens[pos + 1]) && !")".equals(tokens[pos + 2])) {
+                TupleArguments.Call call = TupleArguments.read(tokens, pos + 1);
+                if (call.arguments().size() != 1) {
+                    throw new ExpressionParseException("Expected one argument").atToken(pos);
+                }
+                leftOperand = new ExpressionParser(configurationRegistry)
+                        .parseArgument(tokens, pos + 2, call.end(), contexts);
+                stack.push(this);
+                return call.end();
             }
             Integer end = parse(tokens, pos, stack, contexts);
             if (end == null) {

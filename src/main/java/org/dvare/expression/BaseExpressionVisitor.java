@@ -476,6 +476,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(DropNulls source) {
+        return copyOperation(source, new DropNulls(), this::setAggregationOperation);
+    }
+
+    @Override
     public Expression visit(IsEmpty ie) {
         return copyOperation(ie, new IsEmpty(), this::setAggregationOperation);
     }
