@@ -45,17 +45,21 @@ final class RuleSyntax {
                 expected.push(RIGHT_END);
             } else if (type == LIST_START) {
                 expected.push(LIST_END);
+            } else if (type == CASE) {
+                expected.push(CASE);
+            } else if (expected.peek() == CASE && OperationType.closesCase(tokens[i])) {
+                expected.pop();
             } else if (type == IF) {
-                if (previous == ELSE) {
+                if (previous == ELSE && expected.peek() == ENDIF) {
                     expected.pop();
                 }
                 expected.push(THEN);
-            } else if (type == THEN) {
+            } else if (type == THEN && expected.peek() != CASE) {
                 if (expected.poll() != THEN) {
                     throw new ExpressionParseException("Unexpected THEN").atToken(i);
                 }
                 expected.push(ENDIF);
-            } else if (type == ELSE && expected.peek() != ENDIF) {
+            } else if (type == ELSE && expected.peek() != CASE && expected.peek() != ENDIF) {
                 throw new ExpressionParseException("Unexpected ELSE").atToken(i);
             } else if (CLOSERS.contains(type) && expected.poll() != type) {
                 throw new ExpressionParseException("Unexpected " + tokens[i]).atToken(i);
@@ -66,7 +70,7 @@ final class RuleSyntax {
             throw new ExpressionParseException("Expected a value after " + tokens[tokens.length - 1]).atToken(tokens.length);
         }
         if (!expected.isEmpty()) {
-            String closing = expected.peek().getTokens().get(0);
+            String closing = expected.peek() == CASE ? "ENDCASE" : expected.peek().getTokens().get(0);
             throw new ExpressionParseException("Expected " + closing).atToken(tokens.length);
         }
     }

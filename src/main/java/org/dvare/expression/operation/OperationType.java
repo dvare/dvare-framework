@@ -106,6 +106,7 @@ public enum OperationType {
 
 
     TERNARY("?"),
+    CASE("CASE"),
     IF("IF", "if"),
     THEN("THEN", "then"),
     ELSE("ELSE", "else"),
@@ -189,6 +190,11 @@ public enum OperationType {
             case POWER -> 8;
             default -> 0;
         };
+    }
+
+    /** Accept the initial preview spelling END while printing ENDCASE consistently. */
+    public static boolean closesCase(String token) {
+        return "ENDCASE".equals(token) || "END".equals(token);
     }
 
     public static boolean isTupleCall(String token) {
