@@ -222,19 +222,19 @@ Both examples use `units = 3`.
 **Reuse a calculated value** → `33`
 
 ```text
-LET total := units * 10
-LET fee := total / 10
-RETURN total + fee
+def total := units * 10;
+let fee := total / 10;
+total + fee
 ```
 
 **Specify a local type** → `30`
 
 ```text
-LET total:IntegerType := units * 10
-RETURN total
+let total:IntegerType := units * 10;
+total
 ```
 
-Start the rule with `LET`. Each initializer runs once per evaluation and can refer to previous declarations. Use a type annotation when inference needs help.
+Use `def` or `let` interchangeably. Separate statements with `;`. Each initializer runs once per evaluation and can use earlier variables. The last expression supplies the result. To change an existing variable, use `:=` without repeating the declaration.
 
 ## Sample orders
 
