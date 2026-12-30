@@ -148,6 +148,12 @@ public enum OperationType {
     SHORTEST("shortest"),
     LONGEST("longest"),
     WEIGHTED_MEAN("weightedMean"),
+    SUM_BY("sumBy"),
+    MEAN_BY("meanBy"),
+    MAX_BY("maxBy"),
+    MIN_BY("minBy"),
+    DISTINCT_BY("distinctBy"),
+    COUNT_BY("countBy"),
     GROUP_BY("groupBy"),
     SUM("Sum", "sum"),
 
@@ -194,7 +200,10 @@ public enum OperationType {
     public static boolean isCallOrField(String token) {
         return isTupleCall(token) || COUNT.tokens.contains(token) || SHORTEST.tokens.contains(token)
                 || LONGEST.tokens.contains(token) || WEIGHTED_MEAN.tokens.contains(token)
-                || GROUP_BY.tokens.contains(token);
+                || GROUP_BY.tokens.contains(token)
+                || SUM_BY.tokens.contains(token) || MEAN_BY.tokens.contains(token)
+                || MAX_BY.tokens.contains(token) || MIN_BY.tokens.contains(token)
+                || DISTINCT_BY.tokens.contains(token) || COUNT_BY.tokens.contains(token);
     }
 
     private final List<String> tokens;

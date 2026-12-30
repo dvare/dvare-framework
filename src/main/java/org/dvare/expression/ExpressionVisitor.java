@@ -120,6 +120,10 @@ public interface ExpressionVisitor<T> {
     T visit(Shortest operation);
     T visit(Longest operation);
     T visit(WeightedMean operation);
+    default T visit(FieldAggregate source) {
+        throw new UnsupportedOperationException("Visitor does not support FieldAggregate");
+    }
+
     T visit(GroupBy operation);
     T visit(Mode m);
     T visit(Sum s);
