@@ -250,7 +250,7 @@ To get a **whole row**, use `getRow(n)`, `getItem(n)`, `first()`, or `last()`. T
 
 ## Shared operations
 
-Use `def` to declare a temporary field, `:=` to assign it, and `;` to sequence expressions. See [Rule contexts](rule-contexts.md) for binding names and types, and [Java functions](java-functions.md) for `function` / `fun`. Use `invoke` to call a method on a value. `invoke(code#substring, 0, 1)` → `'A'`
+Use `def` to declare a temporary field, `:=` to assign it, and `;` to sequence expressions. See [Rule contexts](rule-contexts.md) for binding names and types, and [Reusable functions](reusable-functions.md) for Java bindings and Dvare declarations. Use `invoke` to call a method on a value. `invoke(code#substring, 0, 1)` → `'A'`
 
 `UnknownType` represents an unresolved type. Supply a concrete [type binding](rule-contexts.md) when the parser needs one.
 
@@ -292,7 +292,7 @@ Register a function once on the configuration that compiles your rules. A declar
 
 ```java
 RuleConfiguration rules = new RuleConfiguration();
-rules.registerFunctions("FUNCTION fee(n:IntegerType) IF n >= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION");
+rules.registerFunction("FUNCTION fee(n:IntegerType) IF n >= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION");
 RuleBinding fee = rules.compile("fee(units)", Order.class);
 RuleBinding total = rules.compile("units * 20 + fee(units)", Order.class);
 ```

@@ -43,7 +43,7 @@ flowchart LR
     D --> F["Rule result"]
 ```
 
-The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax.
+The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax. See [Reusable functions](docs/reusable-functions.md) to share Java and Dvare functions across rules.
 
 ## License
 

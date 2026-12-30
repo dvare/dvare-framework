@@ -1,17 +1,41 @@
-# Call Java functions from rules
+# Reusable functions
 
-Use a [`FunctionBinding`](../src/main/java/org/dvare/binding/function/FunctionBinding.java) to expose a Java method to a rule. The binding supplies the method name, its Java instance or class, and the Dvare types for its parameters and result. Register the binding on the same `RuleConfiguration` you use to parse the rule.
+Use `registerFunction` on the same `RuleConfiguration` that compiles your rules. Pass a Dvare declaration or a Java `FunctionBinding`. The rule uses the same call syntax either way.
 
-## Register a function already on the classpath
+Direct Java calls and Dvare declarations require [framework PR #100](https://github.com/dvare/dvare-framework/pull/100). On 4.0, register a Java binding and use `function(shippingFee, units)` or `fun(shippingFee, units)`.
 
-This example registers `shippingFee(Integer)` and compiles `function(shippingFee, units)` once. It runs the same rule against two orders.
+## Define a function in Dvare
 
-| Input | Rule | Result |
-| --- | --- | --- |
-| Order with 2 units | `function(shippingFee, units)` | `5` |
-| Order with 10 units | `function(shippingFee, units)` | `0` |
+For an order with an integer `units` field, register the fee calculation once. Compile one rule for the fee and another for the total.
 
-Save this as `ShippingFeeRules.java` in a project with `org.dvare:dvare-framework:4.0`.
+```java
+RuleConfiguration rules = new RuleConfiguration();
+rules.registerFunction("""
+        FUNCTION shippingFee(n:IntegerType)
+          IF n >= 10 THEN 0 ELSE 5 ENDIF
+        ENDFUNCTION
+        """);
+RuleBinding fee = rules.compile("shippingFee(units)", Order.class);
+RuleBinding total = rules.compile("units * 20 + shippingFee(units)", Order.class);
+System.out.println(rules.getEvaluator().evaluate(fee, new Order(2)));     // 5
+System.out.println(rules.getEvaluator().evaluate(total, new Order(2)));   // 45
+System.out.println(rules.getEvaluator().evaluate(total, new Order(10)));  // 200
+```
+
+Each call gets fresh parameter values. Registrations are shared by rules on this configuration. A declaration written inside a rule stays private to that rule.
+
+Use `registerFunctions(String)` for a group of declarations. They can call earlier functions, including Java methods. If one declaration fails, the group is discarded. Recursion and forward references are unsupported.
+
+## Register a Java method
+
+The following program implements the same fee in Java. Choose one implementation per name in each configuration. A [FunctionBinding](../src/main/java/org/dvare/binding/function/FunctionBinding.java) specifies the method name, receiver, return type and parameter types.
+
+| Input | Direct call | Equivalent legacy call | Result |
+| --- | --- | --- | --- |
+| 2 units | `shippingFee(units)` | `function(shippingFee, units)` | `5` |
+| 10 units | `shippingFee(units)` | `fun(shippingFee, units)` | `0` |
+
+Save this as `ShippingFeeRules.java` in a project with the preview framework.
 
 ```java
 import java.util.List;
@@ -41,7 +65,7 @@ public class ShippingFeeRules {
         function.setParameters(List.of(DataType.IntegerType));
         configuration.registerFunction(function);
 
-        RuleBinding rule = configuration.compile("function(shippingFee, units)", Order.class);
+        RuleBinding rule = configuration.compile("shippingFee(units)", Order.class);
         System.out.println(configuration.getEvaluator().evaluate(rule, new Order(2)));  // 5
         System.out.println(configuration.getEvaluator().evaluate(rule, new Order(10))); // 0
     }
@@ -49,6 +73,19 @@ public class ShippingFeeRules {
 ```
 
 The binding uses `IntegerType.class` for the result and `DataType.IntegerType` for the parameter. The Java method is public, takes an `Integer`, and returns an `Integer`.
+
+## Call Java from a Dvare function
+
+After registering the Java binding above, add this inside `run`. With two units, the Java method returns 5 and the Dvare function returns 45.
+
+```java
+configuration.registerFunction("""
+        FUNCTION orderTotal(n:IntegerType)
+          n * 20 + shippingFee(n)
+        ENDFUNCTION
+        """);
+System.out.println(configuration.evaluate("orderTotal(units)", new Order(2))); // 45
+```
 
 ## Compile and load the function at runtime
 
