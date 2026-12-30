@@ -286,6 +286,24 @@ Use `def` or `let` interchangeably. Separate statements with `;`. Each initializ
 | Double the quantity | `FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION twice(units)` | `6` |
 | Calculate a fee | `FUNCTION fee(n:IntegerType) IF n >= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION fee(units)` | `5` |
 
+### Share functions across rules
+
+Register a function once on the configuration that compiles your rules. A declaration inside a rule stays private. Separate configurations can use different definitions of the same name. Registration accepts multiple declarations in order and leaves the previous library unchanged if any declaration fails.
+
+```java
+RuleConfiguration rules = new RuleConfiguration();
+rules.registerFunctions("FUNCTION fee(n:IntegerType) IF n >= 3 THEN 5 ELSE 10 ENDIF ENDFUNCTION");
+RuleBinding fee = rules.compile("fee(units)", Order.class);
+RuleBinding total = rules.compile("units * 20 + fee(units)", Order.class);
+```
+
+Reuse both bindings with `rules.getEvaluator().evaluate(binding, order)`.
+
+| Input | `fee(units)` | `units * 20 + fee(units)` |
+| --- | ---: | ---: |
+| `units = 3` | 5 | 65 |
+| `units = 1` | 10 | 30 |
+
 ## Rule inspection
 
 [Preview #104](https://github.com/dvare/dvare-framework/pull/104) · Inspect a compiled rule without supplying order values or invoking functions. For the `twice` rule above, the parameter `n` stays local.
