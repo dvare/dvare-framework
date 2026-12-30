@@ -152,7 +152,7 @@ public class ExpressionParser {
             throw new ExpressionParseException("Empty expression").atPosition(0);
         }
         List<Integer> offsets = new ArrayList<>();
-        String[] tokens = ExpressionTokenizer.tokenize(expr, offsets);
+        String[] tokens = ExpressionTokenizer.tokenize(expr, offsets, configurationRegistry::isRegisteredFunction);
         offsets.add(expr.length());
         try {
             RuleSyntax.validate(tokens);
@@ -205,7 +205,11 @@ public class ExpressionParser {
                     tokens[index] = "self." + token;
                 }
             }
-            if ((OperationType.isCallOrField(token) || configurationRegistry.isRuleFunction(token))
+            if (index >= 2 && "(".equals(tokens[index - 1])
+                    && OperationType.FUNCTION.getTokens().contains(tokens[index - 2])) {
+                continue;
+            }
+            if ((OperationType.isCallOrField(token) || configurationRegistry.isRegisteredFunction(token))
                     && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
                 OperationExpression.TokenType field = OperationExpression.findDataObject(token, contexts);
                 if (field.type != null) {

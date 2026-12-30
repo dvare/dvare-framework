@@ -32,7 +32,7 @@ public final class FunctionDeclarations {
             throw new ExpressionParseException("Expected FUNCTION").atPosition(0);
         }
         List<Integer> offsets = new ArrayList<>();
-        String[] tokens = ExpressionTokenizer.tokenize(source, offsets);
+        String[] tokens = ExpressionTokenizer.tokenize(source, offsets, registry::isRegisteredFunction);
         offsets.add(source.length());
         try {
             RuleSyntax.validate(tokens);

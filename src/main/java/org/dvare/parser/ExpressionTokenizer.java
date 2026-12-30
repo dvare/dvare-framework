@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,12 +47,19 @@ public class ExpressionTokenizer {
 
     /** Record offsets during scanning so repeated tokens and skipped comments stay unambiguous. */
     static String[] tokenize(String expression, List<Integer> offsets) throws ExpressionParseException {
-        return new Scanner(expression).tokenize(offsets);
+        return tokenize(expression, offsets, name -> false);
+    }
+
+    /** Keep argument commas in registered calls such as combine(a, b). */
+    static String[] tokenize(String expression, List<Integer> offsets, Predicate<String> registered)
+            throws ExpressionParseException {
+        return new Scanner(expression, registered).tokenize(offsets);
     }
 
     /** Each scan owns its cursor and parsing context. */
     private static final class Scanner {
         private final String expression;
+        private final Predicate<String> registered;
         private final Matcher dateMatcher;
         private final List<String> tokens = new ArrayList<>();
         private int position;
@@ -62,7 +70,8 @@ public class ExpressionTokenizer {
         private final java.util.Deque<Boolean> commaScopes = new java.util.ArrayDeque<>();
 
         /** Starts a fresh scan at the first character of an expression such as {@code a+2}. */
-        private Scanner(String expression) {
+        private Scanner(String expression, Predicate<String> registered) {
+            this.registered = registered;
             this.expression = expression;
             this.dateMatcher = DATE.matcher(expression);
         }
@@ -260,7 +269,7 @@ public class ExpressionTokenizer {
                 if (tokens.size() >= 2 && "FUNCTION".equals(tokens.get(tokens.size() - 2))) {
                     ruleFunctions.add(previous);
                 }
-                commaScopes.push(ruleFunctions.contains(previous) || java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
+                commaScopes.push(registered.test(previous) || ruleFunctions.contains(previous) || java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
                         "select", "sort", "Sort", "take", "skip",
                         "containsAny", "containsNone", "coalesce", "Coalesce", "weightedMean", "groupBy").contains(previous));
                 inDateArguments = followsDateFunction();

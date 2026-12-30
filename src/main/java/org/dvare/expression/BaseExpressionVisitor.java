@@ -920,7 +920,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(Function f) {
-        Function n = new Function();
+        Function n = new Function(f.getDirectBinding());
         n.setConfigurationRegistry(f.getConfigurationRegistry());
         setLeftRightOperandNotNull(f, n);
         return n;

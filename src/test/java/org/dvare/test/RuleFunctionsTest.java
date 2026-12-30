@@ -1,7 +1,10 @@
 package org.dvare.test;
 
 import org.dvare.binding.data.InstancesBinding;
+import org.dvare.binding.function.FunctionBinding;
 import org.dvare.binding.rule.RuleBinding;
+import org.dvare.expression.datatype.IntegerType;
+import org.dvare.expression.datatype.DataType;
 import org.dvare.config.RuleConfiguration;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.BaseExpressionVisitor;
@@ -123,5 +126,68 @@ class RuleFunctionsTest {
     void distinguishesRegisteredCallsFromModelFieldsWithTheSameName() throws Exception {
         rules.registerFunctions("FUNCTION units() 2 ENDFUNCTION");
         assertEquals(5, run("units + units()"));
+    }
+
+    public static class Pricing {
+        /** Return twice the input for direct and legacy invocation tests. */
+        public Integer twice(Integer value) {
+            return value * 2;
+        }
+
+        /** Add two independently evaluated arguments. */
+        public Integer combine(Integer a, Integer b) {
+            return a + b;
+        }
+
+        /** Share a name with the units field to test call syntax. */
+        public Integer units() {
+            return 2;
+        }
+    }
+
+    /** Register an integer Java method on this test's configuration. */
+    private void registerJava(String name, DataType... parameters) {
+        FunctionBinding binding = new FunctionBinding(name, new Pricing(), IntegerType.class);
+        binding.setParameters(List.of(parameters));
+        rules.registerFunction(binding);
+    }
+
+    @Test
+    void callsJavaDirectlyAndPreservesBothLegacySpellings() throws Exception {
+        registerJava("twice", DataType.IntegerType);
+        for (String rule : List.of("twice(units)", "fun(twice, units)", "function(twice, units)")) {
+            assertEquals(6, run(rule));
+        }
+        RuleBinding compiled = rules.compile("twice(units)", Order.class);
+        assertEquals("twice(units)", compiled.getExpression().toString());
+        assertEquals(6, rules.getEvaluator().evaluate(compiled, order));
+        assertEquals(8, rules.getEvaluator().evaluate(compiled, new Order("B", 4)));
+        assertEquals(6, run("def result := twice(units); result"));
+        assertEquals(Boolean.TRUE, run("6 = twice(units)"));
+        assertThrows(ExpressionParseException.class, () -> rules.compile("twice()", Order.class));
+        assertThrows(ExpressionParseException.class, () -> rules.compile("twice(1,2)", Order.class));
+    }
+
+    @Test
+    void mixesJavaAndRuleFunctionsInsideArgumentsAndBodies() throws Exception {
+        registerJava("twice", DataType.IntegerType);
+        registerJava("combine", DataType.IntegerType, DataType.IntegerType);
+        rules.registerFunction("FUNCTION bonus(n:IntegerType) twice(n) + 1 ENDFUNCTION");
+        assertEquals(7, run("bonus(units)"));
+        assertEquals(14, run("twice(bonus(units))"));
+        rules.registerFunction("FUNCTION plus(a:IntegerType,b:IntegerType) combine(a,b) ENDFUNCTION");
+        assertEquals(7, run("plus(units, 4)"));
+        assertEquals(15, run("combine(bonus(units), twice(units + 1))"));
+        assertEquals(13, run("bonus(twice(units))"));
+        assertThrows(ExpressionParseException.class, () -> rules.registerFunction("FUNCTION twice() 1 ENDFUNCTION"));
+        assertThrows(IllegalArgumentException.class, () -> registerJava("bonus"));
+    }
+
+    @Test
+    void resolvesJavaCallsAndModelFieldsByParentheses() throws Exception {
+        registerJava("units");
+        assertEquals(5, run("units + units()"));
+        assertEquals(5, run("units() + units"));
+        assertEquals(2, run("function(units)"));
     }
 }

@@ -7,6 +7,7 @@ import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
+import org.dvare.expression.FunctionExpression;
 import org.dvare.expression.BooleanExpression;
 import org.dvare.expression.operation.ConditionOperationExpression;
 import org.dvare.expression.operation.utility.RuleCall;
@@ -96,6 +97,12 @@ public final class TupleSchema {
 
     /** Return the known result type, or defer to the actual mapped values. */
     public static DataType inferredType(Expression expression, ContextsBinding contexts) {
+        if (expression instanceof OperationExpression operation
+                && operation.getLeftOperand() instanceof FunctionExpression function
+                && function.getBinding() != null && function.getBinding().getReturnType() != null) {
+            Type result = function.getBinding().getReturnType().getAnnotation(Type.class);
+            return result == null ? null : result.dataType();
+        }
         if (expression instanceof RuleCall call) {
             return inferredType(call.definition().body(), contexts);
         }

@@ -7,6 +7,7 @@ import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.RuleProgram.Definition;
 import org.dvare.expression.operation.utility.RuleCall;
+import org.dvare.expression.operation.utility.Function;
 import org.dvare.parser.FunctionDeclarations;
 
 import java.util.ArrayList;
@@ -79,6 +80,11 @@ public final class ConfigurationRegistry {
         functions.put(binding.getMethodName(), binding.copy());
     }
 
+    /** A bare function name can refer to a field, as in units + units(). */
+    public boolean isRegisteredFunction(String name) {
+        return isRuleFunction(name) || (functions.containsKey(name) && !operations.containsKey(name));
+    }
+
     public boolean isOperationSymbol(String symbol) {
         return operations.containsKey(symbol) || definitions.containsKey(symbol);
     }
@@ -92,7 +98,13 @@ public final class ConfigurationRegistry {
         }
         Class<? extends OperationExpression> type = operations.get(symbol);
         if (type == null) {
-            return null;
+            FunctionBinding binding = getFunction(symbol);
+            if (binding == null) {
+                return null;
+            }
+            Function call = new Function(binding);
+            call.setConfigurationRegistry(this);
+            return call;
         }
         try {
             OperationExpression operation = type.getDeclaredConstructor().newInstance();
