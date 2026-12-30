@@ -43,6 +43,10 @@ class ExpressionInfoTest {
         Expression javaCall = rules.compile("invoke(code#substring, 0, 1)", Order.class).getExpression();
         assertEquals(Set.of("substring"), javaCall.getFunctions());
         assertEquals(Set.of("code"), javaCall.getVariables());
+        assertEquals(DataType.StringType, rules.compile("coalesce(null, 'fallback')", Order.class)
+                .getExpression().getReturnType());
+        assertEquals(DataType.IntegerListType, rules.compile("TupleList(code, units) -> select(units)", Order.class)
+                .getExpression().getReturnType());
         assertEquals(DataType.BooleanType, rules.compile("units > 1", Order.class).getExpression().getReturnType());
         assertEquals(DataType.StringType, rules.compile("def label := code; label -> trim()", Order.class)
                 .getExpression().getReturnType());

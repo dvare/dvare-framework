@@ -5,6 +5,7 @@ import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.operation.*;
+import org.dvare.expression.operation.list.TupleSelect;
 import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.operation.utility.RuleCall;
 import org.dvare.expression.veriable.ListVariable;
@@ -60,7 +61,9 @@ public record ExpressionInfo(Set<String> variables, Set<String> functions,
                     return;
                 }
                 walk(operation.getLeftOperand(), inputs);
-                walk(operation.getRightOperand(), inputs);
+                if (operation.getOperationType() != OperationType.PRIORITY_START) {
+                    walk(operation.getRightOperand(), inputs);
+                }
                 if (operation instanceof RuleCall call) {
                     functions.add(call.definition().name());
                     if (visitedBodies.add(call.definition().name())) {
@@ -116,6 +119,9 @@ public record ExpressionInfo(Set<String> variables, Set<String> functions,
             DataType no = decision.getElseOperand() == null ? BooleanType : typeOf(decision.getElseOperand());
             return yes == no ? yes : UnknownType;
         }
+        if (node instanceof TupleSelect select) {
+            return select.getFields().size() == 1 ? listOf(select.getFields().values().iterator().next()) : TupleListType;
+        }
         if (!(node instanceof OperationExpression operation)) return UnknownType;
         Expression input = operation.getLeftOperand();
         return switch (operation.getOperationType()) {
@@ -143,6 +149,33 @@ public record ExpressionInfo(Set<String> variables, Set<String> functions,
             case BINDING, PRIORITY_START, FUNCTION, INVOKE, ADD, SUBTRACT, MUL, DIVIDE, POWER, MIN, MAX,
                     ABS, ROUND, ADD_YEARS, ADD_MONTHS, ADD_DAYS, SUB_YEARS, SUB_MONTHS, SUB_DAYS,
                     SET_YEAR, SET_MONTH, SET_DAY -> typeOf(input);
+            case COALESCE -> {
+                DataType first = typeOf(input);
+                yield first == NullType && operation instanceof ChainOperationExpression chain
+                        ? typeOf(chain.getRightListOperand().get(0)) : first;
+            }
+            default -> previewType(operation);
+        };
+    }
+
+    /** Sibling preview operations may be merged independently of the inspection API. */
+    private static DataType previewType(OperationExpression operation) {
+        return switch (operation.getOperationType().name()) {
+            case "RANGE" -> IntegerListType;
+            case "COUNT_BY" -> TupleListType;
+            case "MAX_BY", "MIN_BY" -> elementOf(typeOf(operation.getLeftOperand()));
+            case "DISTINCT_BY" -> typeOf(operation.getLeftOperand());
+            case "CASE" -> {
+                List<Expression> branches = ((ChainOperationExpression) operation).getRightListOperand();
+                DataType result = typeOf(branches.get(1));
+                for (int i = 3; i < branches.size(); i += 2) {
+                    if (typeOf(branches.get(i)) != result) yield UnknownType;
+                }
+                if (branches.size() % 2 == 1 && typeOf(branches.get(branches.size() - 1)) != result) {
+                    yield UnknownType;
+                }
+                yield result;
+            }
             default -> UnknownType;
         };
     }
