@@ -14,6 +14,7 @@ public enum OperationType {
     SEPARATOR(";", "along"),
     PRINT("print", "Print", "Log", "log"),
 
+    RANGE(".."),
     LIST_START("["),
     LIST_END("]"),
 
