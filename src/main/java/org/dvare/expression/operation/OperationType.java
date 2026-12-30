@@ -9,6 +9,7 @@ import java.util.List;
 public enum OperationType {
 
     DEF("Def", "def"),
+    LOCAL_BINDINGS("LET"),
     LET("let", "Let"),
     ASSIGN(":=", "assign", "update"),
 

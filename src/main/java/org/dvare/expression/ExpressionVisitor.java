@@ -239,6 +239,10 @@ public interface ExpressionVisitor<T> {
 
     T visit(AnyMatch fa);
 
+    default T visit(LocalBindings source) {
+        throw new UnsupportedOperationException("Visitor does not support LocalBindings");
+    }
+
     T visit(NoneMatch fa);
     T visit(Collect fe);
     T visit(Function f);

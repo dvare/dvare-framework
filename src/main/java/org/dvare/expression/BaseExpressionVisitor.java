@@ -886,6 +886,13 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(LocalBindings source) {
+        LocalBindings copy = copyOperation(source, new LocalBindings(), this::setChainOperation);
+        copy.copyDeclarations(source);
+        return copy;
+    }
+
+    @Override
     public Expression visit(LetOperation l) {
         return copyOperation(l, new LetOperation(), this::setLeftRightOperandNotNull);
     }

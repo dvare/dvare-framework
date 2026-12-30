@@ -91,7 +91,7 @@ public final class TupleSchema {
     }
 
     /** Return the known result type, or defer to the actual mapped values. */
-    static DataType inferredType(Expression expression, ContextsBinding contexts) {
+    public static DataType inferredType(Expression expression, ContextsBinding contexts) {
         Type type = null;
         if (expression instanceof VariableExpression<?> variable) {
             type = variable.getType().getAnnotation(Type.class);

@@ -224,7 +224,8 @@ public class ExpressionTokenizer {
 
         /** Checks whether the minus sign starts a number, as in {@code 3*-2}, or subtracts, as in {@code 3-2}. */
         private boolean isNegativeNumber() {
-            return expectingOperand && current() == '-' && position + 1 < expression.length()
+            boolean afterReturn = !tokens.isEmpty() && "RETURN".equals(tokens.get(tokens.size() - 1));
+            return (expectingOperand || afterReturn) && current() == '-' && position + 1 < expression.length()
                     && Character.isDigit(expression.charAt(position + 1));
         }
 
