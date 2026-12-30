@@ -205,7 +205,8 @@ public class ExpressionParser {
                     tokens[index] = "self." + token;
                 }
             }
-            if (OperationType.isCallOrField(token) && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
+            if ((OperationType.isCallOrField(token) || configurationRegistry.isRuleFunction(token))
+                    && (index + 1 == tokens.length || !"(".equals(tokens[index + 1]))) {
                 OperationExpression.TokenType field = OperationExpression.findDataObject(token, contexts);
                 if (field.type != null) {
                     tokens[index] = field.type + "." + field.token;

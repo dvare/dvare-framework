@@ -15,18 +15,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Compile leading FUNCTION declarations in order, before the result expression. */
-final class FunctionDeclarations {
+public final class FunctionDeclarations {
     private final ConfigurationRegistry registry;
     private final ExpressionParser parser;
+    private final List<Definition> definitions = new ArrayList<>();
 
     FunctionDeclarations(ConfigurationRegistry registry) {
         this.registry = registry;
         parser = new ExpressionParser(registry);
     }
 
-    /** A body sees its parameters and earlier functions, preventing recursive call cycles. */
+    /** Compile a complete set of declarations in a private scope before publishing any names. */
+    public static ConfigurationRegistry compile(String source, ConfigurationRegistry registry)
+            throws ExpressionParseException {
+        if (source == null || source.isBlank()) {
+            throw new ExpressionParseException("Expected FUNCTION").atPosition(0);
+        }
+        List<Integer> offsets = new ArrayList<>();
+        String[] tokens = ExpressionTokenizer.tokenize(source, offsets);
+        offsets.add(source.length());
+        try {
+            RuleSyntax.validate(tokens);
+            FunctionDeclarations scope = new FunctionDeclarations(registry.child());
+            int end = scope.readDeclarations(tokens);
+            if (end == 0 || end != tokens.length) {
+                throw new ExpressionParseException("Expected FUNCTION").atToken(end);
+            }
+            return scope.registry;
+        } catch (ExpressionParseException error) {
+            throw error.atPosition(offsets.get(Math.min(error.tokenIndexOr(0), tokens.length)));
+        }
+    }
+
+    /** Parse local declarations followed by the rule that uses them. */
     RuleProgram parse(String[] tokens, ContextsBinding inputs) throws ExpressionParseException {
-        List<Definition> definitions = new ArrayList<>();
+        int pos = readDeclarations(tokens);
+        return new RuleProgram(definitions, parser.parseArgument(tokens, pos, tokens.length, inputs));
+    }
+
+    /** A body sees its parameters and earlier functions, preventing recursive call cycles. */
+    private int readDeclarations(String[] tokens) throws ExpressionParseException {
         int pos = 0;
         while (pos < tokens.length && "FUNCTION".equals(tokens[pos])) {
             String name = identifier(tokens, pos + 1);
@@ -67,7 +95,7 @@ final class FunctionDeclarations {
                 pos++;
             }
         }
-        return new RuleProgram(definitions, parser.parseArgument(tokens, pos, tokens.length, inputs));
+        return pos;
     }
 
     private String identifier(String[] tokens, int index) throws ExpressionParseException {

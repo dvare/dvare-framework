@@ -37,6 +37,14 @@ public class RuleConfiguration {
         configurationRegistry.registerFunction(binding);
     }
 
+    /**
+     * Compile one or more FUNCTION declarations once for all rules using this configuration.
+     * For example, register "FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION" and call "twice(units)".
+     */
+    public void registerFunctions(String declarations) throws ExpressionParseException {
+        configurationRegistry.registerFunctions(declarations);
+    }
+
     public ConfigurationRegistry getConfigurationRegistry() {
         return configurationRegistry;
     }

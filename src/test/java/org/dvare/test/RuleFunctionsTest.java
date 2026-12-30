@@ -1,6 +1,7 @@
 package org.dvare.test;
 
 import org.dvare.binding.data.InstancesBinding;
+import org.dvare.binding.rule.RuleBinding;
 import org.dvare.config.RuleConfiguration;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.BaseExpressionVisitor;
@@ -71,5 +72,56 @@ class RuleFunctionsTest {
                 "FUNCTION f(x:IntegerType,x:IntegerType) x ENDFUNCTION f(1,2)")) {
             assertThrows(ExpressionParseException.class, () -> rules.compile(rule, Order.class), rule);
         }
+    }
+
+    @Test
+    void sharesCompiledFunctionsAcrossRulesAndReusesRulesWithDifferentOrders() throws Exception {
+        rules.registerFunctions("""
+                FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION
+                FUNCTION bonus(n:IntegerType) twice(n) + 1 ENDFUNCTION
+                """);
+        RuleBinding bonus = rules.compile("bonus(units)", Order.class);
+        RuleBinding total = rules.compile("twice(units) + bonus(units)", Order.class);
+        assertEquals(7, rules.getEvaluator().evaluate(bonus, order));
+        assertEquals(13, rules.getEvaluator().evaluate(total, order));
+        assertEquals(3, rules.getEvaluator().evaluate(bonus, new Order("B", 1)));
+        assertEquals(5, rules.getEvaluator().evaluate(total, new Order("B", 1)));
+        assertEquals(7, run("bonus(units)"));
+        assertEquals(7, run("FUNCTION local(x:IntegerType) bonus(x) ENDFUNCTION local(units)"));
+        assertThrows(ExpressionParseException.class, () -> rules.compile("local(units)", Order.class));
+    }
+
+    @Test
+    void keepsLibrariesIndependentAndAllowsLaterRegistrationsToCallEarlierOnes() throws Exception {
+        rules.registerFunctions("FUNCTION fee() 4 ENDFUNCTION");
+        rules.registerFunctions("FUNCTION totalFee() fee() + 1 ENDFUNCTION");
+        RuleConfiguration other = new RuleConfiguration();
+        assertThrows(ExpressionParseException.class, () -> other.compile("fee()", Order.class));
+        other.registerFunctions("FUNCTION fee() 8 ENDFUNCTION");
+        assertEquals(8, other.evaluate("fee()", order));
+        assertEquals(5, run("totalFee()"));
+        assertEquals(4, run("fee()"));
+    }
+
+    @Test
+    void rejectsInvalidLibrariesWithoutPublishingPartialDefinitions() throws Exception {
+        rules.registerFunctions("FUNCTION fee() 4 ENDFUNCTION");
+        String duplicate = "FUNCTION firstFee() 1 ENDFUNCTION FUNCTION fee() 9 ENDFUNCTION";
+        ExpressionParseException error = assertThrows(ExpressionParseException.class,
+                () -> rules.registerFunctions(duplicate));
+        assertEquals(duplicate.indexOf("fee()"), error.getPosition());
+        for (String invalid : List.of("", "units", "FUNCTION firstFee() 1 ENDFUNCTION firstFee()",
+                "FUNCTION firstFee() firstFee() ENDFUNCTION", "FUNCTION firstFee() 1")) {
+            assertThrows(ExpressionParseException.class, () -> rules.registerFunctions(invalid));
+        }
+        assertFalse(rules.getConfigurationRegistry().isRuleFunction("firstFee"));
+        assertThrows(ExpressionParseException.class, () -> rules.compile("FUNCTION fee() 8 ENDFUNCTION fee()", Order.class));
+        assertEquals(4, run("fee()"));
+    }
+
+    @Test
+    void distinguishesRegisteredCallsFromModelFieldsWithTheSameName() throws Exception {
+        rules.registerFunctions("FUNCTION units() 2 ENDFUNCTION");
+        assertEquals(5, run("units + units()"));
     }
 }

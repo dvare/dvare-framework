@@ -3,9 +3,11 @@ package org.dvare.config;
 import org.dvare.annotations.ClassFinder;
 import org.dvare.annotations.Operation;
 import org.dvare.binding.function.FunctionBinding;
+import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.RuleProgram.Definition;
 import org.dvare.expression.operation.utility.RuleCall;
+import org.dvare.parser.FunctionDeclarations;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,19 +23,31 @@ public final class ConfigurationRegistry {
     private final Map<String, FunctionBinding> functions = new ConcurrentHashMap<>();
     private final Map<String, Class<? extends OperationExpression>> operations = new ConcurrentHashMap<>(BUILT_INS);
 
-    private final Map<String, Definition> definitions = new HashMap<>();
+    private volatile Map<String, Definition> definitions = new ConcurrentHashMap<>();
 
     /** Compile declarations in a private registry so names never leak to other rules. */
     public ConfigurationRegistry child() {
         ConfigurationRegistry child = new ConfigurationRegistry();
         child.operations.putAll(operations);
         child.functions.putAll(functions);
-        child.definitions.putAll(definitions);
+        child.definitions = new HashMap<>(definitions);
         return child;
     }
 
-    public void define(Definition definition) {
+    /** Publish a validated group together so a failed declaration leaves the registry unchanged. */
+    synchronized void registerFunctions(String source) throws ExpressionParseException {
+        ConfigurationRegistry scope = FunctionDeclarations.compile(source, this);
+        definitions = new ConcurrentHashMap<>(scope.definitions);
+    }
+
+    /** Make an earlier declaration available to later bodies in a private scope. */
+    public synchronized void define(Definition definition) {
         definitions.put(definition.name(), definition);
+    }
+
+    /** A registered function such as fee can also be a model field when used without parentheses. */
+    public boolean isRuleFunction(String name) {
+        return definitions.containsKey(name);
     }
 
     private static Map<String, Class<? extends OperationExpression>> discoverOperations() {
@@ -58,7 +72,10 @@ public final class ConfigurationRegistry {
         }
     }
 
-    public void registerFunction(FunctionBinding binding) {
+    public synchronized void registerFunction(FunctionBinding binding) {
+        if (isRuleFunction(binding.getMethodName())) {
+            throw new IllegalArgumentException("Rule function already registered: " + binding.getMethodName());
+        }
         functions.put(binding.getMethodName(), binding.copy());
     }
 
