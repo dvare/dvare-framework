@@ -14,6 +14,7 @@ import org.dvare.expression.operation.ArithmeticOperationExpression;
 import org.dvare.expression.operation.ChainOperationExpression;
 import org.dvare.expression.operation.ListLiteralOperationExpression;
 import org.dvare.expression.operation.OperationExpression;
+import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.operation.predefined.ToPair;
 import org.dvare.expression.operation.predefined.ToTriple;
 import org.dvare.expression.operation.utility.ExpressionSeparator;
@@ -47,6 +48,9 @@ public final class TupleSchema {
         }
         if (source instanceof TupleSelect select) {
             return select.getFields();
+        }
+        if (source instanceof FieldAggregate aggregate) {
+            return aggregate.fields();
         }
         if (source instanceof GroupBy groups) {
             return groups.getFields();
@@ -165,6 +169,10 @@ public final class TupleSchema {
         }
         if (source instanceof ToTuple) {
             return false;
+        }
+        if (source instanceof FieldAggregate aggregate) {
+            return aggregate.getOperationType() == OperationType.COUNT_BY
+                    || aggregate.getOperationType() == OperationType.DISTINCT_BY && isList(aggregate.getLeftOperand());
         }
         if (source instanceof TupleListOperation || source instanceof GroupBy) {
             return true;

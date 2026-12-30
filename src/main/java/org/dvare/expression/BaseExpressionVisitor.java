@@ -337,6 +337,11 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
     }
 
     @Override
+    public Expression visit(FieldAggregate source) {
+        return copyOperation(source, source.copy(), this::setAggregationOperation);
+    }
+
+    @Override
     public Expression visit(GroupBy operation) {
         GroupBy copy = copyOperation(operation, new GroupBy(), this::setAggregationOperation);
         copy.copyFieldsFrom(operation);
