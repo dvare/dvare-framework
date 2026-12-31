@@ -43,16 +43,7 @@ public class IntegerType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        Integer leftValue = (Integer) left.getValue();
-
-
-        if (right.getValue() instanceof Float) {
-            return leftValue != Math.ceil((Float) right.getValue());
-        } else {
-            Integer rightValue = (Integer) right.getValue();
-            return !leftValue.equals(rightValue);
-        }
-
+        return !equal(left, right);
     }
 
     @OperationMapping(operations = {

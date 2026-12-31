@@ -36,9 +36,7 @@ public class SimpleDateType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        Date leftValue = toDate(left.getValue());
-        Date rightValue = toDate(right.getValue());
-        return (leftValue != null && rightValue != null) && leftValue.compareTo(rightValue) != 0;
+        return !equal(left, right);
     }
 
     @OperationMapping(operations = {

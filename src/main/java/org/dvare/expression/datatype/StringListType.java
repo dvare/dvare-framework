@@ -39,10 +39,7 @@ public class StringListType extends ListType {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        List<String> leftValues = buildStringList((List<?>) left.getValue());
-        List<String> rightValues = buildStringList((List<?>) right.getValue());
-        return !leftValues.equals(rightValues);
-
+        return !equal(left, right);
     }
 
 

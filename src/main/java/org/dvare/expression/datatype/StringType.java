@@ -45,17 +45,7 @@ public class StringType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        String leftValue = left.getValue().toString();
-        String rightValue = right.getValue().toString();
-
-        leftValue = TrimString.trim(leftValue);
-        rightValue = TrimString.trim(rightValue);
-
-        if (right.getType().equals(StringType.class)) {
-            return !leftValue.equals(rightValue);
-        }
-        return right.getType().equals(RegexType.class) && !leftValue.matches(rightValue);
-
+        return !equal(left, right);
     }
 
     @OperationMapping(operations = {

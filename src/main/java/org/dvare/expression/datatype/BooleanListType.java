@@ -29,7 +29,7 @@ public class BooleanListType extends ListType {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        return super.notEqual(left, right);
+        return !equal(left, right);
     }
 
     @Override

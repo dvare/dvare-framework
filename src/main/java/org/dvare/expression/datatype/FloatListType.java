@@ -38,10 +38,7 @@ public class FloatListType extends ListType {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        List<Float> leftValues = buildFloatList((List<?>) left.getValue());
-        List<Float> rightValues = buildFloatList((List<?>) right.getValue());
-        return !leftValues.equals(rightValues);
-
+        return !equal(left, right);
     }
 
 

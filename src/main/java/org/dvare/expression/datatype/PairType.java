@@ -33,9 +33,7 @@ public class PairType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        Pair<?, ?> leftValue = (Pair<?, ?>) left.getValue();
-        Pair<?, ?> rightValue = (Pair<?, ?>) right.getValue();
-        return !leftValue.equals(rightValue);
+        return !equal(left, right);
     }
 
 
