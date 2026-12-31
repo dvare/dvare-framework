@@ -7,7 +7,7 @@ flowchart TD
     Text["Rule text"] --> Tokens["ExpressionTokenizer"]
     Tokens --> Parser["ExpressionParser"]
     Types["ContextsBinding<br/>Context name → TypeBinding"] --> Parser
-    Registry["ConfigurationRegistry<br/>Operation tokens and Java functions"] --> Parser
+    Registry["ConfigurationRegistry<br/>Operation tokens and registered functions"] --> Parser
     Parser --> Binding["RuleBinding<br/>Expression tree"]
     Binding --> Evaluator["RuleEvaluator"]
     Values["InstancesBinding<br/>Context name → object, row, or batch"] --> Evaluator
@@ -20,7 +20,7 @@ flowchart TD
 | --- | --- |
 | [`RuleConfiguration`](../src/main/java/org/dvare/config/RuleConfiguration.java) | Provides the parser and evaluator, owns a registry, and offers a convenience method for compiling against a single Java class. |
 | [`parser`](../src/main/java/org/dvare/parser) | Tokenizes the rule, checks syntax, resolves fields and operations, and constructs an expression tree. Parse errors can report a position in the original rule. |
-| [`ConfigurationRegistry`](../src/main/java/org/dvare/config/ConfigurationRegistry.java) | Resolves operation names and aliases to classes and resolves registered Java functions. |
+| [`ConfigurationRegistry`](../src/main/java/org/dvare/config/ConfigurationRegistry.java) | Resolves operation names and aliases to classes and resolves registered Java and Dvare functions. |
 | [`expression`](../src/main/java/org/dvare/expression) | Holds tree nodes for literals, variables, and operations. Nodes represent evaluation behavior for comparisons, arithmetic, list pipelines, and other rules. |
 | [`binding`](../src/main/java/org/dvare/binding) | Holds field definitions, runtime inputs, function bindings, and the parsed rule. |
 | [`RuleEvaluator`](../src/main/java/org/dvare/evaluator/RuleEvaluator.java) | Interprets the expression in a `RuleBinding` against an `InstancesBinding`. Use `evaluate` for the result or `aggregate` for the bindings after rule assignments. |
@@ -141,5 +141,5 @@ For a compact schema, `ContextsBinding.addContext` also accepts a string such as
 
 - [Find operations by data type](operations-by-type.md)
 - [Inspect and copy rules with a visitor](expression-visitor.md)
-- [Call Java functions from rules and load them at runtime](java-functions.md)
+- [Reuse Dvare and Java functions across rules](reusable-functions.md)
 - [Language reference](https://dvare.github.io/#type-operations)

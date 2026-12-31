@@ -3,7 +3,7 @@
 Dvare is a lightweight Java library for writing and evaluating business rules.<br>
 Bind rules to Java objects and functions to validate data and calculate values.
 
-[Documentation](https://dvare.github.io/)
+[Repository documentation](docs/) · [Web documentation](https://dvare.github.io/)
 
 ## Java example
 
@@ -43,7 +43,9 @@ flowchart LR
     D --> F["Rule result"]
 ```
 
-The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax.
+The [architecture guide](docs/architecture.md) explains the design patterns, named contexts, and manual type bindings. Use the [operations by data type](docs/operations-by-type.md) reference to look up rule syntax. See [Reusable functions](docs/reusable-functions.md) to share Java and Dvare functions across rules.
+
+Dvare Framework 4.0 and later releases are developed with AI assistance.
 
 ## License
 
