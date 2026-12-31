@@ -23,7 +23,6 @@ import org.dvare.parser.ExpressionParser;
 import org.dvare.util.Tuple;
 import org.dvare.util.TypeFinder;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Stack;
 
@@ -61,7 +60,7 @@ public class IterationOperationExpression extends RowOperation {
         }
         String source = implicit ? "self" : tokens[start];
         String name = tokens[alias];
-        ContextsBinding local = new ContextsBinding();
+        ContextsBinding local = contexts.nestedScope();
         contexts.getContexts().forEach((key, types) -> local.addContext(key, new TypeBinding(types)));
         if (contexts.getContext(source) != null) {
             referenceContext = new NamedExpression(source);
@@ -151,7 +150,7 @@ public class IterationOperationExpression extends RowOperation {
 
     /** Keep the row alias local even on early return or a failed evaluation. */
     protected LiteralExpression<?> evaluateItem(InstancesBinding outer, Object value) throws InterpretException {
-        InstancesBinding local = new InstancesBinding(new HashMap<>(outer.getInstances()));
+        InstancesBinding local = outer.childScope();
         if (elementType == null) {
             local.addInstance(derivedContext.getName(), value instanceof Tuple tuple ? new DataRow(tuple.fields()) : value);
         } else {

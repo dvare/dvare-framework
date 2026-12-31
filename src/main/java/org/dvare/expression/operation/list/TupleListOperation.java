@@ -114,7 +114,7 @@ public class TupleListOperation extends ListOperationExpression {
         List<?> rows = (List<?>) instances.getInstance(batchContext);
         List<Tuple> tuples = new ArrayList<>();
         for (Object row : rows) {
-            InstancesBinding local = new InstancesBinding(new java.util.HashMap<>(instances.getInstances()));
+            InstancesBinding local = instances.childScope();
             local.addInstance(batchContext, row);
             tuples.add(buildTuple(local));
         }

@@ -158,9 +158,9 @@ public class ExpressionParser {
         try {
             RuleSyntax.validate(tokens);
             if (tokens.length > 0 && "FUNCTION".equals(tokens[0])) {
-                return new FunctionDeclarations(configurationRegistry.child()).parse(tokens, localContexts(contexts));
+                return new FunctionDeclarations(configurationRegistry.child()).parse(tokens, localContexts(contexts, offsets));
             }
-            ContextsBinding scope = localContexts(contexts);
+            ContextsBinding scope = localContexts(contexts, offsets);
             Expression result = parse(tokens, scope);
             if (scope.getContext(BindingOperation.LOCALS) != null) {
                 return new CompositeOperationExpression(List.of(result), true);
@@ -173,8 +173,8 @@ public class ExpressionParser {
     }
 
     /** Keep declarations such as def tmp.x local so the same rule can be parsed again. */
-    private ContextsBinding localContexts(ContextsBinding source) {
-        ContextsBinding copy = new ContextsBinding();
+    private ContextsBinding localContexts(ContextsBinding source, List<Integer> offsets) {
+        ContextsBinding copy = new ContextsBinding(offsets);
         source.getContexts().forEach((name, types) -> copy.addContext(name, new TypeBinding(types)));
         return copy;
     }
@@ -183,7 +183,7 @@ public class ExpressionParser {
     public Expression parseArgument(String[] tokens, int start, int end, ContextsBinding contexts)
             throws ExpressionParseException {
         try {
-            return parse(java.util.Arrays.copyOfRange(tokens, start, end), contexts);
+            return parse(java.util.Arrays.copyOfRange(tokens, start, end), contexts.argument(start));
         } catch (ExpressionParseException error) {
             throw new ExpressionParseException(error.getMessage(), error).atToken(start + error.tokenIndexOr(0));
         }

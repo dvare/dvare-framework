@@ -4,7 +4,7 @@ Unmarked examples use Dvare Framework 4.0. Preview sections link to the framewor
 
 - **Values:** [Numbers](#numbers) · [Text and regex](#text-and-regex) · [Booleans](#booleans) · [Dates and times](#dates-and-times) · [Null](#null)
 - **Collections:** [Integer ranges](#integer-ranges) · [Lists](#lists) · [List matching](#list-matching) · [Batches](#batches)
-- **Rules** · [Decisions](#decisions) · [Local variables](#local-variables) · [Functions](#functions) · [Rule inspection](#rule-inspection) · [Diagnostics](#diagnostics) · [Shared operations](#shared-operations)
+- **Rules** · [Decisions](#decisions) · [Local variables](#local-variables) · [Functions](#functions) · [Rule inspection](#rule-inspection) · [Diagnostics](#diagnostics) · [Debugging rules](debugging.md) · [Shared operations](#shared-operations)
 - **Rows:** [Pairs](#pairs) · [Triples](#triples) · [Named tuples](#named-tuples) · [Field aggregations](#field-aggregations)
 
 Rules that use fields take their inputs from the [sample orders](#sample-orders). See the [language reference](https://dvare.github.io/#type-operations) for more examples and aliases.

@@ -953,7 +953,7 @@ public class BaseExpressionVisitor implements ExpressionVisitor<Expression> {
 
     @Override
     public Expression visit(PrintOperation p) {
-        return copyOperation(p, new PrintOperation(), this::setLeftRightOperandNotNull);
+        return copyOperation(p, p.copyMetadata(), this::setLeftRightOperandNotNull);
     }
 
     @Override

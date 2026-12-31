@@ -2,6 +2,10 @@ package org.dvare.config;
 
 import org.dvare.binding.function.FunctionBinding;
 import org.dvare.binding.rule.RuleBinding;
+import org.dvare.debug.DebugEvent;
+import org.dvare.debug.DebugOptions;
+
+import java.util.function.Consumer;
 import org.dvare.evaluator.RuleEvaluator;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
@@ -10,6 +14,9 @@ import org.dvare.parser.ExpressionParser;
 public class RuleConfiguration {
     private final ConfigurationRegistry configurationRegistry = new ConfigurationRegistry();
     private final ExpressionParser expressionParser = new ExpressionParser(configurationRegistry);
+
+    private DebugOptions debugOptions = DebugOptions.LEGACY;
+    private Consumer<DebugEvent> debugListener;
 
     public RuleConfiguration(String... functionBasePackages) {
         new RuleConfigurationProvider(configurationRegistry, functionBasePackages).init();
@@ -25,8 +32,21 @@ public class RuleConfiguration {
         return getEvaluator().evaluate(compile(rule, model.getClass()), model);
     }
 
+    /** Select legacy capture, disabled diagnostics or a bounded custom policy. */
+    public void setDebugOptions(DebugOptions options) {
+        debugOptions = java.util.Objects.requireNonNull(options);
+    }
+
+    /** Subscribe to events. A listener opts into bounded history on a default configuration. */
+    public void setDebugListener(Consumer<DebugEvent> listener) {
+        debugListener = listener;
+        if (listener != null && debugOptions.equals(DebugOptions.LEGACY)) {
+            debugOptions = DebugOptions.ENABLED;
+        }
+    }
+
     public RuleEvaluator getEvaluator() {
-        return new RuleEvaluator();
+        return new RuleEvaluator(debugOptions, debugListener);
     }
 
     public ExpressionParser getParser() {

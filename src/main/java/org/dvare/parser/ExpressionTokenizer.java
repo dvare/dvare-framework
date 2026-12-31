@@ -269,7 +269,7 @@ public class ExpressionTokenizer {
                 if (tokens.size() >= 2 && "FUNCTION".equals(tokens.get(tokens.size() - 2))) {
                     ruleFunctions.add(previous);
                 }
-                commaScopes.push(registered.test(previous) || ruleFunctions.contains(previous) || java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
+                commaScopes.push(OperationType.PRINT.getTokens().contains(previous) || registered.test(previous) || ruleFunctions.contains(previous) || java.util.Set.of("TupleList", "tupleList", "Tuple", "toTuple",
                         "select", "sort", "Sort", "take", "skip",
                         "containsAny", "containsNone", "coalesce", "Coalesce", "weightedMean", "groupBy").contains(previous));
                 inDateArguments = followsDateFunction();

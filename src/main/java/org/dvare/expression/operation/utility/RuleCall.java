@@ -70,7 +70,7 @@ public final class RuleCall extends ChainOperationExpression {
             }
             arguments.addData(parameter.name(), value.getValue());
         }
-        InstancesBinding local = new InstancesBinding();
+        InstancesBinding local = instances.functionScope();
         local.addInstance("self", arguments);
         // Visitor copies may share a body with mutable variable nodes.
         synchronized (definition.body()) {
