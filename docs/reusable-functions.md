@@ -135,9 +135,14 @@ System.out.println(configuration.evaluate("orderTotal(units)", new Order(2))); /
 
 ## Compile and load the function at runtime
 
-Add [Dynamic Loader 3.3](https://central.sonatype.com/artifact/org.dvare/dynamic-loader/3.3) to the same project as `ShippingFeeRules.java` and run with a JDK so the Java compiler is available. Dynamic Loader is an optional dependency of the application for this example.
+This example runs in one file. Use a JDK with the Java compiler available and add these dependencies to your Maven project.
 
 ```xml
+<dependency>
+    <groupId>org.dvare</groupId>
+    <artifactId>dvare-framework</artifactId>
+    <version>4.0</version>
+</dependency>
 <dependency>
     <groupId>org.dvare</groupId>
     <artifactId>dynamic-loader</artifactId>
@@ -145,12 +150,21 @@ Add [Dynamic Loader 3.3](https://central.sonatype.com/artifact/org.dvare/dynamic
 </dependency>
 ```
 
-Save the following as `RuntimeShippingFee.java`. It compiles a class from a Java source string, creates an instance of the loaded class, and passes it to the same registration and rule evaluation code above. Running it also prints `5` followed by `0`.
+Save the code as `RuntimeShippingFee.java` and run its `main` method. Dynamic Loader compiles the shipping service in memory. The `run` method registers that service and evaluates one compiled rule against two orders.
 
 ```java
+import java.util.List;
+
+import org.dvare.binding.function.FunctionBinding;
+import org.dvare.binding.rule.RuleBinding;
+import org.dvare.config.RuleConfiguration;
+import org.dvare.expression.datatype.DataType;
+import org.dvare.expression.datatype.IntegerType;
 import org.dvare.dynamic.compiler.DynamicCompiler;
 
 public class RuntimeShippingFee {
+    public record Order(Integer units) {}
+
     public static void main(String[] args) throws Exception {
         String source = """
                 public class RuntimeShippingFees {
@@ -164,10 +178,24 @@ public class RuntimeShippingFee {
             compiler.addSource("RuntimeShippingFees", source);
             Class<?> serviceClass = compiler.build().get("RuntimeShippingFees");
             Object service = serviceClass.getDeclaredConstructor().newInstance();
-            ShippingFeeRules.run(service);
+            run(service);
         }
+    }
+
+    /** Register the loaded method and calculate shipping for two orders. */
+    private static void run(Object service) throws Exception {
+        RuleConfiguration rules = new RuleConfiguration();
+        FunctionBinding binding = new FunctionBinding("shippingFee", service, IntegerType.class);
+        binding.setParameters(List.of(DataType.IntegerType));
+        rules.registerFunction(binding);
+
+        RuleBinding fee = rules.compile("function(shippingFee, units)", Order.class);
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(2)));  // 5
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(10))); // 0
     }
 }
 ```
 
-The compiled class is handed directly to the application by `DynamicCompiler.build()`. The app registers the instance explicitly through `FunctionBinding`, so package scanning is unnecessary. Use trusted Java source because compiled methods run inside the application process with its permissions.
+The program prints `5` for two units and `0` for ten units. With the preview framework, you can also compile `shippingFee(units)` directly.
+
+Only compile trusted Java source. The loaded code runs with the application's permissions.
