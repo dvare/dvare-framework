@@ -17,6 +17,40 @@ import org.junit.jupiter.api.Test;
 
 public class PredefinedStringOperationTest {
 
+    public record Label(String text, String extra) {}
+
+    @Test
+    void returnsNullWhenAppendingOrPrependingLiteralNull() throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        Label label = new Label("A", "B");
+        Assertions.assertNull(rules.evaluate("text -> append(null)", label));
+        Assertions.assertNull(rules.evaluate("text -> prepend(null)", label));
+    }
+
+    @Test
+    void reusesAppendAndPrependWithNullableFields() throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        RuleEvaluator evaluator = rules.getEvaluator();
+        RuleBinding append = rules.compile("text -> append(extra)", Label.class);
+        RuleBinding prepend = rules.compile("text -> prepend(extra)", Label.class);
+
+        Label missing = new Label("A", null);
+        Assertions.assertNull(evaluator.evaluate(append, missing));
+        Assertions.assertNull(evaluator.evaluate(prepend, missing));
+
+        Label populated = new Label("A", "B");
+        Assertions.assertEquals("AB", evaluator.evaluate(append, populated));
+        Assertions.assertEquals("BA", evaluator.evaluate(prepend, populated));
+
+        Label empty = new Label("A", "");
+        Assertions.assertEquals("A", evaluator.evaluate(append, empty));
+        Assertions.assertEquals("A", evaluator.evaluate(prepend, empty));
+
+        Label noText = new Label(null, "B");
+        Assertions.assertNull(evaluator.evaluate(append, noText));
+        Assertions.assertNull(evaluator.evaluate(prepend, noText));
+    }
+
     @Test
     public void checksContainsAfterPrependingAndAppending() throws ExpressionParseException, InterpretException {
 
