@@ -135,7 +135,7 @@ System.out.println(configuration.evaluate("orderTotal(units)", new Order(2))); /
 
 ## Compile and load the function at runtime
 
-This example runs in one file. Use a JDK with the Java compiler available and add these dependencies to your Maven project. Replace the `latest` placeholder with the [current Dvare Framework version on Maven Central](https://central.sonatype.com/artifact/org.dvare/dvare-framework).
+This example runs in one file. Use a JDK with the Java compiler available and add these dependencies to your Maven project. Replace each `latest` placeholder with the corresponding release number from Maven Central for [Dvare Framework](https://central.sonatype.com/artifact/org.dvare/dvare-framework) and [Dynamic Loader](https://central.sonatype.com/artifact/org.dvare/dynamic-loader).
 
 ```xml
 <dependency>
@@ -146,7 +146,7 @@ This example runs in one file. Use a JDK with the Java compiler available and ad
 <dependency>
     <groupId>org.dvare</groupId>
     <artifactId>dynamic-loader</artifactId>
-    <version>3.3</version>
+    <version>latest</version>
 </dependency>
 ```
 
