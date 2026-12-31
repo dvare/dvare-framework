@@ -32,9 +32,7 @@ public class TripleType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        Triple<?, ?, ?> leftValue = (Triple<?, ?, ?>) left.getValue();
-        Triple<?, ?, ?> rightValue = (Triple<?, ?, ?>) right.getValue();
-        return !leftValue.equals(rightValue);
+        return !equal(left, right);
     }
 
 

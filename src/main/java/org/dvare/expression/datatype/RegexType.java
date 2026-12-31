@@ -31,7 +31,7 @@ public class RegexType extends DataTypeExpression {
         String leftValue = (String) left.getValue();
         String rightValue = (String) right.getValue();
 
-        return !leftValue.matches(rightValue);
+        return leftValue.matches(rightValue);
 
     }
 
@@ -39,11 +39,7 @@ public class RegexType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        String leftValue = (String) left.getValue();
-        String rightValue = (String) right.getValue();
-
-        return !leftValue.matches(rightValue);
-
+        return !equal(left, right);
     }
 
 

@@ -10,8 +10,10 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.datatype.IntegerType;
+import org.dvare.expression.datatype.RegexType;
 import org.dvare.expression.literal.FloatLiteral;
 import org.dvare.expression.literal.IntegerLiteral;
+import org.dvare.expression.literal.RegexLiteral;
 import org.dvare.parser.ExpressionParser;
 import org.dvare.test.dataobjects.ArithmeticOperation;
 import org.dvare.test.dataobjects.EqualOperation;
@@ -216,5 +218,17 @@ public class EqualOperationTest {
         assertFalse(type.notEqual(one, fraction));
         assertFalse(type.equal(two, fraction));
         assertTrue(type.notEqual(two, fraction));
+    }
+
+    @Test
+    void regexEqualityAndInequalityReturnOppositeResults() {
+        RegexType type = new RegexType();
+        RegexLiteral value = new RegexLiteral("A12");
+        RegexLiteral matching = new RegexLiteral("A.*");
+        RegexLiteral different = new RegexLiteral("B.*");
+        assertTrue(type.equal(value, matching));
+        assertFalse(type.notEqual(value, matching));
+        assertFalse(type.equal(value, different));
+        assertTrue(type.notEqual(value, different));
     }
 }
