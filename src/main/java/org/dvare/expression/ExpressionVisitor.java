@@ -50,6 +50,14 @@ public interface ExpressionVisitor<T> {
     }
 
     // basic
+    default T visit(RuleProgram source) {
+        throw new UnsupportedOperationException("Visitor does not support RuleProgram");
+    }
+
+    default T visit(RuleCall source) {
+        throw new UnsupportedOperationException("Visitor does not support RuleCall");
+    }
+
     T visit(FunctionExpression f);
     T visit(NamedExpression n);
     T visit(BooleanExpression b);

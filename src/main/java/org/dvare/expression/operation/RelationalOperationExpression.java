@@ -54,8 +54,10 @@ public abstract class RelationalOperationExpression extends OperationExpression 
                          ContextsBinding contexts, TokenType tokenType, Side side)
           throws ExpressionParseException {
     Expression expression;
-    OperationExpression op = tokenType.type != null && OperationType.isCallOrField(tokenType.token)
-        ? null : configurationRegistry.getOperation(tokenType.token);
+    boolean field = tokenType.type != null && (OperationType.isCallOrField(tokenType.token)
+        || configurationRegistry.isRegisteredFunction(tokenType.token))
+        && (pos + 1 >= tokens.length || !"(".equals(tokens[pos + 1]));
+    OperationExpression op = field ? null : configurationRegistry.getOperation(tokenType.token);
     if (op != null) {
 
       pos = op.parseAt(tokens, op instanceof ListLiteralOperationExpression ? pos : pos + 1, stack, contexts);

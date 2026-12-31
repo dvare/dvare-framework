@@ -7,6 +7,11 @@ import org.dvare.binding.model.ContextsBinding;
 import org.dvare.binding.model.TypeBinding;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
+import org.dvare.expression.FunctionExpression;
+import org.dvare.expression.BooleanExpression;
+import org.dvare.expression.operation.ConditionOperationExpression;
+import org.dvare.expression.operation.utility.RuleCall;
+import org.dvare.expression.operation.utility.LeftPriority;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.TupleType;
 import org.dvare.expression.literal.LiteralExpression;
@@ -97,6 +102,26 @@ public final class TupleSchema {
 
     /** Return the known result type, or defer to the actual mapped values. */
     public static DataType inferredType(Expression expression, ContextsBinding contexts) {
+        if (expression instanceof OperationExpression operation
+                && operation.getLeftOperand() instanceof FunctionExpression function
+                && function.getBinding() != null && function.getBinding().getReturnType() != null) {
+            Type result = function.getBinding().getReturnType().getAnnotation(Type.class);
+            return result == null ? null : result.dataType();
+        }
+        if (expression instanceof RuleCall call) {
+            return inferredType(call.definition().body(), contexts);
+        }
+        if (expression instanceof BooleanExpression) {
+            return DataType.BooleanType;
+        }
+        if (expression instanceof LeftPriority group) {
+            return inferredType(group.getLeftOperand(), contexts);
+        }
+        if (expression instanceof ConditionOperationExpression decision) {
+            DataType yes = inferredType(decision.getThenOperand(), contexts);
+            DataType no = inferredType(decision.getElseOperand(), contexts);
+            return yes == no ? yes : null;
+        }
         Type type = null;
         if (expression instanceof VariableExpression<?> variable) {
             type = variable.getType().getAnnotation(Type.class);

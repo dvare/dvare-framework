@@ -33,8 +33,22 @@ public class RuleConfiguration {
         return expressionParser;
     }
 
+    /** Register a Java method for direct calls such as twice(units) and legacy function(twice, units). */
     public void registerFunction(FunctionBinding binding) {
         configurationRegistry.registerFunction(binding);
+    }
+
+    /** Register a rule function such as FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION. */
+    public void registerFunction(String declaration) throws ExpressionParseException {
+        registerFunctions(declaration);
+    }
+
+    /**
+     * Compile one or more FUNCTION declarations once for all rules using this configuration.
+     * For example, register "FUNCTION twice(n:IntegerType) n * 2 ENDFUNCTION" and call "twice(units)".
+     */
+    public void registerFunctions(String declarations) throws ExpressionParseException {
+        configurationRegistry.registerFunctions(declarations);
     }
 
     public ConfigurationRegistry getConfigurationRegistry() {

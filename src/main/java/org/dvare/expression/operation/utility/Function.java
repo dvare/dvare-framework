@@ -17,6 +17,8 @@ import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.LiteralType;
 import org.dvare.expression.literal.NullLiteral;
+import org.dvare.expression.operation.list.TupleArguments;
+import org.dvare.parser.ExpressionParser;
 import org.dvare.expression.operation.OperationExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.expression.veriable.VariableExpression;
@@ -42,17 +44,34 @@ public class Function extends OperationExpression {
     private static final Logger logger = LoggerFactory.getLogger(Function.class);
 
 
-    public Function() {
+    private final FunctionBinding directBinding;
+
+    /** Bind a direct call such as twice(units) to its registered Java method. */
+    public Function(FunctionBinding binding) {
         super(OperationType.FUNCTION);
+        directBinding = binding;
+    }
+
+    /** Preserve the original call syntax when copying a parsed expression. */
+    public FunctionBinding getDirectBinding() {
+        return directBinding;
+    }
+
+    public Function() {
+        this(OperationType.FUNCTION);
     }
 
     public Function(OperationType operationType) {
         super(operationType);
+        directBinding = null;
     }
 
     @Override
     public Integer parse(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
+        if (directBinding != null) {
+            return parseDirectCall(tokens, pos, stack, contexts);
+        }
         pos = findNextExpression(tokens, pos + 1, stack, contexts);
         this.leftOperand = stack.pop();
         if (logger.isDebugEnabled()) {
@@ -65,6 +84,27 @@ public class Function extends OperationExpression {
     }
 
 
+    /** Parse each complete argument, including nested calls such as add(twice(units), 1). */
+    private int parseDirectCall(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts)
+            throws ExpressionParseException {
+        int opening = "(".equals(tokens[pos]) ? pos : pos + 1;
+        TupleArguments.Call call = TupleArguments.read(tokens, opening);
+        List<DataType> parameters = directBinding.getParameters();
+        int expected = parameters == null ? 0 : parameters.size();
+        if (call.arguments().size() != expected) {
+            throw new ExpressionParseException(directBinding.getMethodName() + " expects " + expected
+                    + " arguments").atToken(opening);
+        }
+        FunctionExpression function = new FunctionExpression(directBinding.getMethodName(), directBinding);
+        ExpressionParser parser = new ExpressionParser(configurationRegistry);
+        for (TupleArguments.Argument argument : call.arguments()) {
+            function.addParameter(parser.parseArgument(tokens, argument.start(), argument.end(), contexts));
+        }
+        leftOperand = function;
+        stack.push(this);
+        return call.end();
+    }
+
     @Override
     public Integer findNextExpression(String[] tokens, int pos, Stack<Expression> stack, ContextsBinding contexts) throws ExpressionParseException {
 
@@ -74,6 +114,12 @@ public class Function extends OperationExpression {
         for (; pos < tokens.length; pos++) {
             String token = tokens[pos];
 
+            FunctionBinding binding = first ? configurationRegistry.getFunction(token) : null;
+            if (binding != null) {
+                localStack.add(new FunctionExpression(token, binding));
+                first = false;
+                continue;
+            }
             OperationExpression op = configurationRegistry.getOperation(token);
             if (op != null) {
 
@@ -102,12 +148,6 @@ public class Function extends OperationExpression {
                     pos = op.parseAt(tokens, pos, localStack, contexts);
                 }
             } else {
-                FunctionBinding binding = first ? configurationRegistry.getFunction(token) : null;
-                if (binding != null) {
-                    localStack.add(new FunctionExpression(token, binding));
-                    first = false;
-                    continue;
-                }
                 Expression expression = buildExpression(token, contexts, pos, tokens);
                 if (first && expression instanceof VariableExpression) {
                     FunctionExpression functionExpression = new FunctionExpression(expression, null);
@@ -435,9 +475,12 @@ public class Function extends OperationExpression {
             return super.toString();
         }
         FunctionExpression function = (FunctionExpression) leftOperand;
-        StringJoiner arguments = new StringJoiner(", ", getSymbols().get(0) + "(", ")");
-        String receiver = operationType == OperationType.INVOKE ? rightOperand + "#" : "";
-        arguments.add(receiver + function.getName());
+        String name = directBinding == null ? getSymbols().get(0) : directBinding.getMethodName();
+        StringJoiner arguments = new StringJoiner(", ", name + "(", ")");
+        if (directBinding == null) {
+            String receiver = operationType == OperationType.INVOKE ? rightOperand + "#" : "";
+            arguments.add(receiver + function.getName());
+        }
         for (Expression parameter : function.getParameters()) {
             arguments.add(parameter.toString());
         }
