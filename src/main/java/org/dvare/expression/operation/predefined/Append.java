@@ -26,25 +26,18 @@ public class Append extends ChainOperationExpression {
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
-        LiteralExpression<?> literalExpression = super.interpretOperand(leftOperand, instancesBinding);
-        if (!(literalExpression instanceof NullLiteral) && literalExpression.getValue() != null) {
-
-            String value = literalExpression.getValue().toString();
-            value = TrimString.trim(value);
-
-            LiteralExpression<?> appendExpression = super.interpretOperand(rightOperand.get(0), instancesBinding);
-
-            String append = appendExpression.getValue().toString();
-
-            append = TrimString.trim(append);
-
-            value = value.concat(append);
-
-            return LiteralType.getLiteralExpression(value, StringType.class);
-
+        Object source = interpretOperand(leftOperand, instancesBinding).getValue();
+        if (source == null) {
+            return new NullLiteral<>();
+        }
+        Object argument = interpretOperand(rightOperand.get(0), instancesBinding).getValue();
+        if (argument == null) {
+            return new NullLiteral<>();
         }
 
-        return new NullLiteral<>();
+        String value = TrimString.trim(source.toString());
+        String suffix = TrimString.trim(argument.toString());
+        return LiteralType.getLiteralExpression(value.concat(suffix), StringType.class);
     }
 
     @Override

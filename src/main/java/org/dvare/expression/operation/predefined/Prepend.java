@@ -25,26 +25,18 @@ public class Prepend extends ChainOperationExpression {
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instancesBinding) throws InterpretException {
-        LiteralExpression<?> literalExpression = super.interpretOperand(leftOperand, instancesBinding);
-        if (!(literalExpression instanceof NullLiteral) && literalExpression.getValue() != null) {
-
-            String value = literalExpression.getValue().toString();
-            value = TrimString.trim(value);
-
-
-            LiteralExpression<?> startExpression = super.interpretOperand(rightOperand.get(0), instancesBinding);
-
-            String prepend = startExpression.getValue().toString();
-
-            prepend = TrimString.trim(prepend);
-            if (prepend != null && !prepend.isEmpty()) {
-                value = prepend + value;
-            }
-            return LiteralType.getLiteralExpression(value, StringType.class);
-
+        Object source = interpretOperand(leftOperand, instancesBinding).getValue();
+        if (source == null) {
+            return new NullLiteral<>();
+        }
+        Object argument = interpretOperand(rightOperand.get(0), instancesBinding).getValue();
+        if (argument == null) {
+            return new NullLiteral<>();
         }
 
-        return new NullLiteral<>();
+        String value = TrimString.trim(source.toString());
+        String prefix = TrimString.trim(argument.toString());
+        return LiteralType.getLiteralExpression(prefix.concat(value), StringType.class);
     }
 
     @Override
