@@ -92,6 +92,9 @@ public class BindingOperation extends OperationExpression {
 
     /** Distinguish a list from its element type and unwrap grouped arithmetic. */
     private DataType infer(Expression value, ContextsBinding contexts) {
+        if (value instanceof PrintOperation print) {
+            return infer(print.getLeftOperand(), contexts);
+        }
         if (value instanceof LeftPriority group) {
             return infer(group.getLeftOperand(), contexts);
         }

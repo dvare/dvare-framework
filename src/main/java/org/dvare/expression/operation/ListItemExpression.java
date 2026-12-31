@@ -8,7 +8,6 @@ import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.operation.utility.BindingOperation;
 import org.dvare.expression.veriable.VariableExpression;
 
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -26,7 +25,7 @@ public final class ListItemExpression {
 
     public ListItemExpression(Expression expression, InstancesBinding outer, String itemName) {
         this.expression = expression;
-        local = new InstancesBinding(new HashMap<>(outer.getInstances()));
+        local = outer.childScope();
         if (itemName != null) {
             bindings.add(new Binding("tmp", itemName));
         }

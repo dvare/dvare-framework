@@ -11,6 +11,7 @@ import org.dvare.expression.FunctionExpression;
 import org.dvare.expression.BooleanExpression;
 import org.dvare.expression.operation.ConditionOperationExpression;
 import org.dvare.expression.operation.utility.RuleCall;
+import org.dvare.expression.operation.utility.PrintOperation;
 import org.dvare.expression.operation.utility.LeftPriority;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.datatype.TupleType;
@@ -28,7 +29,6 @@ import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.parser.NameDiagnostics;
 import org.dvare.util.Tuple;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +65,7 @@ public final class TupleSchema {
             TypeBinding binding = contexts.getContext(variable.getOperandType());
             return binding == null ? Map.of() : binding.getTupleFields(variable.getName());
         }
-        if (source instanceof FilterOperation || source instanceof SortOperation || source instanceof First
+        if (source instanceof PrintOperation || source instanceof FilterOperation || source instanceof SortOperation || source instanceof First
                 || source instanceof FindOperation || source instanceof Last || source instanceof GetItem || source instanceof Reverse || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
             return fields(((OperationExpression) source).getLeftOperand(), contexts);
         }
@@ -113,6 +113,9 @@ public final class TupleSchema {
         }
         if (expression instanceof BooleanExpression) {
             return DataType.BooleanType;
+        }
+        if (expression instanceof PrintOperation print) {
+            return inferredType(print.getLeftOperand(), contexts);
         }
         if (expression instanceof LeftPriority group) {
             return inferredType(group.getLeftOperand(), contexts);
@@ -170,7 +173,7 @@ public final class TupleSchema {
 
     /** Make tuple fields visible while keeping parameters such as tmp.minimumPrice in scope. */
     static ContextsBinding rowTypes(ContextsBinding outer, Map<String, DataType> fields, String scope) {
-        ContextsBinding described = new ContextsBinding();
+        ContextsBinding described = outer.nestedScope();
         described.getContexts().putAll(outer.getContexts());
         described.removeContext("self");
         TypeBinding binding = new TypeBinding();
@@ -180,7 +183,7 @@ public final class TupleSchema {
     }
 
     static InstancesBinding rowData(InstancesBinding outer, Tuple row, String scope) {
-        InstancesBinding local = new InstancesBinding(new HashMap<>(outer.getInstances()));
+        InstancesBinding local = outer.childScope();
         local.removeInstance("self");
         local.addInstance(scope, new DataRow(row.fields()));
         return local;
@@ -209,7 +212,7 @@ public final class TupleSchema {
         if (source instanceof ListVariable list) {
             return list.getType() == TupleType.class;
         }
-        if (source instanceof Reverse || source instanceof SortOperation || source instanceof FilterOperation || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
+        if (source instanceof PrintOperation || source instanceof Reverse || source instanceof SortOperation || source instanceof FilterOperation || source instanceof DistinctOperation || source instanceof ListSliceOperation) {
             return isList(((OperationExpression) source).getLeftOperand());
         }
         return false;

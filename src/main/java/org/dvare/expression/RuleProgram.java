@@ -5,7 +5,6 @@ import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.datatype.DataType;
 import org.dvare.expression.literal.LiteralExpression;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,7 +27,7 @@ public final class RuleProgram extends Expression {
 
     @Override
     public LiteralExpression<?> interpret(InstancesBinding instances) throws InterpretException {
-        return result.interpret(new InstancesBinding(new HashMap<>(instances.getInstances())));
+        return result.interpret(instances.childScope());
     }
 
     public RuleProgram copy(ExpressionVisitor<Expression> visitor) {

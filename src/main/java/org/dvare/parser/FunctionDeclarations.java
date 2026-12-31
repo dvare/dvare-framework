@@ -37,7 +37,7 @@ public final class FunctionDeclarations {
         try {
             RuleSyntax.validate(tokens);
             FunctionDeclarations scope = new FunctionDeclarations(registry.child());
-            int end = scope.readDeclarations(tokens);
+            int end = scope.readDeclarations(tokens, new ContextsBinding(offsets));
             if (end == 0 || end != tokens.length) {
                 throw new ExpressionParseException("Expected FUNCTION").atToken(end);
             }
@@ -49,12 +49,12 @@ public final class FunctionDeclarations {
 
     /** Parse local declarations followed by the rule that uses them. */
     RuleProgram parse(String[] tokens, ContextsBinding inputs) throws ExpressionParseException {
-        int pos = readDeclarations(tokens);
+        int pos = readDeclarations(tokens, inputs);
         return new RuleProgram(definitions, parser.parseArgument(tokens, pos, tokens.length, inputs));
     }
 
     /** A body sees its parameters and earlier functions, preventing recursive call cycles. */
-    private int readDeclarations(String[] tokens) throws ExpressionParseException {
+    private int readDeclarations(String[] tokens, ContextsBinding inputs) throws ExpressionParseException {
         int pos = 0;
         while (pos < tokens.length && "FUNCTION".equals(tokens[pos])) {
             String name = identifier(tokens, pos + 1);
@@ -84,7 +84,7 @@ public final class FunctionDeclarations {
             if (pos == tokens.length) {
                 throw new ExpressionParseException("Expected ENDFUNCTION").atToken(pos);
             }
-            ContextsBinding scope = new ContextsBinding();
+            ContextsBinding scope = inputs.nestedScope();
             scope.addContext("self", types);
             Expression body = parser.parseArgument(tokens, start, pos, scope);
             Definition definition = new Definition(name, List.copyOf(parameters), body);

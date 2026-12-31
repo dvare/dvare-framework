@@ -3,11 +3,13 @@ package org.dvare.evaluator;
 
 import org.dvare.binding.data.InstancesBinding;
 import org.dvare.binding.rule.RuleBinding;
+import org.dvare.debug.DebugEvent;
+import org.dvare.debug.DebugOptions;
+
+import java.util.function.Consumer;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.expression.Expression;
 import org.dvare.expression.literal.LiteralExpression;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 
@@ -16,7 +18,19 @@ import java.util.HashMap;
  * @since 2016-06-30
  */
 public class RuleEvaluator {
-    static Logger logger = LoggerFactory.getLogger(RuleEvaluator.class);
+    private final DebugOptions debugOptions;
+    private final Consumer<DebugEvent> listener;
+
+    /** Preserve legacy log capture for evaluators constructed directly. */
+    public RuleEvaluator() {
+        this(DebugOptions.LEGACY, null);
+    }
+
+    /** Snapshot the configured policy. Each evaluation receives independent history. */
+    public RuleEvaluator(DebugOptions debugOptions, Consumer<DebugEvent> listener) {
+        this.debugOptions = java.util.Objects.requireNonNull(debugOptions);
+        this.listener = listener;
+    }
 
 
     public Object evaluate(RuleBinding rule, Object object) throws InterpretException {
@@ -33,6 +47,10 @@ public class RuleEvaluator {
     private LiteralExpression<?> interpret(RuleBinding rule, InstancesBinding instances) throws InterpretException {
         Expression expression = rule.getExpression();
         synchronized (expression) {
+            if (instances == null) {
+                instances = new InstancesBinding();
+            }
+            instances.beginEvaluation(debugOptions, listener);
             return expression.interpret(instances);
         }
     }

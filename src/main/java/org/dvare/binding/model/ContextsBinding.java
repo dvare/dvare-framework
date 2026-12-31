@@ -16,6 +16,36 @@ public class ContextsBinding {
 
 
     private Map<String, TypeBinding> contexts = new HashMap<>();
+    private final List<Integer> offsets;
+
+    public ContextsBinding() {
+        this(List.of());
+    }
+
+    /** Track source offsets while parsing a rule or function library. */
+    public ContextsBinding(List<Integer> offsets) {
+        this.offsets = offsets;
+    }
+
+    /** A private scope keeps the same source positions. */
+    public ContextsBinding nestedScope() {
+        return new ContextsBinding(offsets);
+    }
+
+    /** A sliced argument shares declarations but starts at a later token. */
+    public ContextsBinding argument(int start) {
+        if (offsets.isEmpty() || start == 0) {
+            return this;
+        }
+        ContextsBinding argument = new ContextsBinding(offsets.subList(start, offsets.size()));
+        argument.contexts = contexts;
+        return argument;
+    }
+
+    /** Return the original character offset, or -1 for standalone token arrays. */
+    public int position(int token) {
+        return token >= 0 && token < offsets.size() ? offsets.get(token) : -1;
+    }
 
 
     public void addContext(String name, String types) {

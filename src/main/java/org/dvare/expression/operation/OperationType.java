@@ -12,7 +12,7 @@ public enum OperationType {
     ASSIGN(":=", "assign", "update"),
 
     SEPARATOR(";", "along"),
-    PRINT("print", "Print", "Log", "log"),
+    PRINT("print", "Print", "Log", "log", "debug"),
 
     RANGE(".."),
     LIST_START("["),
@@ -205,7 +205,7 @@ public enum OperationType {
 
     /** Recognize call names that may also be used as field names. */
     public static boolean isCallOrField(String token) {
-        return isTupleCall(token) || COUNT.tokens.contains(token) || SHORTEST.tokens.contains(token)
+        return PRINT.tokens.contains(token) || isTupleCall(token) || COUNT.tokens.contains(token) || SHORTEST.tokens.contains(token)
                 || LONGEST.tokens.contains(token) || WEIGHTED_MEAN.tokens.contains(token)
                 || GROUP_BY.tokens.contains(token)
                 || SUM_BY.tokens.contains(token) || MEAN_BY.tokens.contains(token)

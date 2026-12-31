@@ -18,6 +18,7 @@ import org.dvare.expression.operation.utility.ExpressionSeparator;
 import org.dvare.expression.operation.utility.Function;
 import org.dvare.expression.operation.utility.LeftPriority;
 import org.dvare.expression.operation.utility.RightPriority;
+import org.dvare.expression.operation.utility.PrintOperation;
 import org.dvare.expression.veriable.ListVariable;
 import org.dvare.expression.veriable.VariableExpression;
 import org.dvare.expression.veriable.VariableType;
@@ -148,6 +149,14 @@ public abstract class AggregationOperationExpression extends OperationExpression
             throws InterpretException {
         List values = null;
 
+        if (valueOperand instanceof PrintOperation print) {
+            List<?> observed = extractValues(instancesBinding, print.getLeftOperand());
+            if (instancesBinding.debugTrace().active()) {
+                print.observe(instancesBinding, observed == null ? new NullLiteral<>()
+                        : new ListLiteral(observed, dataTypeExpression));
+            }
+            return observed;
+        }
         if (valueOperand instanceof ListOperationExpression || valueOperand instanceof ExpressionSeparator) {
             OperationExpression valuesOperation = (OperationExpression) valueOperand;
             Object valuesResult = valuesOperation.interpret(instancesBinding);

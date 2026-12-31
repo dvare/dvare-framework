@@ -13,6 +13,8 @@ import org.dvare.expression.literal.ListLiteral;
 import org.dvare.expression.literal.LiteralExpression;
 import org.dvare.expression.literal.NullLiteral;
 import org.dvare.expression.operation.ListItemExpression;
+import org.dvare.expression.operation.ListLiteralOperationExpression;
+import org.dvare.expression.operation.utility.PrintOperation;
 import org.dvare.expression.operation.ListOperationExpression;
 import org.dvare.expression.operation.OperationType;
 import org.dvare.parser.ExpressionParser;
@@ -56,13 +58,17 @@ public abstract class RowOperation extends ListOperationExpression {
             }
             local = TupleSchema.rowTypes(contexts, TupleSchema.fields(leftOperand, contexts), tupleScope);
         } else {
-            local = new ContextsBinding();
+            local = contexts.nestedScope();
             for (String name : contexts.getContextNames()) {
                 local.addContext(name, new TypeBinding(contexts.getContext(name)));
             }
-            if (!binding && leftOperand instanceof org.dvare.expression.operation.ListLiteralOperationExpression
+            Expression source = leftOperand;
+            while (source instanceof PrintOperation print) {
+                source = print.getLeftOperand();
+            }
+            if (!binding && source instanceof ListLiteralOperationExpression
                     && findDataObject("x", local).type == null) {
-                DataType element = inferredType(leftOperand, local);
+                DataType element = inferredType(source, local);
                 TypeBinding items = local.getContexts().computeIfAbsent("tmp", name -> new TypeBinding());
                 items.addTypes("x", element == null ? DataType.NullType : element);
             }
