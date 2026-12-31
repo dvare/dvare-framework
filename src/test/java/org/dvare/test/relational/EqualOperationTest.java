@@ -9,6 +9,9 @@ import org.dvare.evaluator.RuleEvaluator;
 import org.dvare.exceptions.interpreter.InterpretException;
 import org.dvare.exceptions.parser.ExpressionParseException;
 import org.dvare.expression.Expression;
+import org.dvare.expression.datatype.IntegerType;
+import org.dvare.expression.literal.FloatLiteral;
+import org.dvare.expression.literal.IntegerLiteral;
 import org.dvare.parser.ExpressionParser;
 import org.dvare.test.dataobjects.ArithmeticOperation;
 import org.dvare.test.dataobjects.EqualOperation;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EqualOperationTest {
@@ -176,5 +180,41 @@ public class EqualOperationTest {
         assertTrue(result);
     }
 
+    @Test
+    void comparesNullFieldsWithNonNullValuesWhenReusingARule() throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        RuleBinding rule = rules.compile("Variable1 != 15 and Variable3 != '15'", Function.class);
+        RuleEvaluator evaluator = rules.getEvaluator();
+        Function input = new Function();
+        input.setVariable1(null);
+        input.setVariable3(null);
+        assertTrue((Boolean) evaluator.evaluate(rule, input));
 
+        input.setVariable1(15);
+        assertFalse((Boolean) evaluator.evaluate(rule, input));
+        input.setVariable1(null);
+        input.setVariable3("15");
+        assertFalse((Boolean) evaluator.evaluate(rule, input));
+    }
+
+    @Test
+    void comparesNullsOnEitherSideOfEqualityAndInequality() throws ExpressionParseException, InterpretException {
+        RuleConfiguration rules = new RuleConfiguration();
+        Function input = new Function();
+        assertTrue((Boolean) rules.evaluate("15 != Variable1 and '15' != Variable3", input));
+        assertTrue((Boolean) rules.evaluate("Variable1 = null and null = Variable3", input));
+        assertFalse((Boolean) rules.evaluate("Variable1 != null or null != Variable3", input));
+    }
+
+    @Test
+    void integerInequalityUsesTheSameRoundingAsEquality() {
+        IntegerType type = new IntegerType();
+        FloatLiteral fraction = new FloatLiteral(1.2f);
+        IntegerLiteral one = new IntegerLiteral(1);
+        IntegerLiteral two = new IntegerLiteral(2);
+        assertTrue(type.equal(one, fraction));
+        assertFalse(type.notEqual(one, fraction));
+        assertFalse(type.equal(two, fraction));
+        assertTrue(type.notEqual(two, fraction));
+    }
 }

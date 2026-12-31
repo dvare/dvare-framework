@@ -36,16 +36,14 @@ public class BooleanType extends DataTypeExpression {
             NotEquals.class
     })
     public boolean notEqual(LiteralExpression<?> left, LiteralExpression<?> right) {
-        Boolean leftValue = (Boolean) left.getValue();
-        Boolean rightValue = (Boolean) right.getValue();
-        return !leftValue.equals(rightValue);
+        return !equal(left, right);
     }
 
 
     @OperationMapping(operations = {
             In.class
     })
-    public boolean in(LiteralExpression left, LiteralExpression right) {
+    public boolean in(LiteralExpression<?> left, LiteralExpression<?> right) {
         Boolean leftValue = (Boolean) left.getValue();
         List<Boolean> rightValues = buildIntegerBoolean((List<Object>) right.getValue());
         return rightValues.contains(leftValue);
@@ -54,7 +52,7 @@ public class BooleanType extends DataTypeExpression {
     @OperationMapping(operations = {
             NotIn.class
     })
-    public boolean notIn(LiteralExpression left, LiteralExpression right) {
+    public boolean notIn(LiteralExpression<?> left, LiteralExpression<?> right) {
 
         Boolean leftValue = (Boolean) left.getValue();
         List<Boolean> rightValues = buildIntegerBoolean((List<Object>) right.getValue());
