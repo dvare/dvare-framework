@@ -1,8 +1,54 @@
 # Reusable functions
 
-Use `registerFunction` on the same `RuleConfiguration` that compiles your rules. Pass a Dvare declaration or a Java `FunctionBinding`. The rule uses the same call syntax either way.
+Java functions can be [discovered by package](#register-java-functions-by-package) or [registered individually](#register-a-java-method). You can also [define a function in Dvare](#define-a-function-in-dvare). Use the same `RuleConfiguration` to register functions and compile the rules that call them.
 
-Direct Java calls and Dvare declarations require [framework PR #100](https://github.com/dvare/dvare-framework/pull/100). On 4.0, register a Java binding and use `function(shippingFee, units)` or `fun(shippingFee, units)`.
+Direct Java calls and Dvare declarations require [framework PR #100](https://github.com/dvare/dvare-framework/pull/100). On 4.0, use `function(shippingFee, units)` or `fun(shippingFee, units)`.
+
+## Register Java functions by package
+
+Pass the package name to `new RuleConfiguration("demo.functions")`. Dvare scans the package at configuration creation, finds classes marked with `@FunctionService` and registers their public `@FunctionMethod` methods. You can skip `FunctionBinding` and individual `registerFunction` calls.
+
+Save this example as `src/main/java/demo/functions/ShippingFees.java` and run `demo.functions.ShippingFees` with Dvare Framework 4.0 or the preview on the classpath.
+
+```java
+package demo.functions;
+
+import org.dvare.annotations.FunctionMethod;
+import org.dvare.annotations.FunctionService;
+import org.dvare.binding.rule.RuleBinding;
+import org.dvare.config.RuleConfiguration;
+import org.dvare.expression.datatype.DataType;
+
+@FunctionService
+public class ShippingFees {
+    public record Order(Integer units) {}
+
+    /** Charge 5 for orders below ten units. */
+    @FunctionMethod(parameters = {DataType.IntegerType}, returnType = DataType.IntegerType)
+    public Integer shippingFee(Integer units) {
+        return units >= 10 ? 0 : 5;
+    }
+
+    /** Scan the package once and reuse the compiled rule for two orders. */
+    public static void main(String[] args) throws Exception {
+        RuleConfiguration rules = new RuleConfiguration("demo.functions");
+        RuleBinding fee = rules.compile("function(shippingFee, units)", Order.class);
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(2)));  // 5
+        System.out.println(rules.getEvaluator().evaluate(fee, new Order(10))); // 0
+    }
+}
+```
+
+| Input | Rule | Output |
+| --- | --- | --- |
+| `units = 2` | `function(shippingFee, units)` | `5` |
+| `units = 10` | `function(shippingFee, units)` | `0` |
+
+With the preview, change the rule to `shippingFee(units)` for the same results. Package registration stays the same.
+
+- To scan multiple packages, pass each name separately, as in `new RuleConfiguration("demo.functions", "demo.pricing")`.
+- Match the annotation's parameter types to the Java arguments in order. Give the service a public no-argument constructor. The example uses Java's implicit constructor.
+- Use unique method names across services. The scanner keeps the first registration and ignores later overloads.
 
 ## Define a function in Dvare
 
